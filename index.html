@@ -492,6 +492,88 @@ footer a:hover { color: white; }
 @media(max-width: 550px) {
   .testimonial-modal-content { padding: 25px 18px; }
 }
+  
+/* OUR PARTNERS */
+
+.partners-section {
+  padding: 85px 0;
+  background: #FAF7FC;
+}
+
+.home-partners-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px;
+  align-items: start;
+  margin: 45px auto 35px;
+}
+
+.home-partner-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.home-partner-logo {
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  background: white;
+  border: 5px solid white;
+  box-shadow: 0 5px 22px rgba(53, 33, 61, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-partner-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12px;
+}
+
+.home-partner-card h3 {
+  font-size: 15px;
+  color: #35213D;
+  margin: 0;
+}
+
+.partners-loading {
+  grid-column: 1 / -1;
+  color: #777;
+  text-align: center;
+}
+
+.partners-action {
+  margin-top: 25px;
+}
+
+@media (max-width: 900px) {
+  .home-partners-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .partners-section {
+    padding: 60px 0;
+  }
+
+  .home-partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 15px;
+  }
+
+  .home-partner-logo {
+    width: 125px;
+    height: 125px;
+  }
+}
+
 </style>
 </head>
 
@@ -713,6 +795,34 @@ const ORGANIZER_URL = "organisateur.html";
     <p id="statsStatus" class="stats-status" aria-live="polite">
       Loading statistics...
     </p>
+
+  </div>
+</section>
+
+<!-- OUR PARTNERS -->
+<section class="partners-section" id="our-partners">
+  <div class="container center">
+
+    <span class="section-label">Our Trusted Partners</span>
+
+    <h2 class="section-heading">
+      Meet Our Partners
+    </h2>
+
+    <p class="section-description">
+      Discover businesses and professionals ready to help
+      make your special moments unforgettable.
+    </p>
+
+    <div class="home-partners-grid" id="homePartnersGrid">
+      <p class="partners-loading">Discovering our partners...</p>
+    </div>
+
+    <div class="partners-action">
+      <a href="listing.html" class="btn btn-primary">
+        Explore Our Listing →
+      </a>
+    </div>
 
   </div>
 </section>
@@ -1320,6 +1430,91 @@ document.addEventListener("keydown", function(e) {
 });
 
 loadPublicStats();
+</script>
+
+<script>
+/* =========================================
+   CHARGEMENT DES PARTENAIRES SUR L'ACCUEIL
+========================================= */
+
+const HOME_PARTNERS_API =
+  "https://script.google.com/macros/s/AKfycbz5WiM_UhUo4m29wGsKAQP41y0LnWaPG-03G8ZnTBptSV6zhB2tPodrwcHD4rQdoFCt/exec";
+
+async function loadHomePartners() {
+
+  const container = document.getElementById("homePartnersGrid");
+
+  if (!container) return;
+
+  try {
+
+    const response = await fetch(
+      HOME_PARTNERS_API + "?action=providers&publicOnly=true"
+    );
+
+    const result = await response.json();
+
+    if (!result.success || !Array.isArray(result.providers)) {
+      throw new Error("Impossible de charger les prestataires.");
+    }
+
+    const partners = result.providers
+      .filter(provider =>
+        provider.Nom_Entreprise &&
+        provider.Logo &&
+        provider.Statut === "Actif"
+      )
+      .slice(0, 5);
+
+    container.innerHTML = "";
+
+    if (partners.length === 0) {
+      container.innerHTML =
+        '<p class="partners-loading">Our partners will be featured here soon.</p>';
+      return;
+    }
+
+    partners.forEach(provider => {
+
+      const card = document.createElement("div");
+      card.className = "home-partner-card";
+
+      const logoContainer = document.createElement("div");
+      logoContainer.className = "home-partner-logo";
+
+      const logo = document.createElement("img");
+      logo.src = provider.Logo;
+      logo.alt = provider.Nom_Entreprise;
+      logo.loading = "lazy";
+
+      logo.onerror = function() {
+        card.remove();
+      };
+
+      logoContainer.appendChild(logo);
+
+      const name = document.createElement("h3");
+      name.textContent = provider.Nom_Entreprise;
+
+      card.appendChild(logoContainer);
+      card.appendChild(name);
+
+      container.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error("Erreur partenaires :", error);
+
+    container.innerHTML =
+      '<p class="partners-loading">Our partners are temporarily unavailable.</p>';
+
+  }
+
+}
+
+document.addEventListener("DOMContentLoaded", loadHomePartners);
 </script>
 
 </body>
