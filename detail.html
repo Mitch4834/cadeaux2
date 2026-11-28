@@ -1177,7 +1177,8 @@ function displayProvider(provider) {
   const city = provider.Ville || "";
   const country = provider.Pays || "";
   const address = provider.Adresse || "Address not provided";
-  const logo = provider.Logo || "";
+const logo = provider.Logo || "";
+const establishmentImage = provider.Etablissement || "";
 
   document.title = name + " | Party & Gifts";
 
@@ -1257,7 +1258,7 @@ function displayProvider(provider) {
 
   /* GALERIE TEMPORAIRE */
 
-  initializeGallery(provider.Images || [], name, logo);
+  initializeGallery(provider.Images || [], name, logo, establishmentImage);
 
 }
 
@@ -1304,19 +1305,28 @@ const galleryThumbnails = document.getElementById("galleryThumbnails");
 
 
 
-function initializeGallery(images, name, fallbackLogo) {
+function initializeGallery(images, name, fallbackLogo, establishmentImage) { {
   if (!galleryTrack) return;
 
   galleryTrack.innerHTML = "";
 
   // Afficher uniquement les photos de la galerie
-  let photos = (images || [])
-    .filter(image =>
-      image.URL_Image &&
-      String(image.Statut).trim() === "Actif" &&
-      image.Type_Image === "Galerie"
-    )
-    .sort((a, b) => Number(a.Ordre) - Number(b.Ordre));
+  // Préparer les photos de la galerie
+let photos = (images || [])
+  .filter(image =>
+    image.URL_Image &&
+    String(image.Statut).trim() === "Actif" &&
+    image.Type_Image === "Galerie"
+  )
+  .sort((a, b) => Number(a.Ordre) - Number(b.Ordre));
+
+// Ajouter la photo de l'établissement en première position
+if (establishmentImage) {
+  photos.unshift({
+    URL_Image: establishmentImage,
+    Type_Image: "Etablissement"
+  });
+}
 
   if (photos.length === 0) {
  
