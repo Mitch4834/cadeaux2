@@ -1506,9 +1506,14 @@ async function loadHomePartners() {
       const card = document.createElement("div");
       card.className = "home-partner-card";
 
-      const logoContainer = document.createElement("div");
-      logoContainer.className = "home-partner-logo";
-
+      const logoContainer = document.createElement("a");
+logoContainer.className = "home-partner-logo";
+logoContainer.href =
+  "prestataire.html?id=" + encodeURIComponent(provider.ID);
+logoContainer.setAttribute(
+  "aria-label",
+  "View " + provider.Nom_Entreprise
+);
       const logo = document.createElement("img");
       logo.src = provider.Logo;
       logo.alt = provider.Nom_Entreprise;
