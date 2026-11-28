@@ -559,25 +559,46 @@ footer a:hover { color: white; }
 }
 
 
+
 @media (max-width: 600px) {
   .partners-section {
     padding: 60px 0;
   }
 
   .home-partners-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px 8px;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 14px;
+    padding: 10px 5px 20px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .home-partners-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-partner-card {
+    flex: 0 0 calc((100% - 28px) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
   }
 
   .home-partner-logo {
-    width: 95px;
-    height: 95px;
+    width: 100%;
+    max-width: 105px;
+    aspect-ratio: 1 / 1;
+    height: auto;
   }
 
   .home-partner-card h3 {
     font-size: 12px;
   }
 }
+
 
 
 </style>
