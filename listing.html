@@ -895,7 +895,7 @@ footer p {
    CONNEXION GOOGLE APPS SCRIPT
 ===================================================== */
 
-const API_URL = "https://script.google.com/macros/s/AKfycbxI70pbGeUmyDeQIk5XChNg_pgiqqZAUCHZmg_oSKGxdUUAqMGJwhR0Pw5q9T2qgW1K/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxG88h0aMTYXrUzjPmN5QDe2F5kugQpcI2_28V9mB7ERdafZoPH6ntFhT0dbMk5GV0t/exec";
 
 let providers = [];
 let selectedCategory = "";
@@ -1019,8 +1019,9 @@ async function loadProviders() {
         country: provider.Pays || "",
         address: provider.Adresse || "",
         description: provider.Description || "",
-        image: provider.Logo || categoryImages[categoryKey] ||
-          "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800",
+       image: provider.Etablissement || categoryImages[categoryKey] ||
+  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800",
+        logo: provider.Logo || "",
         phone: provider.Telephone || "",
         whatsapp: provider.WhatsApp || "",
         email: provider.Email || "",
@@ -1082,11 +1083,14 @@ card.addEventListener("click", function() {
     image.src = provider.image;
     image.alt = provider.name;
     image.loading = "lazy";
-
-    image.onerror = function() {
-      this.src = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800";
-    };
-
+image.onerror = function() {
+  if (provider.logo && this.src !== provider.logo) {
+    this.src = provider.logo;
+  } else {
+    this.src = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800";
+  }
+};
+    
     const content = document.createElement("div");
     content.className = "provider-content";
 
