@@ -183,6 +183,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .status.pending{background:#fff2d9;color:#99620b}
 .status.active{background:#e1f5e9;color:#147340}
 .status.refused{background:#fce8e9;color:#ae303b}
+  .status.suspended {
+  background: #e8edf3;
+  color: #526477;
+}
 .actions{
   display:flex;
   gap:9px;
@@ -312,6 +316,30 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   <h2>Gestion des prestataires</h2>
 
+  <div class="tabs" id="providerFilters">
+
+    <button class="tab active" data-provider-filter="En attente">
+      En attente
+    </button>
+
+    <button class="tab" data-provider-filter="Actif">
+      Validés
+    </button>
+
+    <button class="tab" data-provider-filter="Suspendu">
+      Suspendus
+    </button>
+
+    <button class="tab" data-provider-filter="Refusé">
+      Refusés
+    </button>
+
+    <button class="tab" data-provider-filter="Tous">
+      Tous
+    </button>
+
+  </div>
+
   <div class="actions">
     <button class="approve" id="refreshProvidersBtn">
       Actualiser
@@ -373,7 +401,7 @@ const AUTH_API_URL =
 "https://script.google.com/macros/s/AKfycbz13XSqzvY3eZHwrkDK25ZfqkA66w6rHWyDjs9tnvC3lfAJGaBb0cSy4jOaRXGwfVnI2A/exec";
 
   const PROVIDER_API_URL =
-"https://script.google.com/macros/s/AKfycbwFYSLNkiP3SpQQbTFnknxHRy12ZnYRNOHChuWPriTdXS3a4IvFb6sb2feVDqzB_CM/exec";
+"https://script.google.com/macros/s/AKfycbyxf2Ic4GPvElcizhVkqqpUW1zOEp6owK3ka_LT5v2_hJwr5RCsjx2Y53zJdkiRlaV2/exec";
 
 const ADMIN_EMAIL = "michelblaise312@gmail.com";
 
@@ -394,7 +422,7 @@ provider.setCustomParameters({
 
 let currentUser = null;
 let providers = [];
-let currentProviderFilter = "Tous";
+let currentProviderFilter = "En attente";
 let currentFilter = "En attente";
 
 const $ = id => document.getElementById(id);
@@ -737,8 +765,117 @@ async function loadProviders() {
 
 }
   /* =====================================================
+   VALIDER UN PRESTATAIRE
+===================================================== */
+
+async function approveProviderAdmin(id) {
+
+  if (!confirm("Voulez-vous vraiment valider ce prestataire ?")) {
+    return;
+  }
+
+  try {
+
+    const result = await providerApiRequest(
+      "approveProvider",
+      { id: id }
+    );
+
+    alert(result.message || "Prestataire validé avec succès.");
+
+    await loadProviders();
+
+  } catch (error) {
+
+    alert(error.message || "Impossible de valider ce prestataire.");
+
+  }
+
+}
+  /* =====================================================
+   SUSPENDRE OU REFUSER UN PRESTATAIRE
+===================================================== */
+
+async function changeProviderStatus(id, status) {
+
+  const action = status === "Suspendu"
+    ? "suspendre"
+    : "refuser";
+
+  const reason = prompt(
+    "Indique le motif pour " + action + " ce prestataire :"
+  );
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert("Le motif est obligatoire.");
+    return;
+  }
+
+  if (!confirm("Confirmer cette décision ?")) return;
+
+  try {
+
+    const result = await providerApiRequest(
+      "updateProviderStatus",
+      {
+        id: id,
+        status: status,
+        reason: reason.trim()
+      }
+    );
+
+    alert(result.message || "Statut modifié avec succès.");
+
+    await loadProviders();
+
+  } catch (error) {
+
+    alert(error.message || "Impossible de modifier le statut.");
+
+  }
+
+}
+  /* =====================================================
+   RÉEXAMINER UN PRESTATAIRE
+===================================================== */
+
+async function reactivateProvider(id) {
+
+  if (!confirm(
+    "Remettre ce prestataire en attente pour réexamen ?"
+  )) {
+    return;
+  }
+
+  try {
+
+    const result = await providerApiRequest(
+      "updateProviderStatus",
+      {
+        id: id,
+        status: "En attente",
+        reason: ""
+      }
+    );
+
+    alert(result.message || "Prestataire remis en attente.");
+
+    await loadProviders();
+
+  } catch (error) {
+
+    alert(error.message || "Impossible de réexaminer ce prestataire.");
+
+  }
+
+}
+  /* =====================================================
    AFFICHAGE DES PRESTATAIRES
 ===================================================== */
+
+
 
 function renderProviders() {
 
@@ -752,16 +889,14 @@ function renderProviders() {
       return true;
     }
 
-    return String(item.Statut || "").toLowerCase() ===
-      currentProviderFilter.toLowerCase();
+    return normalizeStatus(item.Statut) ===
+      normalizeStatus(currentProviderFilter);
 
   });
 
   if (!filtered.length) {
-
     list.innerHTML =
       '<div class="empty">Aucun prestataire dans cette catégorie.</div>';
-
     return;
   }
 
@@ -773,46 +908,93 @@ function renderProviders() {
     const country = escapeHTML(item.Pays || "Non renseigné");
     const city = escapeHTML(item.Ville || "Non renseignée");
     const email = escapeHTML(item.Email || "Non renseigné");
-    const invitedEmail = escapeHTML(item.Email_Invitation || "");
     const status = escapeHTML(item.Statut || "En attente");
     const management = escapeHTML(item.Type_Gestion || "Non renseigné");
-    const transferStatus = escapeHTML(item.Statut_Transfert || "Non initié");
+
+    const normalizedStatus = normalizeStatus(item.Statut);
+
+    let statusClass = "pending";
+
+    if (normalizedStatus === "actif") {
+      statusClass = "active";
+    } else if (normalizedStatus === "suspendu") {
+      statusClass = "suspended";
+    } else if (
+      normalizedStatus === "refusé" ||
+      normalizedStatus === "refuse"
+    ) {
+      statusClass = "refused";
+    }
+
+    let actions = "";
+
+    if (normalizedStatus === "en attente") {
+
+      actions = `
+        <div class="actions">
+          <button class="approve"
+            onclick="approveProviderAdmin('${id}')">
+            Valider
+          </button>
+
+          <button class="reject"
+            onclick="changeProviderStatus('${id}', 'Refusé')">
+            Refuser
+          </button>
+        </div>
+      `;
+
+    } else if (normalizedStatus === "actif") {
+
+      actions = `
+        <div class="actions">
+          <button class="reject"
+            onclick="changeProviderStatus('${id}', 'Suspendu')">
+            Suspendre
+          </button>
+        </div>
+      `;
+
+    } else if (
+      normalizedStatus === "suspendu" ||
+      normalizedStatus === "refusé" ||
+      normalizedStatus === "refuse"
+    ) {
+
+      actions = `
+        <div class="actions">
+          <button class="approve"
+            onclick="reactivateProvider('${id}')">
+            Réexaminer
+          </button>
+        </div>
+      `;
+
+    }
 
     return `
       <article class="partner">
 
         <div class="partner-top">
-
           <div>
             <h3>${name}</h3>
             <p>${category}</p>
           </div>
 
-          <span class="status pending">${status}</span>
-
+          <span class="status ${statusClass}">
+            ${status}
+          </span>
         </div>
 
         <div class="partner-details">
-
           <p><strong>Identifiant :</strong> ${id}</p>
-
           <p><strong>Pays :</strong> ${country}</p>
-
           <p><strong>Ville :</strong> ${city}</p>
-
           <p><strong>E-mail :</strong> ${email}</p>
-
           <p><strong>Mode de gestion :</strong> ${management}</p>
-
-          <p><strong>Statut du transfert :</strong> ${transferStatus}</p>
-
-          ${
-            invitedEmail
-              ? `<p><strong>E-mail invité :</strong> ${invitedEmail}</p>`
-              : ""
-          }
-
         </div>
+
+        ${actions}
 
       </article>
     `;
@@ -820,6 +1002,7 @@ function renderProviders() {
   }).join("");
 
 }
+
 /* =====================================================
    CHARGEMENT DES TÉMOIGNAGES
 ===================================================== */
@@ -1427,7 +1610,32 @@ document.querySelectorAll(".tab[data-filter]").forEach(button => {
   });
 
 });
+/* =====================================================
+   FILTRES DES PRESTATAIRES
+===================================================== */
 
+document.querySelectorAll(
+  ".tab[data-provider-filter]"
+).forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(
+      "#providerFilters .tab"
+    ).forEach(tab => {
+      tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    currentProviderFilter =
+      button.dataset.providerFilter;
+
+    renderProviders();
+
+  });
+
+});
 /* =====================================================
    GESTION UNIQUE DES ACTIONS
    - Nommer Master
@@ -1701,6 +1909,10 @@ $("providersTab").addEventListener("click", () => {
 $("refreshBtn").addEventListener(
   "click",
   loadPartners
+);
+  $("refreshProvidersBtn").addEventListener(
+  "click",
+  loadProviders
 );
 
 </script>
