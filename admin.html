@@ -278,7 +278,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button class="tab" id="testimonialsTab">
       Témoignages
     </button>
-
+<button class="tab" id="providersTab">
+  Prestataires
+</button>
   </div>
 
   <!-- SECTION PARTENAIRES -->
@@ -302,7 +304,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
 
   </section>
+<!-- =====================================================
+     SECTION PRESTATAIRES
+===================================================== -->
 
+<section id="providersSection" class="hidden">
+
+  <h2>Gestion des prestataires</h2>
+
+  <div class="actions">
+    <button class="approve" id="refreshProvidersBtn">
+      Actualiser
+    </button>
+  </div>
+
+  <div id="providersList">
+    <div class="empty">
+      Les prestataires apparaîtront ici.
+    </div>
+  </div>
+
+</section>
   <!-- SECTION TÉMOIGNAGES -->
   <section id="testimonialsSection" class="hidden">
 
@@ -351,7 +373,7 @@ const AUTH_API_URL =
 "https://script.google.com/macros/s/AKfycbz13XSqzvY3eZHwrkDK25ZfqkA66w6rHWyDjs9tnvC3lfAJGaBb0cSy4jOaRXGwfVnI2A/exec";
 
   const PROVIDER_API_URL =
-"https://script.google.com/macros/s/AKfycbxYPYV1yr83C0ZnQ6Qe7Uz81gwK6E6pH8PUUKbDIstViBjjovJOZiua5TOQ_dayZnYh/exec";
+"https://script.google.com/macros/s/AKfycbytVeZTiTtrD0zNh8n2yhwtAWDCt4Uvpa38HmEFDmnjLXe8mKK7KpAaImFpDpSYFAO_/exec";
 
 const ADMIN_EMAIL = "michelblaise312@gmail.com";
 
@@ -371,7 +393,8 @@ provider.setCustomParameters({
 });
 
 let currentUser = null;
-let partners = [];
+let providers = [];
+let currentProviderFilter = "Tous";
 let currentFilter = "En attente";
 
 const $ = id => document.getElementById(id);
@@ -438,7 +461,46 @@ async function apiRequest(action, extra = {}) {
 
   return result;
 }
+/* =====================================================
+   APPEL AU BACKEND DES PRESTATAIRES
+===================================================== */
 
+async function providerApiRequest(action, extra = {}) {
+
+  if (!currentUser) {
+    throw new Error("Vous devez être connecté.");
+  }
+
+  const idToken = await currentUser.getIdToken(true);
+
+  const response = await fetch(PROVIDER_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      action: action,
+      idToken: idToken,
+      ...extra
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      "Erreur de communication avec le serveur des prestataires."
+    );
+  }
+
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Une erreur est survenue dans la gestion des prestataires."
+    );
+  }
+
+  return result;
+}
 /* =====================================================
    CONNEXION GOOGLE
 ===================================================== */
@@ -630,6 +692,132 @@ async function loadPartners() {
       '<div class="empty">Impossible de charger les partenaires.</div>';
 
   }
+
+}
+  /* =====================================================
+   CHARGEMENT DES PRESTATAIRES
+===================================================== */
+
+async function loadProviders() {
+
+  const list = $("providersList");
+
+  if (!list) {
+    console.error("Élément providersList introuvable.");
+    return;
+  }
+
+  list.innerHTML =
+    '<div class="empty">Chargement des prestataires...</div>';
+
+  try {
+
+    const result = await providerApiRequest("providers");
+
+    providers = Array.isArray(result.providers)
+      ? result.providers
+      : [];
+
+    renderProviders();
+
+  } catch(error) {
+
+    console.error("Erreur chargement prestataires :", error);
+
+    list.innerHTML =
+      '<div class="empty">Impossible de charger les prestataires.</div>';
+
+    showMessage(
+      "mainMessage",
+      error.message,
+      "error"
+    );
+
+  }
+
+}
+  /* =====================================================
+   AFFICHAGE DES PRESTATAIRES
+===================================================== */
+
+function renderProviders() {
+
+  const list = $("providersList");
+
+  if (!list) return;
+
+  const filtered = providers.filter(item => {
+
+    if (currentProviderFilter === "Tous") {
+      return true;
+    }
+
+    return String(item.Statut || "").toLowerCase() ===
+      currentProviderFilter.toLowerCase();
+
+  });
+
+  if (!filtered.length) {
+
+    list.innerHTML =
+      '<div class="empty">Aucun prestataire dans cette catégorie.</div>';
+
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => {
+
+    const id = escapeHTML(item.ID);
+    const name = escapeHTML(item.Nom_Entreprise || "Entreprise sans nom");
+    const category = escapeHTML(item.Categorie || "Non renseignée");
+    const country = escapeHTML(item.Pays || "Non renseigné");
+    const city = escapeHTML(item.Ville || "Non renseignée");
+    const email = escapeHTML(item.Email || "Non renseigné");
+    const invitedEmail = escapeHTML(item.Email_Invitation || "");
+    const status = escapeHTML(item.Statut || "En attente");
+    const management = escapeHTML(item.Type_Gestion || "Non renseigné");
+    const transferStatus = escapeHTML(item.Statut_Transfert || "Non initié");
+
+    return `
+      <article class="partner">
+
+        <div class="partner-top">
+
+          <div>
+            <h3>${name}</h3>
+            <p>${category}</p>
+          </div>
+
+          <span class="status pending">${status}</span>
+
+        </div>
+
+        <div class="partner-details">
+
+          <p><strong>Identifiant :</strong> ${id}</p>
+
+          <p><strong>Pays :</strong> ${country}</p>
+
+          <p><strong>Ville :</strong> ${city}</p>
+
+          <p><strong>E-mail :</strong> ${email}</p>
+
+          <p><strong>Mode de gestion :</strong> ${management}</p>
+
+          <p><strong>Statut du transfert :</strong> ${transferStatus}</p>
+
+          ${
+            invitedEmail
+              ? `<p><strong>E-mail invité :</strong> ${invitedEmail}</p>`
+              : ""
+          }
+
+        </div>
+
+      </article>
+    `;
+
+  }).join("");
 
 }
 /* =====================================================
