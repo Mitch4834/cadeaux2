@@ -658,7 +658,53 @@ footer p {
     font-size: 13px;
   }
 }
+/* CAPACITY AND PRICE INFORMATION */
 
+.venue-info {
+  margin-top: 16px;
+  padding: 14px;
+  background: #F8F3FA;
+  border: 1px solid #EDE2F2;
+  border-radius: 10px;
+}
+
+.venue-capacity {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.venue-prices {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.venue-price-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.venue-price-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.venue-price-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.venue-currency {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 3px;
+}
 </style>
 </head>
 
@@ -905,7 +951,8 @@ let selectedCategory = "";
 ===================================================== */
 
 const categoryMap = {
-  "reception venues": "venues",
+"reception venues": "venues",
+  "event venues": "venues",
   "venues": "venues",
 
   "photography & video": "photography",
@@ -1126,6 +1173,65 @@ image.onerror = function() {
 
     content.append(description, location);
 
+// Informations supplémentaires pour les salles de réception
+if (provider.category === "venues") {
+
+  const venueInfo = document.createElement("div");
+  venueInfo.className = "venue-info";
+
+  // Capacité maximale
+  if (provider.capacity) {
+    const capacity = document.createElement("div");
+    capacity.className = "venue-capacity";
+    capacity.textContent =
+      "👥 Capacity: " + Number(provider.capacity).toLocaleString("en-US") + " guests";
+
+    venueInfo.appendChild(capacity);
+  }
+
+  // Fourchette de prix
+  if (provider.minPrice || provider.maxPrice) {
+
+    const prices = document.createElement("div");
+    prices.className = "venue-prices";
+
+    if (provider.minPrice) {
+      const min = document.createElement("div");
+      min.className = "venue-price-item";
+
+      min.innerHTML = `
+        <span class="venue-price-label">Starting from</span>
+        <span class="venue-price-value">
+          ${Number(provider.minPrice).toLocaleString("en-US")}
+          <small class="venue-currency">${provider.currency}</small>
+        </span>
+      `;
+
+      prices.appendChild(min);
+    }
+
+    if (provider.maxPrice) {
+      const max = document.createElement("div");
+      max.className = "venue-price-item";
+
+      max.innerHTML = `
+        <span class="venue-price-label">Up to</span>
+        <span class="venue-price-value">
+          ${Number(provider.maxPrice).toLocaleString("en-US")}
+          <small class="venue-currency">${provider.currency}</small>
+        </span>
+      `;
+
+      prices.appendChild(max);
+    }
+
+    venueInfo.appendChild(prices);
+  }
+
+  if (venueInfo.children.length > 0) {
+    content.appendChild(venueInfo);
+  }
+}
     
 
     card.append(image, content);
