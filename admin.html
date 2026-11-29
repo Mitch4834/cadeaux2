@@ -1641,27 +1641,58 @@ $("partnersList").addEventListener("click", async event => {
 
 });
 /* =====================================================
-   NAVIGATION PARTENAIRES / TÉMOIGNAGES
+   NAVIGATION PARTENAIRES / TÉMOIGNAGES / PRESTATAIRES
 ===================================================== */
 
-$("partnersTab").addEventListener("click", () => {
+function showSection(section) {
 
-  $("partnersTab").classList.add("active");
+  // Désactiver tous les onglets
+  $("partnersTab").classList.remove("active");
   $("testimonialsTab").classList.remove("active");
+  $("providersTab").classList.remove("active");
 
-  $("partnersSection").classList.remove("hidden");
+  // Masquer toutes les sections
+  $("partnersSection").classList.add("hidden");
   $("testimonialsSection").classList.add("hidden");
+  $("providersSection").classList.add("hidden");
 
+  if (section === "partners") {
+
+    $("partnersTab").classList.add("active");
+    $("partnersSection").classList.remove("hidden");
+
+  }
+
+  if (section === "testimonials") {
+
+    $("testimonialsTab").classList.add("active");
+    $("testimonialsSection").classList.remove("hidden");
+
+    loadTestimonials();
+
+  }
+
+  if (section === "providers") {
+
+    $("providersTab").classList.add("active");
+    $("providersSection").classList.remove("hidden");
+
+    loadProviders();
+
+  }
+
+}
+
+$("partnersTab").addEventListener("click", () => {
+  showSection("partners");
 });
 
 $("testimonialsTab").addEventListener("click", () => {
+  showSection("testimonials");
+});
 
-  $("testimonialsTab").classList.add("active");
-  $("partnersTab").classList.remove("active");
-
-  $("testimonialsSection").classList.remove("hidden");
-  $("partnersSection").classList.add("hidden");
-  loadTestimonials();
+$("providersTab").addEventListener("click", () => {
+  showSection("providers");
 });
 /* =====================================================
    ACTUALISATION
