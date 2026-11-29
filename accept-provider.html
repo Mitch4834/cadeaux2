@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#712A90">
+
+  <title>Claim Your Business | Party & Gifts</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #712A90;
+      --secondary: #F1E8F6;
+      --accent: #D6B77A;
+      --background: #FAF7FC;
+      --text: #35213D;
+      --muted: #81768A;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      width: 100%;
+      padding: 22px 7%;
+      background: var(--white);
+      border-bottom: 1px solid #eee7f1;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.7px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    main {
+      width: 100%;
+      max-width: 620px;
+      margin: 55px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid #eee7f1;
+      border-radius: 22px;
+      padding: 38px;
+      box-shadow: 0 12px 40px rgba(53, 33, 61, 0.06);
+    }
+
+    .icon {
+      width: 65px;
+      height: 65px;
+      background: var(--secondary);
+      color: var(--primary);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      letter-spacing: -1px;
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 27px;
+    }
+
+    .invitation {
+      background: var(--secondary);
+      border: 1px solid #eadcf0;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .invitation-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .business-name {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    .invited-email {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin-bottom: 15px;
+    }
+
+    .benefits {
+      list-style: none;
+      display: grid;
+      gap: 13px;
+      margin-bottom: 30px;
+    }
+
+    .benefits li {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      color: #62566B;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .check {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .primary-button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 20px;
+      background: var(--primary);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary-button:hover {
+      background: #5d2078;
+      transform: translateY(-1px);
+    }
+
+    .primary-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      display: none;
+      padding: 14px;
+      margin-top: 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status.error {
+      display: block;
+      background: #fff0f0;
+      color: #a52b2b;
+    }
+
+    .status.success {
+      display: block;
+      background: #edf8ef;
+      color: #26723a;
+    }
+
+    .status.info {
+      display: block;
+      background: var(--secondary);
+      color: var(--primary);
+    }
+
+    .signin-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 18px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 18px 22px;
+      }
+
+      main {
+        margin: 28px auto;
+      }
+
+      .card {
+        padding: 27px 22px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">PARTY <span>&</span> GIFTS</div>
+  </header>
+
+  <main>
+    <section class="card">
+
+      <div class="icon">🏢</div>
+
+      <div class="eyebrow">Business ownership invitation</div>
+
+      <h1>Claim Your Business Listing</h1>
+
+      <p class="intro">
+        You've been invited to take ownership of a business profile
+        on Party & Gifts. Accept this invitation to manage your
+        business presence on our platform.
+      </p>
+
+      <div class="invitation">
+        <div class="invitation-label">Business invitation</div>
+
+        <div class="business-name" id="businessName">
+          Business details will appear here
+        </div>
+
+        <div class="invited-email" id="invitedEmail">
+          Invitation details will appear here
+        </div>
+      </div>
+
+      <h2>Take control of your listing</h2>
+
+      <ul class="benefits">
+        <li><span class="check">✓</span> Manage your business information.</li>
+        <li><span class="check">✓</span> Update your contact details.</li>
+        <li><span class="check">✓</span> Add your logo and gallery photos.</li>
+        <li><span class="check">✓</span> Keep your business profile up to date.</li>
+      </ul>
+
+      <button class="primary-button" id="acceptButton" disabled>
+        Accept Ownership Invitation
+      </button>
+
+      <div class="status" id="statusMessage"></div>
+
+      <p class="signin-note">
+        Sign in or create an account using the email address
+        associated with this invitation to continue.
+      </p>
+
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Party & Gifts. All rights reserved.
+  </footer>
+
+  <script>
+    // Invitation validation and Firebase authentication
+    // will be connected in the next development steps.
+  </script>
+
+</body>
+</html>
