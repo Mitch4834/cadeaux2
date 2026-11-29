@@ -337,12 +337,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
       <div class="form-group">
         <label for="providerCategory">Catégorie *</label>
-        <input
-          type="text"
-          id="providerCategory"
-          required
-          placeholder="Ex : Traiteur, Photographe..."
-        >
+        <select id="providerCategory" required>
+  <option value="">Loading categories...</option>
+</select>
       </div>
 
       <div class="form-group">
@@ -2031,6 +2028,39 @@ $("partnersList").addEventListener("click", async event => {
   }
 
 });
+  
+async function loadProviderCategories() {
+  const select = document.getElementById("providerCategory");
+
+  if (!select) return;
+
+  select.innerHTML = `
+    <option value="">Loading categories...</option>
+  `;
+
+  try {
+    const result = await providerApiRequest("categories");
+
+    select.innerHTML = `
+      <option value="">Select a category</option>
+    `;
+
+    result.categories.forEach(category => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Erreur de chargement des catégories :", error);
+
+    select.innerHTML = `
+      <option value="">Unable to load categories</option>
+    `;
+  }
+}
+
 /* =====================================================
    NAVIGATION PARTENAIRES / TÉMOIGNAGES / PRESTATAIRES
 ===================================================== */
@@ -2097,7 +2127,7 @@ $("refreshBtn").addEventListener(
   "click",
   loadProviders
 );
-
+loadProviderCategories();
 </script>
 
 
