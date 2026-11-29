@@ -791,7 +791,8 @@ auth.onAuthStateChanged(async user => {
 
   $("adminEmail").textContent = user.email;
 
-  await loadPartners();
+await loadPartners();
+await loadProviderCategories();
 
 });
 
@@ -2127,7 +2128,7 @@ $("refreshBtn").addEventListener(
   "click",
   loadProviders
 );
-loadProviderCategories();
+
 </script>
 
 
