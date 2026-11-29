@@ -2225,6 +2225,39 @@ async function loadProviderCategories() {
   }
 }
 
+function previewProviderLogo() {
+  const url = $("providerLogo").value.trim();
+  const preview = $("providerLogoPreview");
+
+  preview.innerHTML = "";
+
+  if (!url) return;
+
+  const img = document.createElement("img");
+
+  img.src = url;
+  img.alt = "Aperçu du logo";
+
+  img.style.width = "120px";
+  img.style.height = "120px";
+  img.style.objectFit = "contain";
+  img.style.border = "1px solid #eeeeee";
+  img.style.borderRadius = "12px";
+  img.style.padding = "8px";
+  img.style.background = "#ffffff";
+
+  img.onerror = () => {
+    preview.textContent = "Impossible de charger cette image. Vérifiez l'URL.";
+  };
+
+  preview.appendChild(img);
+}
+
+$("providerLogo").addEventListener(
+  "input",
+  previewProviderLogo
+);
+
 /* =====================================================
    NAVIGATION PARTENAIRES / TÉMOIGNAGES / PRESTATAIRES
 ===================================================== */
