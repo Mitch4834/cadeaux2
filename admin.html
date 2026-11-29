@@ -708,7 +708,7 @@ const AUTH_API_URL =
 "https://script.google.com/macros/s/AKfycbz13XSqzvY3eZHwrkDK25ZfqkA66w6rHWyDjs9tnvC3lfAJGaBb0cSy4jOaRXGwfVnI2A/exec";
 
   const PROVIDER_API_URL =
-"https://script.google.com/macros/s/AKfycbxYdbOCLcZIffMfzdZ4repgBK-Y9d-BQ0rNLEhScxR3_5pUI774dk_5qoIrmChxghNC/exec";
+"https://script.google.com/macros/s/AKfycby-7FdVnCJqBjkjUDWTAJE_wsGVPdK-lyk7isU3UOPQG3URIC5TGfnp5XPjzZZ-yqI8/exec";
 
 const ADMIN_EMAIL = "michelblaise312@gmail.com";
 
@@ -1077,6 +1077,7 @@ async function loadProviders() {
    CRÉATION D'UN PRESTATAIRE
 ===================================================== */
 
+
 $("createProviderForm").addEventListener("submit", async function(event) {
 
   event.preventDefault();
@@ -1093,11 +1094,28 @@ $("createProviderForm").addEventListener("submit", async function(event) {
     Telephone: $("providerPhone").value.trim(),
     WhatsApp: $("providerWhatsapp").value.trim(),
     Email: $("providerEmail").value.trim(),
-    Site_Web: $("providerWebsite").value.trim()
+    Site_Web: $("providerWebsite").value.trim(),
+Capacite_Max: $("providerCapacity").value.trim(),
+Prix_Min: $("providerMinPrice").value.trim(),
+Prix_Max: $("providerMaxPrice").value.trim(),
+Devise: $("providerCurrency").value
   };
+
+  const logoUrl = $("providerLogo").value.trim();
+
+  const galleryUrls = Array.from(
+    document.querySelectorAll(".providerGalleryUrl")
+  )
+    .map(input => input.value.trim())
+    .filter(url => url !== "");
 
   if (!providerData.Nom_Entreprise || !providerData.Categorie) {
     alert("Le nom de l'entreprise et la catégorie sont obligatoires.");
+    return;
+  }
+
+  if (!logoUrl) {
+    alert("L'URL du logo est obligatoire.");
     return;
   }
 
@@ -1106,14 +1124,54 @@ $("createProviderForm").addEventListener("submit", async function(event) {
     button.disabled = true;
     button.textContent = "Création en cours...";
 
+    // 1. Création de la fiche prestataire
     const result = await providerApiRequest(
       "createProvider",
       providerData
     );
 
-    alert(result.message || "Prestataire créé avec succès.");
+    const providerId = result.id;
+
+    if (!providerId) {
+      throw new Error("La fiche a été créée, mais son identifiant est introuvable.");
+    }
+
+    // 2. Enregistrement du logo
+    button.textContent = "Enregistrement du logo...";
+
+    await providerApiRequest("saveProviderImage", {
+      id: providerId,
+      URL_Image: logoUrl,
+      Type_Image: "Logo",
+      Ordre: 0
+    });
+
+    // 3. Enregistrement des photos de la galerie
+    for (let i = 0; i < galleryUrls.length; i++) {
+
+      button.textContent =
+        "Enregistrement des photos " + (i + 1) +
+        "/" + galleryUrls.length + "...";
+
+      await providerApiRequest("saveProviderImage", {
+        id: providerId,
+        URL_Image: galleryUrls[i],
+        Type_Image: "Galerie",
+        Ordre: i + 1
+      });
+
+    }
+
+    alert(
+      "Prestataire créé avec succès !\n" +
+      "Logo enregistré et " + galleryUrls.length +
+      " photo(s) ajoutée(s)."
+    );
 
     $("createProviderForm").reset();
+
+    previewProviderLogo();
+    previewProviderGallery();
 
     currentProviderFilter = "En attente";
 
@@ -1132,7 +1190,10 @@ $("createProviderForm").addEventListener("submit", async function(event) {
 
   } catch (error) {
 
-    alert(error.message || "Impossible de créer le prestataire.");
+    alert(
+      "Erreur pendant la création ou l'enregistrement des images :\n" +
+      error.message
+    );
 
   } finally {
 
@@ -2292,7 +2353,81 @@ $("providerLogo").addEventListener(
   "input",
   previewProviderLogo
 );
+  
 
+function addProviderGalleryField() {
+  const container = $("providerGalleryInputs");
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "provider-gallery-input";
+  wrapper.style.display = "flex";
+  wrapper.style.gap = "8px";
+  wrapper.style.marginTop = "10px";
+
+  const input = document.createElement("input");
+  input.type = "url";
+  input.className = "providerGalleryUrl";
+  input.placeholder = "https://exemple.com/photo.jpg";
+
+  const removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.textContent = "×";
+  removeBtn.className = "reject";
+
+  removeBtn.addEventListener("click", () => {
+    wrapper.remove();
+    previewProviderGallery();
+  });
+
+  input.addEventListener("input", previewProviderGallery);
+
+  wrapper.appendChild(input);
+  wrapper.appendChild(removeBtn);
+
+  container.appendChild(wrapper);
+}
+
+function previewProviderGallery() {
+  const preview = $("providerGalleryPreview");
+  preview.innerHTML = "";
+
+  document.querySelectorAll(".providerGalleryUrl").forEach(input => {
+    const url = input.value.trim();
+
+    if (!url) return;
+
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = "Photo du prestataire";
+
+    img.style.width = "110px";
+    img.style.height = "90px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "9px";
+    img.style.border = "1px solid #eeeeee";
+
+    img.onerror = () => {
+      img.remove();
+    };
+
+    preview.appendChild(img);
+  });
+}
+
+$("addProviderGalleryUrl").addEventListener(
+  "click",
+  addProviderGalleryField
+);
+
+$("providerGalleryInputs").addEventListener(
+  "input",
+  event => {
+    if (event.target.classList.contains("providerGalleryUrl")) {
+      previewProviderGallery();
+    }
+  }
+);
 /* =====================================================
    NAVIGATION PARTENAIRES / TÉMOIGNAGES / PRESTATAIRES
 ===================================================== */
@@ -2347,6 +2482,7 @@ $("testimonialsTab").addEventListener("click", () => {
 $("providersTab").addEventListener("click", () => {
   showSection("providers");
 });
+  
 /* =====================================================
    ACTUALISATION
 ===================================================== */
