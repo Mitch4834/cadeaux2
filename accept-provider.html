@@ -186,7 +186,29 @@
       cursor: not-allowed;
       transform: none;
     }
+.google-button {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 16px 20px;
+  background: #fff;
+  color: #35213D;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 14px;
+  transition: 0.2s;
+}
 
+.google-button:hover {
+  background: #f7f7f7;
+}
+
+.google-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
     .status {
       display: none;
       padding: 14px;
@@ -291,9 +313,13 @@
         <li><span class="check">✓</span> Keep your business profile up to date.</li>
       </ul>
 
-      <button class="primary-button" id="acceptButton" disabled>
-        Accept Ownership Invitation
-      </button>
+      <button class="google-button" id="googleButton">
+  <span>G</span> Sign up with Google
+</button>
+
+<button class="primary-button" id="acceptButton" disabled>
+  Accept Ownership Invitation
+</button>
 
       <div class="status" id="statusMessage"></div>
 
@@ -308,10 +334,192 @@
   <footer>
     © 2026 Party & Gifts. All rights reserved.
   </footer>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script>
-    // Invitation validation and Firebase authentication
-    // will be connected in the next development steps.
+  const firebaseConfig = {
+  apiKey: "AIzaSyBGdtNBo1j09rRegrjy8YfsiSPNhP6HIGE",
+  authDomain: "feteetcadeau.firebaseapp.com",
+  projectId: "feteetcadeau",
+  storageBucket: "feteetcadeau.firebasestorage.app",
+  messagingSenderId: "494807499217",
+  appId: "1:494807499217:web:6723be8d6dfdaefe76a0f0",
+  measurementId: "G-FVWFL7X82X"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+    const PROVIDER_API_URL = "https://script.google.com/macros/s/AKfycbxYPYV1yr83C0ZnQ6Qe7Uz81gwK6E6pH8PUUKbDIstViBjjovJOZiua5TOQ_dayZnYh/exec";
+    const invitationToken = new URLSearchParams(window.location.search).get("token");
+
+let invitationData = null;
+let authenticatedUser = null;
+
+async function verifyInvitation() {
+  if (!invitationToken) {
+    statusMessage.className = "status error";
+    statusMessage.textContent = "Invalid invitation link. No invitation token was found.";
+    googleButton.disabled = true;
+    acceptButton.disabled = true;
+    return;
+  }
+
+  try {
+    statusMessage.className = "status info";
+    statusMessage.textContent = "Verifying your ownership invitation...";
+
+    const url = new URL(PROVIDER_API_URL);
+    url.searchParams.set("action", "verifyProviderInvitation");
+    url.searchParams.set("token", invitationToken);
+
+    const response = await fetch(url.toString());
+    const result = await response.json();
+
+    if (!result.success || !result.provider) {
+      throw new Error(result.message || "This invitation is invalid or has expired.");
+    }
+
+    invitationData = result.provider;
+
+    document.getElementById("businessName").textContent =
+      invitationData.name || "Business";
+
+    document.getElementById("invitedEmail").textContent =
+      invitationData.email || "";
+
+    statusMessage.className = "status info";
+    statusMessage.textContent =
+      "Invitation verified. Sign in with the Google account associated with this email.";
+
+    updateAcceptanceState();
+
+  } catch (error) {
+    invitationData = null;
+    googleButton.disabled = true;
+    acceptButton.disabled = true;
+
+    statusMessage.className = "status error";
+    statusMessage.textContent =
+      "Unable to verify invitation: " + error.message;
+  }
+}
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+    const googleButton = document.getElementById("googleButton");
+const acceptButton = document.getElementById("acceptButton");
+const statusMessage = document.getElementById("statusMessage");
+
+function updateAcceptanceState() {
+  const emailMatches =
+    authenticatedUser &&
+    invitationData &&
+    authenticatedUser.email &&
+    authenticatedUser.email.toLowerCase() ===
+      invitationData.email.toLowerCase();
+
+  const emailVerified =
+    authenticatedUser && authenticatedUser.emailVerified === true;
+
+  acceptButton.disabled = !(emailMatches && emailVerified);
+
+  if (!authenticatedUser) {
+    googleButton.disabled = !invitationData;
+    googleButton.textContent = "Sign up with Google";
+    return;
+  }
+
+  googleButton.disabled = false;
+  googleButton.textContent = "Use another Google account";
+
+  if (!emailMatches) {
+    statusMessage.className = "status error";
+    statusMessage.textContent =
+      "The connected Google account does not match the invited email address.";
+  } else if (!emailVerified) {
+    statusMessage.className = "status error";
+    statusMessage.textContent =
+      "Please use a verified Google email address.";
+  } else {
+    statusMessage.className = "status info";
+    statusMessage.textContent =
+      "Your identity is verified. You can now accept the ownership invitation.";
+  }
+}
+
+googleButton.addEventListener("click", async () => {
+  try {
+    googleButton.disabled = true;
+
+    if (auth.currentUser) {
+      await auth.signOut();
+    }
+
+    await auth.signInWithPopup(googleProvider);
+
+  } catch (error) {
+    statusMessage.className = "status error";
+    statusMessage.textContent =
+      "Google sign-in failed: " + error.message;
+
+    googleButton.disabled = false;
+  }
+});
+acceptButton.addEventListener("click", async () => {
+  if (!authenticatedUser || !invitationData || !invitationToken) {
+    return;
+  }
+
+  try {
+    acceptButton.disabled = true;
+    acceptButton.textContent = "Processing...";
+
+    const idToken = await authenticatedUser.getIdToken();
+
+    const response = await fetch(PROVIDER_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "acceptProviderOwnership",
+        token: invitationToken,
+        idToken: idToken
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Unable to accept the ownership invitation."
+      );
+    }
+
+    statusMessage.className = "status info";
+    statusMessage.textContent =
+      "Congratulations! You are now the owner of " +
+      (result.providerName || invitationData.name) + ".";
+
+    acceptButton.textContent = "Ownership Accepted";
+
+    googleButton.disabled = true;
+
+  } catch (error) {
+    statusMessage.className = "status error";
+    statusMessage.textContent =
+      "Ownership transfer failed: " + error.message;
+
+    acceptButton.disabled = false;
+    acceptButton.textContent = "Accept Ownership Invitation";
+  }
+});
+auth.onAuthStateChanged((user) => {
+  authenticatedUser = user;
+  updateAcceptanceState();
+  verifyInvitation();
+});
   </script>
 
 </body>
