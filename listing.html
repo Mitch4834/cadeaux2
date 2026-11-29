@@ -905,7 +905,7 @@ let selectedCategory = "";
 ===================================================== */
 
 const categoryMap = {
-  "event venues": "venues",
+  "reception venues": "venues",
   "venues": "venues",
 
   "photography & video": "photography",
@@ -1026,7 +1026,11 @@ async function loadProviders() {
         whatsapp: provider.WhatsApp || "",
         email: provider.Email || "",
         website: provider.Site_Web || "",
-        verified: false
+capacity: provider.Capacite_Max || "",
+minPrice: provider.Prix_Min || "",
+maxPrice: provider.Prix_Max || "",
+currency: provider.Devise || "USD",
+verified: false
       };
     });
 
