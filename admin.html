@@ -491,6 +491,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="providerLogoPreview" style="margin-top:12px;">
 </div>
 
+<!-- GALERIE DU PRESTATAIRE -->
+
+<div class="form-group provider-gallery-form">
+
+  <label>Galerie de photos</label>
+
+  <p>Ajoutez les photos qui présentent les services et réalisations du prestataire.</p>
+
+  <div id="providerGalleryInputs">
+
+    <div class="provider-gallery-input">
+      <input
+        type="url"
+        class="providerGalleryUrl"
+        placeholder="https://exemple.com/photo-1.jpg"
+      >
+    </div>
+
+  </div>
+
+  <button
+    type="button"
+    id="addProviderGalleryUrl"
+    class="approve"
+  >
+    + Ajouter une autre photo
+  </button>
+
+  <div
+    id="providerGalleryPreview"
+    style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;"
+  ></div>
+
+</div>
+
     <!-- LOCALISATION -->
     <div class="provider-form-section">
       <h4>02. Localisation</h4>
