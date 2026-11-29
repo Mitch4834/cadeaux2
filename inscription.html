@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Devenir partenaire | Fête & Cadeaux</title>
+<title>Become a Partner | Party & Gifts</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -274,200 +274,200 @@ a {
 <body>
 
 <header>
-  <div class="brand">🎁 Fête & Cadeaux</div>
+  <div class="brand">🎁 Party & Gifts</div>
 </header>
 
 <main class="container">
 
 <div class="card">
 
-  <h1>Devenez partenaire</h1>
+  <h1>Become a Partner</h1>
 
   <p class="intro">
-    Rejoignez le réseau de partenaires Fête & Cadeaux.
-    Recommandez notre plateforme aux organisateurs
-    et bénéficiez de commissions sur leurs abonnements Premium.
+    Join the Fête & Cadeaux partner network.
+    Recommend our platform to event organizers
+    and earn commissions on their Premium subscriptions.
   </p>
 
   <div id="globalStatus" class="status"></div>
 
-  <!-- AUTHENTIFICATION -->
+  <!-- AUTHENTICATION -->
 
   <section id="authSection" class="auth-panel">
 
-    <h2>1. Votre compte</h2>
+    <h2>1. Your Account</h2>
 
     <div id="authDescription" class="account-info">
-      Connectez-vous ou créez votre compte pour déposer
-      votre candidature partenaire.
+      Sign in or create an account to submit
+      your partner application.
     </div>
 
     <button type="button" id="googleBtn" class="btn-google">
-      🌐 Continuer avec Google
+      🌐 Continue with Google
     </button>
 
-    <div class="divider">OU AVEC VOTRE E-MAIL</div>
+    <div class="divider">OR WITH YOUR EMAIL</div>
 
     <div class="form-group">
-      <label>Adresse e-mail</label>
+      <label>Email Address</label>
       <input type="email" id="authEmail"
-        placeholder="vous@exemple.com">
+        placeholder="you@example.com">
     </div>
 
     <div class="form-group">
-      <label>Mot de passe</label>
+      <label>Password</label>
       <input type="password" id="authPassword"
-        placeholder="Au moins 6 caractères">
+        placeholder="At least 6 characters">
     </div>
 
     <button type="button" id="registerAccountBtn"
       class="btn-primary">
-      Créer mon compte
+      Create My Account
     </button>
 
     <button type="button" id="loginAccountBtn"
       class="btn-secondary">
-      J'ai déjà un compte
+      I Already Have an Account
     </button>
 
     <div id="verificationPanel" class="auth-hidden">
 
       <div class="notice">
-        Un e-mail de vérification vient de vous être envoyé.
-        Ouvrez-le et cliquez sur le lien de confirmation.
-        Revenez ensuite sur cette page.
+        A verification email has just been sent to you.
+        Open it and click the confirmation link.
+        Then return to this page.
       </div>
 
       <button type="button" id="checkVerificationBtn"
         class="btn-primary">
-        J'ai vérifié mon adresse e-mail
+        I Have Verified My Email Address
       </button>
 
       <button type="button" id="resendVerificationBtn"
         class="btn-secondary">
-        Renvoyer l'e-mail de vérification
+        Resend Verification Email
       </button>
 
     </div>
 
   </section>
 
-  <!-- FORMULAIRE PARTENAIRE -->
+  <!-- PARTNER APPLICATION FORM -->
 
   <section id="partnerSection" class="auth-hidden">
 
-    <h2>2. Informations du partenaire</h2>
+    <h2>2. Partner Information</h2>
 
     <div id="connectedEmail" class="account-info"></div>
 
     <div class="notice">
-      Les informations ci-dessous permettront à notre équipe
-      d'examiner votre candidature.
+      The information below will help our team
+      review your application.
     </div>
 
     <form id="partnerForm">
 
       <div class="form-group">
-        <label>Vous êtes *</label>
+        <label>You Are *</label>
         <select id="partnerType" required>
-          <option value="">Choisir</option>
-          <option value="individu">Un particulier</option>
-          <option value="entreprise">Une entreprise</option>
+          <option value="">Choose an option</option>
+          <option value="individu">An Individual</option>
+          <option value="entreprise">A Business</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Nom complet ou nom de l'entreprise *</label>
+        <label>Full Name or Business Name *</label>
         <input id="partnerName" required
-          placeholder="Votre nom ou celui de votre entreprise">
+          placeholder="Your name or your business name">
       </div>
 
       <div class="form-group">
-        <label>Catégorie d'activité *</label>
+        <label>Business Category *</label>
         <select id="category" required>
-          <option value="">Sélectionner votre activité</option>
-          <option value="Boulangerie et pâtisserie">Boulangerie et pâtisserie</option>
-          <option value="Fleuriste">Fleuriste</option>
-          <option value="Photographe">Photographe</option>
-          <option value="Vidéaste">Vidéaste</option>
-          <option value="Traiteur">Traiteur</option>
-          <option value="Décorateur événementiel">Décorateur événementiel</option>
-          <option value="Organisateur événementiel">Organisateur événementiel</option>
-          <option value="Boutique de cadeaux">Boutique de cadeaux</option>
-          <option value="Salle de réception">Salle de réception</option>
-          <option value="DJ et animation">DJ et animation</option>
-          <option value="Créateur de contenu">Créateur de contenu</option>
-          <option value="Agence de communication">Agence de communication</option>
-          <option value="Prestataire événementiel">Prestataire événementiel</option>
-          <option value="Autre">Autre</option>
+          <option value="">Select your business category</option>
+          <option value="Boulangerie et pâtisserie">Bakery and Pastry Shop</option>
+          <option value="Fleuriste">Florist</option>
+          <option value="Photographe">Photographer</option>
+          <option value="Vidéaste">Videographer</option>
+          <option value="Traiteur">Catering Service</option>
+          <option value="Décorateur événementiel">Event Decorator</option>
+          <option value="Organisateur événementiel">Event Planner</option>
+          <option value="Boutique de cadeaux">Gift Shop</option>
+          <option value="Salle de réception">Event Venue</option>
+          <option value="DJ et animation">DJ and Entertainment</option>
+          <option value="Créateur de contenu">Content Creator</option>
+          <option value="Agence de communication">Marketing and Communications Agency</option>
+          <option value="Prestataire événementiel">Event Service Provider</option>
+          <option value="Autre">Other</option>
         </select>
       </div>
 
       <div class="form-grid">
 
         <div class="form-group">
-          <label>Pays *</label>
-          <input id="country" required value="Haïti">
+          <label>Country *</label>
+          <input id="country" required value="Haiti">
         </div>
 
         <div class="form-group">
-          <label>Ville</label>
-          <input id="city" placeholder="Votre ville">
+          <label>City</label>
+          <input id="city" placeholder="Your city">
         </div>
 
       </div>
 
       <div class="form-group">
-        <label>Téléphone *</label>
+        <label>Phone Number *</label>
         <input id="phone" type="tel" required
           placeholder="+509 ...">
       </div>
 
       <div class="form-group">
-        <label>Site web</label>
+        <label>Website</label>
         <input id="website" type="url"
-          placeholder="https://www.exemple.com">
+          placeholder="https://www.example.com">
       </div>
 
       <div class="form-group">
-        <label>Réseaux sociaux</label>
+        <label>Social Media</label>
         <input id="social"
-          placeholder="Lien Facebook, Instagram, TikTok...">
+          placeholder="Facebook, Instagram, TikTok link...">
       </div>
 
       <div class="form-group">
-        <label>Présentez votre activité</label>
+        <label>Tell Us About Your Business</label>
         <textarea id="description"
-          placeholder="Parlez-nous de votre activité et de vos services..."></textarea>
+          placeholder="Tell us about your business and the services you offer..."></textarea>
       </div>
 
       <div class="notice">
-        <strong>Comment fonctionne le partenariat ?</strong><br>
-        Après validation de votre candidature, vous recevrez
-        un code partenaire et un lien personnel de recommandation.
-        Les commissions sont calculées sur les paiements Premium
-        confirmés selon les conditions du programme.
+        <strong>How Does the Partnership Program Work?</strong><br>
+        Once your application is approved, you will receive
+        a partner code and a personal referral link.
+        Commissions are calculated on confirmed Premium
+        payments in accordance with the program terms.
       </div>
 
       <button type="submit" id="submitPartnerBtn"
         class="btn-primary">
-        Envoyer ma candidature
+        Submit My Application
       </button>
 
     </form>
 
     <button type="button" id="logoutBtn"
       class="btn-secondary">
-      Se déconnecter
+      Sign Out
     </button>
 
   </section>
 
   <div class="login-link">
-    Vous avez déjà un espace partenaire ?
+    Already have a partner account?
     <br>
     <a href="connexion2.html">
-      Accéder à mon espace partenaire
+      Access My Partner Dashboard
     </a>
   </div>
 
@@ -475,13 +475,13 @@ a {
 </main>
 
 <footer>
-  © 2026 Fête & Cadeaux — Tous droits réservés.
+  © 2026 Party & Gifts — All Rights Reserved.
 </footer>
 
 <script>
 
 /* =====================================================
-   CONFIGURATION FIREBASE
+   FIREBASE CONFIGURATION
 ===================================================== */
 
 const firebaseConfig = {
@@ -504,11 +504,12 @@ const AUTH_API_URL =
 
 
 /* =====================================================
-   OUTILS
+   UTILITIES
 ===================================================== */
 
 const $ = id => document.getElementById(id);
-  // Récupération du code Master depuis le lien d'inscription.
+
+// Retrieve the Master code from the registration link.
 const MASTER_REFERRAL_CODE = (
   new URLSearchParams(window.location.search).get("master") || ""
 ).trim().toUpperCase();
@@ -529,7 +530,7 @@ function showPartnerForm(user) {
   $("authSection").classList.add("auth-hidden");
   $("partnerSection").classList.remove("auth-hidden");
   $("connectedEmail").textContent =
-    "Compte connecté : " + user.email;
+    "Connected account: " + user.email;
 }
 
 function showAuthForm() {
@@ -540,7 +541,7 @@ function showAuthForm() {
 
 
 /* =====================================================
-   INSCRIPTION PAR E-MAIL
+   EMAIL REGISTRATION
 ===================================================== */
 
 $("registerAccountBtn").addEventListener("click",async()=>{
@@ -552,21 +553,21 @@ $("registerAccountBtn").addEventListener("click",async()=>{
 
   if(!email || !password) {
     return showStatus(
-      "Veuillez saisir votre adresse e-mail et votre mot de passe.",
+      "Please enter your email address and password.",
       "error"
     );
   }
 
   if(password.length < 6) {
     return showStatus(
-      "Le mot de passe doit contenir au moins 6 caractères.",
+      "Your password must contain at least 6 characters.",
       "error"
     );
   }
 
   const btn = $("registerAccountBtn");
   btn.disabled = true;
-  btn.textContent = "Création du compte...";
+  btn.textContent = "Creating Account...";
 
   try {
 
@@ -578,7 +579,7 @@ $("registerAccountBtn").addEventListener("click",async()=>{
     $("verificationPanel").classList.remove("auth-hidden");
 
     showStatus(
-      "Votre compte a été créé. Vérifiez votre adresse e-mail pour continuer.",
+      "Your account has been created. Please verify your email address to continue.",
       "info"
     );
 
@@ -589,7 +590,7 @@ $("registerAccountBtn").addEventListener("click",async()=>{
   } finally {
 
     btn.disabled = false;
-    btn.textContent = "Créer mon compte";
+    btn.textContent = "Create My Account";
 
   }
 
@@ -597,7 +598,7 @@ $("registerAccountBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   CONNEXION PAR E-MAIL
+   EMAIL SIGN-IN
 ===================================================== */
 
 $("loginAccountBtn").addEventListener("click",async()=>{
@@ -609,7 +610,7 @@ $("loginAccountBtn").addEventListener("click",async()=>{
 
   if(!email || !password) {
     return showStatus(
-      "Veuillez saisir votre adresse e-mail et votre mot de passe.",
+      "Please enter your email address and password.",
       "error"
     );
   }
@@ -635,7 +636,7 @@ $("loginAccountBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   CONNEXION GOOGLE
+   GOOGLE SIGN-IN
 ===================================================== */
 
 $("googleBtn").addEventListener("click",async()=>{
@@ -658,7 +659,7 @@ $("googleBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   VÉRIFICATION DE L'ADRESSE E-MAIL
+   EMAIL VERIFICATION
 ===================================================== */
 
 $("checkVerificationBtn").addEventListener("click",async()=>{
@@ -666,7 +667,7 @@ $("checkVerificationBtn").addEventListener("click",async()=>{
   const user = auth.currentUser;
 
   if(!user) {
-    return showStatus("Reconnectez-vous pour continuer.","error");
+    return showStatus("Please sign in again to continue.","error");
   }
 
   try {
@@ -677,7 +678,7 @@ $("checkVerificationBtn").addEventListener("click",async()=>{
 
     if(!refreshedUser.emailVerified) {
       return showStatus(
-        "Votre adresse n'est pas encore vérifiée. Consultez votre boîte e-mail.",
+        "Your email address has not been verified yet. Please check your inbox.",
         "error"
       );
     }
@@ -687,7 +688,7 @@ $("checkVerificationBtn").addEventListener("click",async()=>{
     showPartnerForm(refreshedUser);
 
     showStatus(
-      "Adresse vérifiée ! Vous pouvez maintenant compléter votre candidature.",
+      "Email verified! You can now complete your application.",
       "ok"
     );
 
@@ -701,7 +702,7 @@ $("checkVerificationBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   RENVOYER L'E-MAIL
+   RESEND VERIFICATION EMAIL
 ===================================================== */
 
 $("resendVerificationBtn").addEventListener("click",async()=>{
@@ -709,7 +710,7 @@ $("resendVerificationBtn").addEventListener("click",async()=>{
   const user = auth.currentUser;
 
   if(!user) {
-    return showStatus("Reconnectez-vous pour continuer.","error");
+    return showStatus("Please sign in again to continue.","error");
   }
 
   try {
@@ -717,7 +718,7 @@ $("resendVerificationBtn").addEventListener("click",async()=>{
     await user.sendEmailVerification();
 
     showStatus(
-      "Un nouvel e-mail de vérification vient d'être envoyé.",
+      "A new verification email has just been sent.",
       "ok"
     );
 
@@ -731,7 +732,7 @@ $("resendVerificationBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   ENVOI DE LA DEMANDE AU BACKEND
+   SUBMIT APPLICATION TO BACKEND
 ===================================================== */
 
 async function submitPartnerApplication(data) {
@@ -739,14 +740,14 @@ async function submitPartnerApplication(data) {
   const user = auth.currentUser;
 
   if(!user) {
-    throw new Error("Vous devez être connecté.");
+    throw new Error("You must be signed in.");
   }
 
   await user.reload();
 
   if(!user.emailVerified) {
     throw new Error(
-      "Veuillez d'abord vérifier votre adresse e-mail."
+      "Please verify your email address first."
     );
   }
 
@@ -768,13 +769,13 @@ async function submitPartnerApplication(data) {
   });
 
   if(!response.ok) {
-    throw new Error("Erreur de communication avec le serveur.");
+    throw new Error("Server communication error.");
   }
 
   const result = await response.json();
 
   if(!result.success) {
-    throw new Error(result.message || "Erreur lors de l'inscription.");
+    throw new Error(result.message || "Registration error.");
   }
 
   return result;
@@ -782,7 +783,7 @@ async function submitPartnerApplication(data) {
 
 
 /* =====================================================
-   FORMULAIRE PARTENAIRE
+   PARTNER APPLICATION FORM
 ===================================================== */
 
 $("partnerForm").addEventListener("submit",async event=>{
@@ -803,7 +804,7 @@ $("partnerForm").addEventListener("submit",async event=>{
     social:$("social").value.trim(),
     description:$("description").value.trim(),
 
-    // Attribution au Master si le lien en contient un.
+    // Assign the Master referral code if the registration link contains one.
     master_code: MASTER_REFERRAL_CODE
 };
 
@@ -815,13 +816,13 @@ $("partnerForm").addEventListener("submit",async event=>{
     !data.phone
   ) {
     return showStatus(
-      "Veuillez remplir tous les champs obligatoires.",
+      "Please complete all required fields.",
       "error"
     );
   }
 
   btn.disabled = true;
-  btn.textContent = "Envoi de la candidature...";
+  btn.textContent = "Submitting Application...";
 
   try {
 
@@ -831,13 +832,13 @@ $("partnerForm").addEventListener("submit",async event=>{
 
     showStatus(
       result.message ||
-      "Votre candidature a été enregistrée. Elle est en attente de validation.",
+      "Your application has been submitted successfully. It is pending approval.",
       "ok"
     );
 
     $("partnerForm").classList.add("auth-hidden");
 
-    $("logoutBtn").textContent = "Se déconnecter";
+    $("logoutBtn").textContent = "Sign Out";
 
   } catch(error) {
 
@@ -846,7 +847,7 @@ $("partnerForm").addEventListener("submit",async event=>{
   } finally {
 
     btn.disabled = false;
-    btn.textContent = "Envoyer ma candidature";
+    btn.textContent = "Submit My Application";
 
   }
 
@@ -854,7 +855,7 @@ $("partnerForm").addEventListener("submit",async event=>{
 
 
 /* =====================================================
-   DÉCONNEXION
+   SIGN OUT
 ===================================================== */
 
 $("logoutBtn").addEventListener("click",async()=>{
@@ -863,7 +864,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 
     await auth.signOut();
     showAuthForm();
-    showStatus("Vous êtes déconnecté.","info");
+    showStatus("You have been signed out.","info");
 
   } catch(error) {
 
@@ -875,7 +876,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 
 
 /* =====================================================
-   ÉTAT DE LA SESSION
+   SESSION STATE
 ===================================================== */
 
 auth.onAuthStateChanged(async user=>{
@@ -904,7 +905,7 @@ auth.onAuthStateChanged(async user=>{
       $("verificationPanel").classList.remove("auth-hidden");
 
       showStatus(
-        "Votre adresse e-mail doit être vérifiée avant de déposer votre candidature.",
+        "Your email address must be verified before submitting your application.",
         "info"
       );
 
@@ -922,3 +923,4 @@ auth.onAuthStateChanged(async user=>{
 
 </body>
 </html>
+
