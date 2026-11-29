@@ -312,9 +312,120 @@ button:disabled{opacity:.5;cursor:not-allowed}
      SECTION PRESTATAIRES
 ===================================================== -->
 
+
 <section id="providersSection" class="hidden">
 
   <h2>Gestion des prestataires</h2>
+
+  <!-- FORMULAIRE DE CRÉATION -->
+
+  <div class="partner">
+
+    <h3>Ajouter un prestataire</h3>
+
+    <form id="createProviderForm">
+
+      <div class="form-group">
+        <label for="providerName">Nom de l'entreprise *</label>
+        <input
+          type="text"
+          id="providerName"
+          required
+          placeholder="Nom du prestataire"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerCategory">Catégorie *</label>
+        <input
+          type="text"
+          id="providerCategory"
+          required
+          placeholder="Ex : Traiteur, Photographe..."
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerDescription">Description</label>
+        <textarea
+          id="providerDescription"
+          rows="3"
+          placeholder="Présentation du prestataire"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="providerCountry">Pays</label>
+        <input
+          type="text"
+          id="providerCountry"
+          placeholder="Pays"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerCity">Ville</label>
+        <input
+          type="text"
+          id="providerCity"
+          placeholder="Ville"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerAddress">Adresse</label>
+        <input
+          type="text"
+          id="providerAddress"
+          placeholder="Adresse physique"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerPhone">Téléphone</label>
+        <input
+          type="tel"
+          id="providerPhone"
+          placeholder="Téléphone"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerWhatsapp">WhatsApp</label>
+        <input
+          type="tel"
+          id="providerWhatsapp"
+          placeholder="Numéro WhatsApp"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerEmail">E-mail</label>
+        <input
+          type="email"
+          id="providerEmail"
+          placeholder="Adresse e-mail"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="providerWebsite">Site web</label>
+        <input
+          type="url"
+          id="providerWebsite"
+          placeholder="https://..."
+        >
+      </div>
+
+      <button type="submit" class="approve" id="createProviderBtn">
+        Créer la fiche prestataire
+      </button>
+
+    </form>
+
+  </div>
+
+  <!-- FILTRES -->
 
   <div class="tabs" id="providerFilters">
 
@@ -353,6 +464,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 
 </section>
+
   <!-- SECTION TÉMOIGNAGES -->
   <section id="testimonialsSection" class="hidden">
 
@@ -764,6 +876,77 @@ async function loadProviders() {
   }
 
 }
+  
+/* =====================================================
+   CRÉATION D'UN PRESTATAIRE
+===================================================== */
+
+$("createProviderForm").addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const button = $("createProviderBtn");
+
+  const providerData = {
+    Nom_Entreprise: $("providerName").value.trim(),
+    Categorie: $("providerCategory").value.trim(),
+    Description: $("providerDescription").value.trim(),
+    Pays: $("providerCountry").value.trim(),
+    Ville: $("providerCity").value.trim(),
+    Adresse: $("providerAddress").value.trim(),
+    Telephone: $("providerPhone").value.trim(),
+    WhatsApp: $("providerWhatsapp").value.trim(),
+    Email: $("providerEmail").value.trim(),
+    Site_Web: $("providerWebsite").value.trim()
+  };
+
+  if (!providerData.Nom_Entreprise || !providerData.Categorie) {
+    alert("Le nom de l'entreprise et la catégorie sont obligatoires.");
+    return;
+  }
+
+  try {
+
+    button.disabled = true;
+    button.textContent = "Création en cours...";
+
+    const result = await providerApiRequest(
+      "createProvider",
+      providerData
+    );
+
+    alert(result.message || "Prestataire créé avec succès.");
+
+    $("createProviderForm").reset();
+
+    currentProviderFilter = "En attente";
+
+    document.querySelectorAll(
+      "#providerFilters .tab"
+    ).forEach(tab => {
+
+      tab.classList.toggle(
+        "active",
+        tab.dataset.providerFilter === "En attente"
+      );
+
+    });
+
+    await loadProviders();
+
+  } catch (error) {
+
+    alert(error.message || "Impossible de créer le prestataire.");
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Créer la fiche prestataire";
+
+  }
+
+});
+
   /* =====================================================
    VALIDER UN PRESTATAIRE
 ===================================================== */
