@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mon espace partenaire | Fête & Cadeaux</title>
+<title>My Partner Dashboard | Fête & Cadeaux</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -297,58 +297,58 @@ h1 {
 
   <div class="header-user hidden" id="headerUser">
     <span id="headerEmail"></span>
-    <img id="headerPhoto" alt="Photo du partenaire">
+    <img id="headerPhoto" alt="Partner photo">
   </div>
 </header>
 
-<!-- CONNEXION -->
+<!-- LOGIN -->
 
 <section id="loginSection" class="container login-card card hidden">
 
-  <h2>Connexion partenaire</h2>
+  <h2>Partner Login</h2>
   <p class="subtitle">
-    Connectez-vous pour accéder à votre espace partenaire.
+    Sign in to access your partner dashboard.
   </p>
 
   <form id="loginForm">
-    <label for="email">Adresse e-mail</label>
+    <label for="email">Email Address</label>
     <input class="field" id="email" type="email"
-      placeholder="Votre adresse e-mail" required>
+      placeholder="Your email address" required>
 
-    <label for="password">Mot de passe</label>
+    <label for="password">Password</label>
     <input class="field" id="password" type="password"
-      placeholder="Votre mot de passe" required>
+      placeholder="Your password" required>
 
     <button class="btn btn-primary full" type="submit">
-      Se connecter
+      Sign In
     </button>
   </form>
 
   <button class="btn btn-light full" id="googleLogin">
-    Continuer avec Google
+    Continue with Google
   </button>
 
   <p id="loginMessage" class="message"></p>
 </section>
 
 
-<!-- TABLEAU DE BORD -->
+<!-- DASHBOARD -->
 
 <main id="dashboardSection" class="container hidden">
 
-  <h1>Mon espace partenaire</h1>
+  <h1>My Partner Dashboard</h1>
   <p class="subtitle">
-    Retrouvez votre profil, votre lien de parrainage et vos performances.
+    View your profile, referral link, and performance.
   </p>
 
   <section class="card">
     <div class="profile">
       <img id="partnerPhoto"
         src="https://placehold.co/100x100?text=FC"
-        alt="Photo du partenaire">
+        alt="Partner photo">
 
       <div>
-        <h2 id="partnerName">Partenaire</h2>
+        <h2 id="partnerName">Partner</h2>
         <p id="partnerEmail"></p>
         <span id="partnerStatus" class="status"></span>
       </div>
@@ -356,16 +356,16 @@ h1 {
   </section>
 
   <section id="pendingMessage" class="card hidden">
-    <h2>Votre demande est en cours d'examen</h2>
+    <h2>Your Application Is Under Review</h2>
     <div class="info">
-      Merci pour votre inscription au programme partenaire de Fête & Cadeaux.
-      Notre équipe examine votre demande. Votre lien de parrainage et votre
-      QR code seront disponibles après approbation.
+      Thank you for registering for the Fête & Cadeaux partner program.
+      Our team is reviewing your application. Your referral link and
+      QR code will be available once your application is approved.
     </div>
   </section>
 
   <section id="rejectedMessage" class="card hidden">
-    <h2>Votre demande n'a pas été approuvée</h2>
+    <h2>Your Application Was Not Approved</h2>
     <div class="info" id="rejectionReason"></div>
   </section>
 
@@ -375,52 +375,52 @@ h1 {
 
       <div class="card">
         <div class="stat-icon">👥</div>
-        <div class="stat-label">Organisateurs parrainés</div>
+        <div class="stat-label">Referred Organizers</div>
         <div class="stat-value" id="organizerCount">0</div>
       </div>
 
       <div class="card">
         <div class="stat-icon">💰</div>
-        <div class="stat-label">Commissions générées</div>
-        <div class="stat-value">Bientôt</div>
+        <div class="stat-label">Commissions Earned</div>
+        <div class="stat-value">Coming Soon</div>
       </div>
 
       <div class="card">
         <div class="stat-icon">💳</div>
-        <div class="stat-label">Solde disponible</div>
-        <div class="stat-value">Bientôt</div>
+        <div class="stat-label">Available Balance</div>
+        <div class="stat-value">Coming Soon</div>
       </div>
 
     </div>
 
     <section class="card">
-      <h2>Mon lien de parrainage</h2>
+      <h2>My Referral Link</h2>
       <p class="subtitle">
-        Partagez ce lien pour inviter des organisateurs sur Fête & Cadeaux.
+        Share this link to invite event organizers to Fête & Cadeaux.
       </p>
 
       <div class="referral-layout">
 
         <div>
-          <div class="stat-label">Mon code partenaire</div>
+          <div class="stat-label">My Partner Code</div>
           <div class="referral-link" id="partnerCode"></div>
 
           <div class="stat-label" style="margin-top:18px">
-            Mon lien personnel
+            My Personal Link
           </div>
 
           <div class="referral-link" id="referralLink"></div>
 
           <button class="btn btn-primary" id="copyLink">
-            Copier mon lien
+            Copy My Link
           </button>
         </div>
 
         <div>
-          <h3>Mon QR code</h3>
+          <h3>My QR Code</h3>
           <div id="qrcode"></div>
           <button class="btn btn-light full" id="downloadQR">
-            Télécharger le QR code
+            Download QR Code
           </button>
         </div>
 
@@ -428,24 +428,24 @@ h1 {
     </section>
 
     <section class="card">
-      <h2>Informations de mon compte</h2>
-      <p><strong>Type :</strong> <span id="partnerType"></span></p>
-      <p><strong>Catégorie :</strong> <span id="partnerCategory"></span></p>
-      <p><strong>Pays :</strong> <span id="partnerCountry"></span></p>
-      <p><strong>Ville :</strong> <span id="partnerCity"></span></p>
-      <p><strong>Téléphone :</strong> <span id="partnerPhone"></span></p>
+      <h2>My Account Information</h2>
+      <p><strong>Type:</strong> <span id="partnerType"></span></p>
+      <p><strong>Category:</strong> <span id="partnerCategory"></span></p>
+      <p><strong>Country:</strong> <span id="partnerCountry"></span></p>
+      <p><strong>City:</strong> <span id="partnerCity"></span></p>
+      <p><strong>Phone:</strong> <span id="partnerPhone"></span></p>
     </section>
 
   </section>
 
   <button class="btn btn-danger" id="logoutButton">
-    Déconnexion
+    Sign Out
   </button>
 
 </main>
 
 <footer class="footer">
-  Fête & Cadeaux — Programme partenaire
+  Fête & Cadeaux — Partner Program
 </footer>
 
 
@@ -472,7 +472,7 @@ const auth = firebase.auth();
 
 
 /* =====================================================
-   ÉLÉMENTS
+   ELEMENTS
 ===================================================== */
 
 const loginSection = document.getElementById("loginSection");
@@ -481,7 +481,7 @@ const loginMessage = document.getElementById("loginMessage");
 
 
 /* =====================================================
-   AFFICHER UN MESSAGE
+   DISPLAY A MESSAGE
 ===================================================== */
 
 function showLoginMessage(message, type) {
@@ -491,7 +491,7 @@ function showLoginMessage(message, type) {
 
 
 /* =====================================================
-   APPEL DU BACKEND
+   BACKEND API CALL
 ===================================================== */
 
 async function callAuthAPI(action, extra = {}) {
@@ -499,7 +499,7 @@ async function callAuthAPI(action, extra = {}) {
   const user = auth.currentUser;
 
   if (!user) {
-    throw new Error("Veuillez vous connecter.");
+    throw new Error("Please sign in.");
   }
 
   const idToken = await user.getIdToken(true);
@@ -517,13 +517,13 @@ async function callAuthAPI(action, extra = {}) {
   });
 
   if (!response.ok) {
-    throw new Error("Erreur de communication avec le serveur.");
+    throw new Error("Communication error with the server.");
   }
 
   const result = await response.json();
 
   if (!result.success) {
-    throw new Error(result.message || "Une erreur est survenue.");
+    throw new Error(result.message || "An error has occurred.");
   }
 
   return result;
@@ -531,7 +531,7 @@ async function callAuthAPI(action, extra = {}) {
 
 
 /* =====================================================
-   CHARGER LE TABLEAU DE BORD
+   LOAD THE DASHBOARD
 ===================================================== */
 
 async function loadPartnerDashboard() {
@@ -555,7 +555,7 @@ async function loadPartnerDashboard() {
     const statistics = result.statistics;
 
     document.getElementById("partnerName").textContent =
-      partner.name || "Partenaire";
+      partner.name || "Partner";
 
     document.getElementById("partnerEmail").textContent =
       partner.email || "";
@@ -567,7 +567,7 @@ async function loadPartnerDashboard() {
       partner.photo || "https://placehold.co/100x100?text=FC";
 
     document.getElementById("partnerStatus").textContent =
-      partner.status || "Inconnu";
+      partner.status || "Unknown";
 
     const status = String(partner.status || "").toLowerCase();
 
@@ -595,7 +595,7 @@ async function loadPartnerDashboard() {
     if (status === "refusé") {
       document.getElementById("rejectionReason").textContent =
         partner.motif_refus ||
-        "Vous pouvez contacter l'administration pour obtenir plus d'informations.";
+        "You can contact the administration for more information.";
     }
 
     if (status === "actif") {
@@ -650,7 +650,7 @@ async function loadPartnerDashboard() {
       error.message.includes("Aucun profil partenaire")
     ) {
       showLoginMessage(
-        "Aucune inscription partenaire n'est associée à ce compte. Veuillez d'abord effectuer votre inscription.",
+        "No partner registration is associated with this account. Please complete your partner registration first.",
         "error"
       );
     }
@@ -659,7 +659,7 @@ async function loadPartnerDashboard() {
 
 
 /* =====================================================
-   CONNEXION EMAIL / MOT DE PASSE
+   EMAIL / PASSWORD LOGIN
 ===================================================== */
 
 document.getElementById("loginForm")
@@ -670,7 +670,7 @@ document.getElementById("loginForm")
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  showLoginMessage("Connexion en cours...", "");
+  showLoginMessage("Signing in...", "");
 
   try {
 
@@ -685,7 +685,7 @@ document.getElementById("loginForm")
 
 
 /* =====================================================
-   CONNEXION GOOGLE
+   GOOGLE LOGIN
 ===================================================== */
 
 document.getElementById("googleLogin")
@@ -706,7 +706,7 @@ document.getElementById("googleLogin")
 
 
 /* =====================================================
-   DÉTECTION DE SESSION
+   SESSION DETECTION
 ===================================================== */
 
 auth.onAuthStateChanged(async function(user) {
@@ -724,7 +724,7 @@ auth.onAuthStateChanged(async function(user) {
   if (!user.emailVerified) {
 
     showLoginMessage(
-      "Veuillez vérifier votre adresse e-mail avant de continuer.",
+      "Please verify your email address before continuing.",
       "error"
     );
 
@@ -738,7 +738,7 @@ auth.onAuthStateChanged(async function(user) {
 
 
 /* =====================================================
-   COPIER LE LIEN
+   COPY REFERRAL LINK
 ===================================================== */
 
 document.getElementById("copyLink")
@@ -750,20 +750,20 @@ document.getElementById("copyLink")
 
   try {
     await navigator.clipboard.writeText(link);
-    this.textContent = "Lien copié !";
+    this.textContent = "Link Copied!";
 
     setTimeout(() => {
-      this.textContent = "Copier mon lien";
+      this.textContent = "Copy My Link";
     }, 2000);
 
   } catch (error) {
-    alert("Impossible de copier le lien.");
+    alert("Unable to copy the link.");
   }
 });
 
 
 /* =====================================================
-   TÉLÉCHARGER LE QR CODE
+   DOWNLOAD QR CODE
 ===================================================== */
 
 document.getElementById("downloadQR")
@@ -782,20 +782,20 @@ document.getElementById("downloadQR")
   }
 
   if (!imageUrl) {
-    alert("Le QR code n'est pas encore disponible.");
+    alert("The QR code is not available yet.");
     return;
   }
 
   const link = document.createElement("a");
   link.href = imageUrl;
-  link.download = "mon-qr-code-fete-et-cadeaux.png";
+  link.download = "my-fete-et-cadeaux-qr-code.png";
   link.click();
 
 });
 
 
 /* =====================================================
-   DÉCONNEXION
+   SIGN OUT
 ===================================================== */
 
 document.getElementById("logoutButton")
