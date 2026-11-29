@@ -206,6 +206,128 @@ button:disabled{opacity:.5;cursor:not-allowed}
   h1{font-size:23px}
   .panel{padding:18px}
 }
+  
+/* =========================================
+   FORMULAIRE PRESTATAIRE - DESIGN MODERNE
+========================================= */
+
+.provider-form {
+  padding: 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.04);
+}
+
+.provider-form-header {
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.provider-form-header h3 {
+  font-size: 23px;
+  margin: 0 0 8px;
+  color: #252525;
+}
+
+.provider-form-header p,
+.provider-form-section > p {
+  color: #777777;
+  font-size: 13px;
+  margin: 0;
+}
+
+.provider-form-section {
+  padding: 22px;
+  margin-bottom: 22px;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  background: #fcfcfc;
+}
+
+.provider-form-section h4 {
+  font-size: 16px;
+  color: #333333;
+  margin: 0 0 7px;
+}
+
+.provider-form-section > p {
+  margin-bottom: 20px;
+}
+
+.provider-form .form-group {
+  margin-bottom: 18px;
+}
+
+.provider-form .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.provider-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #444444;
+  margin-bottom: 8px;
+}
+
+.provider-form input,
+.provider-form select,
+.provider-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dddddd;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.provider-form textarea {
+  resize: vertical;
+  min-height: 105px;
+}
+
+.provider-form input:focus,
+.provider-form select:focus,
+.provider-form textarea:focus {
+  border-color: #729c12;
+  box-shadow: 0 0 0 3px rgba(114,156,18,0.12);
+}
+
+.provider-form input::placeholder,
+.provider-form textarea::placeholder {
+  color: #aaaaaa;
+}
+
+.provider-form #createProviderBtn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .provider-form {
+    padding: 16px;
+  }
+
+  .provider-form-section {
+    padding: 16px;
+  }
+
+  .provider-form-header h3 {
+    font-size: 20px;
+  }
+}
+
 </style>
 </head>
 
@@ -317,110 +439,137 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
   <h2>Gestion des prestataires</h2>
 
-  <!-- FORMULAIRE DE CRÉATION -->
+<!-- FORMULAIRE DE CRÉATION DU PRESTATAIRE -->
 
-  <div class="partner">
+<div class="partner provider-form">
 
-    <h3>Ajouter un prestataire</h3>
+  <div class="provider-form-header">
+    <div>
+      <h3>Ajouter un prestataire</h3>
+      <p>Créez une fiche professionnelle pour un nouveau prestataire.</p>
+    </div>
+  </div>
 
-    <form id="createProviderForm">
+  <form id="createProviderForm">
+
+    <!-- INFORMATIONS GÉNÉRALES -->
+    <div class="provider-form-section">
+      <h4>01. Informations générales</h4>
+      <p>Présentez le prestataire et son activité.</p>
 
       <div class="form-group">
         <label for="providerName">Nom de l'entreprise *</label>
-        <input
-          type="text"
-          id="providerName"
-          required
-          placeholder="Nom du prestataire"
-        >
+        <input type="text" id="providerName"
+          required placeholder="Ex. Royal Event Center">
       </div>
 
       <div class="form-group">
         <label for="providerCategory">Catégorie *</label>
         <select id="providerCategory" required>
-  <option value="">Loading categories...</option>
-</select>
+          <option value="">Loading categories...</option>
+        </select>
       </div>
 
       <div class="form-group">
         <label for="providerDescription">Description</label>
-        <textarea
-          id="providerDescription"
-          rows="3"
-          placeholder="Présentation du prestataire"
-        ></textarea>
+        <textarea id="providerDescription" rows="4"
+          placeholder="Présentez les services et les particularités du prestataire..."></textarea>
       </div>
+    </div>
+
+    <!-- LOCALISATION -->
+    <div class="provider-form-section">
+      <h4>02. Localisation</h4>
+      <p>Indiquez où se trouve le prestataire.</p>
 
       <div class="form-group">
         <label for="providerCountry">Pays</label>
-        <input
-          type="text"
-          id="providerCountry"
-          placeholder="Pays"
-        >
+        <input type="text" id="providerCountry" placeholder="Pays">
       </div>
 
       <div class="form-group">
         <label for="providerCity">Ville</label>
-        <input
-          type="text"
-          id="providerCity"
-          placeholder="Ville"
-        >
+        <input type="text" id="providerCity" placeholder="Ville">
       </div>
 
       <div class="form-group">
         <label for="providerAddress">Adresse</label>
-        <input
-          type="text"
-          id="providerAddress"
-          placeholder="Adresse physique"
-        >
+        <input type="text" id="providerAddress"
+          placeholder="Adresse physique">
       </div>
+    </div>
+
+    <!-- COORDONNÉES -->
+    <div class="provider-form-section">
+      <h4>03. Coordonnées professionnelles</h4>
+      <p>Facilitez la prise de contact avec le prestataire.</p>
 
       <div class="form-group">
         <label for="providerPhone">Téléphone</label>
-        <input
-          type="tel"
-          id="providerPhone"
-          placeholder="Téléphone"
-        >
+        <input type="tel" id="providerPhone" placeholder="Téléphone">
       </div>
 
       <div class="form-group">
         <label for="providerWhatsapp">WhatsApp</label>
-        <input
-          type="tel"
-          id="providerWhatsapp"
-          placeholder="Numéro WhatsApp"
-        >
+        <input type="tel" id="providerWhatsapp"
+          placeholder="Numéro WhatsApp">
       </div>
 
       <div class="form-group">
         <label for="providerEmail">E-mail</label>
-        <input
-          type="email"
-          id="providerEmail"
-          placeholder="Adresse e-mail"
-        >
+        <input type="email" id="providerEmail"
+          placeholder="Adresse e-mail">
       </div>
 
       <div class="form-group">
         <label for="providerWebsite">Site web</label>
-        <input
-          type="url"
-          id="providerWebsite"
-          placeholder="https://..."
-        >
+        <input type="url" id="providerWebsite"
+          placeholder="https://...">
+      </div>
+    </div>
+
+    <!-- CAPACITÉ ET TARIFS -->
+    <div class="provider-form-section">
+      <h4>04. Capacité et tarifs</h4>
+      <p>Ces informations aideront les organisateurs à comparer les prestataires.</p>
+
+      <div class="form-group">
+        <label for="providerCapacity">Capacité maximale d'invités</label>
+        <input type="number" id="providerCapacity"
+          min="0" placeholder="Ex. 300">
       </div>
 
-      <button type="submit" class="approve" id="createProviderBtn">
-        Créer la fiche prestataire
-      </button>
+      <div class="form-group">
+        <label for="providerMinPrice">Prix minimum</label>
+        <input type="number" id="providerMinPrice"
+          min="0" step="0.01" placeholder="Prix minimum">
+      </div>
 
-    </form>
+      <div class="form-group">
+        <label for="providerMaxPrice">Prix maximum</label>
+        <input type="number" id="providerMaxPrice"
+          min="0" step="0.01" placeholder="Prix maximum">
+      </div>
 
-  </div>
+      <div class="form-group">
+        <label for="providerCurrency">Devise</label>
+        <select id="providerCurrency">
+          <option value="USD">USD - Dollar américain</option>
+          <option value="HTG">HTG - Gourde haïtienne</option>
+          <option value="EUR">EUR - Euro</option>
+          <option value="CAD">CAD - Dollar canadien</option>
+          <option value="XOF">XOF - Franc CFA</option>
+          <option value="XAF">XAF - Franc CFA</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="approve" id="createProviderBtn">
+      Créer la fiche prestataire
+    </button>
+
+  </form>
+</div>
 
   <!-- FILTRES -->
 
