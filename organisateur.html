@@ -941,6 +941,103 @@ button{font-family:inherit}
     min-width: 0;
   }
 }
+  
+/* =====================================================
+   GUIDE INTERACTIF ORGANISATEUR
+===================================================== */
+
+.organizer-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(25, 15, 30, 0.65);
+}
+
+.organizer-tour-overlay.hidden {
+  display: none !important;
+}
+
+.organizer-tour-highlight {
+  position: fixed;
+  z-index: 100001;
+  border: 3px solid #D6B77A;
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(25, 15, 30, 0.65);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.organizer-tour-card {
+  position: fixed;
+  z-index: 100002;
+  width: min(360px, calc(100vw - 32px));
+  padding: 22px;
+  background: #FAF7FC;
+  color: #35213D;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.organizer-tour-counter {
+  color: #712A90;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.organizer-tour-card h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+.organizer-tour-card p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.organizer-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.organizer-tour-actions button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 13px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#organizerTourSkip,
+#organizerTourPrevious {
+  background: #F1E8F6;
+  color: #712A90;
+}
+
+#organizerTourNext {
+  background: #712A90;
+  color: white;
+}
+
+.organizer-tour-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .organizer-tour-card {
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 20px !important;
+    top: auto !important;
+    width: auto;
+  }
+}
+
 </style>
 </head>
 
@@ -973,41 +1070,42 @@ button{font-family:inherit}
 
       <nav class="sidebar-nav">
 
-        <button type="button" class="sidebar-link active" data-view="overview">
-          <span>📊</span> Vue d'ensemble
-        </button>
+       <button type="button" class="sidebar-link active"
+  data-view="overview" id="tour-overview">
+  <span>📊</span> Vue d'ensemble
+</button>
 
-        <button type="button" class="sidebar-link" data-view="events">
-          <span>📅</span> Mes événements
-        </button>
+        <button type="button" class="sidebar-link"
+  data-view="events" id="tour-events">
+  <span>📅</span> Mes événements
+</button>
 
-        <button type="button" class="sidebar-link" data-view="guests">
-          <span>👥</span> Invités
-        </button>
+        <button type="button" class="sidebar-link" data-view="guests" id="tour-guests">
+  <span>👥</span> Invités
+</button>
 
-        <button type="button" class="sidebar-link" data-view="gifts">
-          <span>🎁</span> Cadeaux
-        </button>
+        <button type="button" class="sidebar-link" data-view="gifts" id="tour-gifts">
+  <span>🎁</span> Cadeaux
+</button>
 
-        <button type="button" class="sidebar-link" data-view="announcements">
-          <span>📢</span> Annonces urgentes
-        </button>
+        <button type="button" class="sidebar-link" data-view="announcements" id="tour-announcements">
+  <span>📢</span> Annonces urgentes
+</button>
+        <button type="button" class="sidebar-link" data-view="reports" id="tour-reports">
+  <span>📈</span> Rapports
+</button>
 
-        <button type="button" class="sidebar-link" data-view="reports">
-          <span>📈</span> Rapports
-        </button>
+       <button type="button" class="sidebar-link" data-view="testimonials" id="tour-testimonials">
+  <span>⭐</span> Témoignages
+</button>
 
-        <button type="button" class="sidebar-link" data-view="testimonials">
-          <span>⭐</span> Témoignages
-        </button>
+       <button type="button" class="sidebar-link" data-view="gallery" id="tour-gallery">
+  <span>📸</span> Galerie
+</button>
 
-        <button type="button" class="sidebar-link" data-view="gallery">
-          <span>📸</span> Galerie
-        </button>
-
-        <button type="button" class="sidebar-link" data-view="collaborators">
-          <span>🤝</span> Collaborateurs
-        </button>
+       <button type="button" class="sidebar-link" data-view="collaborators" id="tour-collaborators">
+  <span>🤝</span> Collaborateurs
+</button>
 
       </nav>
 
@@ -1033,7 +1131,12 @@ button{font-family:inherit}
         Gérez vos événements depuis votre espace personnel.
       </p>
     </div>
-
+<button
+  type="button"
+  class="btn btn-secondary btn-small"
+  id="organizerTourStart">
+  ✨ Découvrir mon espace
+</button>
   </div>
 
 
@@ -1700,7 +1803,34 @@ button{font-family:inherit}
 
     </div>
   </div>
+<!-- GUIDE INTERACTIF DE L'ORGANISATEUR -->
+<div id="organizerTourOverlay" class="organizer-tour-overlay hidden">
+  <div id="organizerTourHighlight" class="organizer-tour-highlight"></div>
 
+  <div id="organizerTourCard" class="organizer-tour-card">
+    <div class="organizer-tour-counter" id="organizerTourCounter"></div>
+
+    <h3 id="organizerTourTitle"></h3>
+
+    <p id="organizerTourDescription"></p>
+
+    <div class="organizer-tour-actions">
+      <button type="button" id="organizerTourSkip">
+        Passer
+      </button>
+
+      <div>
+        <button type="button" id="organizerTourPrevious">
+          Précédent
+        </button>
+
+        <button type="button" id="organizerTourNext">
+          Suivant
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
   <div class="notice">
     Guests and gifts are automatically linked to their corresponding event.
     This keeps each event's guest lists, reservations, and information
@@ -5467,6 +5597,300 @@ $("refreshTestimonials").addEventListener("click", async () => {
 });
 
 /* =====================================================
+   GUIDE INTERACTIF DE L'ORGANISATEUR
+===================================================== */
+
+const organizerTourSteps = [
+  {
+    target: "tour-overview",
+    view: "overview",
+    title: "Vue d'ensemble",
+    description: "Retrouvez ici une vue générale de votre espace organisateur et les principales informations de vos événements."
+  },
+  {
+    target: "tour-events",
+    view: "events",
+    title: "Mes événements",
+    description: "Consultez vos événements et sélectionnez celui que vous souhaitez gérer."
+  },
+  {
+    target: "tour-guests",
+    view: "guests",
+    title: "Gestion des invités",
+    description: "Ajoutez plusieurs invités, gérez leurs invitations et consultez leurs réponses."
+  },
+  {
+    target: "tour-gifts",
+    view: "gifts",
+    title: "Gestion des cadeaux",
+    description: "Enregistrez les cadeaux, suivez les réservations et organisez leur ordre d'affichage."
+  },
+  {
+    target: "tour-announcements",
+    view: "announcements",
+    title: "Annonces urgentes",
+    description: "Envoyez des informations importantes à vos invités et consultez les statistiques de lecture."
+  },
+  {
+    target: "tour-reports",
+    view: "reports",
+    title: "Rapports",
+    description: "Suivez les confirmations, les absences, les cadeaux et les réservations."
+  },
+  {
+    target: "tour-testimonials",
+    view: "testimonials",
+    title: "Témoignages",
+    description: "Découvrez les avis et les évaluations laissés par vos invités."
+  },
+  {
+    target: "tour-gallery",
+    view: "gallery",
+    title: "Galerie photos",
+    description: "Gérez les photos de votre événement et les demandes d'accès des invités."
+  },
+  {
+    target: "tour-collaborators",
+    view: "collaborators",
+    title: "Collaborateurs",
+    description: "Invitez des personnes à participer à la gestion de votre événement et définissez leurs permissions."
+  },
+  {
+    target: "wizardNext",
+    view: "overview",
+    title: "Création d'événement",
+    description: "Le formulaire de création vous accompagne étape par étape pour préparer votre événement."
+  },
+  {
+    target: "copyEventLink",
+    view: "events",
+    title: "Lien de l'événement",
+    description: "Copiez le lien public de votre événement pour le partager facilement."
+  },
+  {
+    target: "addGuestRowBtn",
+    view: "guests",
+    title: "Ajouter plusieurs invités",
+    description: "Ajoutez autant de formulaires d'invités que nécessaire avant de créer toutes les invitations."
+  },
+  {
+    target: "addGuestBtn",
+    view: "guests",
+    title: "Créer les invitations",
+    description: "Enregistrez les invités et générez leurs liens personnels d'invitation."
+  },
+  {
+    target: "addGiftRowBtn",
+    view: "gifts",
+    title: "Ajouter plusieurs cadeaux",
+    description: "Ajoutez plusieurs cadeaux avant de les enregistrer ensemble."
+  },
+  {
+    target: "addGiftBtn",
+    view: "gifts",
+    title: "Enregistrer les cadeaux",
+    description: "Enregistrez les cadeaux de votre événement dans votre liste."
+  },
+  {
+    target: "sendAnnouncementBtn",
+    view: "announcements",
+    title: "Envoyer une annonce",
+    description: "Diffusez une annonce urgente aux invités de votre événement."
+  },
+  {
+    target: "refreshReport",
+    view: "reports",
+    title: "Actualiser les rapports",
+    description: "Rechargez les statistiques de votre événement."
+  },
+  {
+    target: "refreshTestimonials",
+    view: "testimonials",
+    title: "Actualiser les témoignages",
+    description: "Rechargez les témoignages publiés par vos invités."
+  },
+  {
+    target: "galleryUploadButton",
+    view: "gallery",
+    title: "Ajouter des photos",
+    description: "Utilisez cette fonction pour envoyer des photos dans la galerie de votre événement."
+  },
+  {
+    target: "createCollaboratorBtn",
+    view: "collaborators",
+    title: "Inviter un collaborateur",
+    description: "Générez un lien d'invitation et choisissez les autorisations de votre collaborateur."
+  }
+];
+
+let organizerTourIndex = 0;
+let organizerTourActiveSteps = [];
+
+function organizerTourStorageKey() {
+  return currentOrganizer
+    ? "partyGiftsOrganizerTourDone_" + currentOrganizer.uid
+    : null;
+}
+
+function closeOrganizerTour() {
+  $("organizerTourOverlay").classList.add("hidden");
+  $("organizerTourHighlight").style.display = "none";
+}
+
+function renderOrganizerTourStep() {
+
+  if (organizerTourIndex >= organizerTourActiveSteps.length) {
+    finishOrganizerTour();
+    return;
+  }
+
+  const step = organizerTourActiveSteps[organizerTourIndex];
+
+  if (step.view) {
+    showDashboardView(step.view);
+  }
+
+  const target = $(step.target);
+
+// Ouvrir automatiquement le menu mobile avant
+// de vérifier la visibilité du bouton ciblé
+if (
+  step.target.startsWith("tour-") &&
+  window.innerWidth <= 850 &&
+  dashboardSidebar
+) {
+  dashboardSidebar.classList.add("mobile-open");
+
+  if (sidebarToggle) {
+    sidebarToggle.textContent = "✕";
+    sidebarToggle.setAttribute("aria-expanded", "true");
+    sidebarToggle.setAttribute("aria-label", "Fermer le menu");
+  }
+}
+
+if (!target || target.getClientRects().length === 0) {
+  organizerTourIndex++;
+  renderOrganizerTourStep();
+  return;
+}
+
+  target.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  $("organizerTourOverlay").classList.remove("hidden");
+
+  const highlight = $("organizerTourHighlight");
+  highlight.style.display = "block";
+
+  // Positionner la fenêtre explicative
+  setTimeout(() => {
+
+    const rect = target.getBoundingClientRect();
+
+    highlight.style.top = rect.top - 6 + "px";
+    highlight.style.left = rect.left - 6 + "px";
+    highlight.style.width = rect.width + 12 + "px";
+    highlight.style.height = rect.height + 12 + "px";
+
+    const card = $("organizerTourCard");
+
+    if (window.innerWidth > 600) {
+      const cardWidth = card.offsetWidth;
+      const cardHeight = card.offsetHeight;
+
+      let left = Math.min(
+        Math.max(16, rect.left),
+        window.innerWidth - cardWidth - 16
+      );
+
+      let top = rect.bottom + 16;
+
+      if (top + cardHeight > window.innerHeight - 16) {
+        top = rect.top - cardHeight - 16;
+      }
+
+      top = Math.max(16, top);
+
+      card.style.left = left + "px";
+      card.style.top = top + "px";
+    }
+
+  }, 250);
+
+  $("organizerTourCounter").textContent =
+    "ÉTAPE " + (organizerTourIndex + 1) +
+    " SUR " + organizerTourActiveSteps.length;
+
+  $("organizerTourTitle").textContent = step.title;
+  $("organizerTourDescription").textContent = step.description;
+
+  $("organizerTourPrevious").disabled =
+    organizerTourIndex === 0;
+
+  $("organizerTourNext").textContent =
+    organizerTourIndex === organizerTourActiveSteps.length - 1
+      ? "Terminer"
+      : "Suivant";
+}
+
+function startOrganizerTour() {
+
+  organizerTourActiveSteps = organizerTourSteps.filter(step => {
+    const target = $(step.target);
+    return target !== null;
+  });
+
+  organizerTourIndex = 0;
+
+  renderOrganizerTourStep();
+}
+
+function finishOrganizerTour() {
+
+  const key = organizerTourStorageKey();
+
+  if (key) {
+    localStorage.setItem(key, "true");
+  }
+
+  closeOrganizerTour();
+}
+
+// Passer : ne valide pas la fin du guide
+$("organizerTourSkip").addEventListener("click", () => {
+  closeOrganizerTour();
+});
+
+// Étape précédente
+$("organizerTourPrevious").addEventListener("click", () => {
+
+  if (organizerTourIndex > 0) {
+    organizerTourIndex--;
+    renderOrganizerTourStep();
+  }
+
+});
+
+// Étape suivante ou terminer
+$("organizerTourNext").addEventListener("click", () => {
+
+  if (organizerTourIndex < organizerTourActiveSteps.length - 1) {
+    organizerTourIndex++;
+    renderOrganizerTourStep();
+  } else {
+    finishOrganizerTour();
+  }
+
+});
+
+// Relancer le guide manuellement
+$("organizerTourStart").addEventListener("click", () => {
+  startOrganizerTour();
+});
+
+/* =====================================================
    SESSION ORGANISATEUR
 ===================================================== */
 
@@ -5504,13 +5928,23 @@ auth.onAuthStateChanged(async user => {
       );
     }
 
-    await loadEvents();
+   await loadEvents();
 
-    showStatus(
-      "globalStatus",
-      "Welcome to your organizer dashboard.",
-      "ok"
-    );
+showStatus(
+  "globalStatus",
+  "Welcome to your organizer dashboard.",
+  "ok"
+);
+
+// Lancer automatiquement le guide si l'organisateur
+// ne l'a pas encore terminé sur ce navigateur
+const tourKey = organizerTourStorageKey();
+
+if (tourKey && localStorage.getItem(tourKey) !== "true") {
+  setTimeout(() => {
+    startOrganizerTour();
+  }, 1000);
+}
 
   } catch (error) {
 
