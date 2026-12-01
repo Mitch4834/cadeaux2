@@ -922,8 +922,15 @@ button{font-family:inherit}
 
 @media (min-width: 851px) {
   .dashboard-main.overview-active .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  display: block;
+  width: 100%;
+}
+
+.dashboard-main.overview-active .layout > .stack {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
 
   .dashboard-main.overview-active .layout > .stack {
     width: 100%;
@@ -1050,7 +1057,7 @@ button{font-family:inherit}
 
   <div id="globalStatus" class="status"></div>
 
-  <section class="stats">
+  <section class="stats" id="statsPanel">
     <div class="stat-card">
       <small>Events Created</small>
       <strong id="eventCount">0</strong>
@@ -1311,7 +1318,7 @@ button{font-family:inherit}
             Track attendance confirmations and gift reservations.
           </p>
 
-          <section class="stats" id="statsPanel">
+          <section class="stats">
             <div class="stat-card">
               <small>Registered Guests</small>
               <strong id="reportGuests">0</strong>
@@ -1336,7 +1343,7 @@ button{font-family:inherit}
               <small>Gift Reservations</small>
               <strong id="reportReservations">0</strong>
             </div>
-          </div>
+         </section>
 
           <div id="reportStatus" class="status"></div>
 
