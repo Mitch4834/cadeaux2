@@ -5761,19 +5761,35 @@ function renderOrganizerTourStep() {
 
 // Ouvrir automatiquement le menu mobile avant
 // de vérifier la visibilité du bouton ciblé
-if (
-  step.target.startsWith("tour-") &&
-  window.innerWidth <= 850 &&
-  dashboardSidebar
-) {
-  dashboardSidebar.classList.add("mobile-open");
 
-  if (sidebarToggle) {
-    sidebarToggle.textContent = "✕";
-    sidebarToggle.setAttribute("aria-expanded", "true");
-    sidebarToggle.setAttribute("aria-label", "Fermer le menu");
+// Gérer automatiquement le menu mobile
+if (window.innerWidth <= 850 && dashboardSidebar) {
+
+  if (step.target.startsWith("tour-")) {
+
+    // Ouvrir le menu pour présenter les rubriques
+    dashboardSidebar.classList.add("mobile-open");
+
+    if (sidebarToggle) {
+      sidebarToggle.textContent = "✕";
+      sidebarToggle.setAttribute("aria-expanded", "true");
+      sidebarToggle.setAttribute("aria-label", "Close menu");
+    }
+
+  } else {
+
+    // Fermer le menu pour présenter le contenu
+    dashboardSidebar.classList.remove("mobile-open");
+
+    if (sidebarToggle) {
+      sidebarToggle.textContent = "☰";
+      sidebarToggle.setAttribute("aria-expanded", "false");
+      sidebarToggle.setAttribute("aria-label", "Open menu");
+    }
+
   }
 }
+
 
 if (!target || target.getClientRects().length === 0) {
   organizerTourIndex++;
@@ -5782,9 +5798,9 @@ if (!target || target.getClientRects().length === 0) {
 }
 
   target.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+  behavior: "smooth",
+  block: "center"
+});
 
   $("organizerTourOverlay").classList.remove("hidden");
 
