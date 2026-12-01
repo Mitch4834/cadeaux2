@@ -730,26 +730,17 @@ button{font-family:inherit}
 }
 
 .sidebar-nav {
-  display: flex;
   flex-direction: column;
-  gap: 7px;
+  overflow-x: visible;
+  overflow-y: auto;
+  align-items: stretch;
 }
 
 .sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+  min-width: 0;
+  white-space: normal;
   text-align: left;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
 }
 
 .sidebar-link:hover {
