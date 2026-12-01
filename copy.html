@@ -818,7 +818,119 @@ button{font-family:inherit}
 /* Masquer les panneaux inactifs */
 .dashboard-view-hidden {
   display: none !important;
-}</style>
+}
+/* =========================================
+   EN-TÊTE DU TABLEAU DE BORD
+========================================= */
+
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.dashboard-heading h2 {
+  margin: 0;
+  color: var(--dark);
+  font-size: 22px;
+}
+
+.dashboard-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sidebar-toggle {
+  display: none;
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Adaptation mobile */
+@media (max-width: 850px) {
+
+  .dashboard-topbar {
+    padding: 12px;
+    margin-bottom: 15px;
+  }
+
+  .sidebar-toggle {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .dashboard-heading h2 {
+    font-size: 18px;
+  }
+
+  .dashboard-heading p {
+    font-size: 12px;
+  }
+
+}
+  /* =========================================
+   MENU LATERAL MOBILE
+========================================= */
+
+@media (max-width: 850px) {
+
+  .dashboard-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 85vw);
+    min-width: 0;
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    border-radius: 0 16px 16px 0;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.18);
+    transform: translateX(-110%);
+    transition: transform 0.25s ease;
+  }
+
+  .dashboard-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .dashboard-shell {
+    display: block;
+  }
+
+  .dashboard-main {
+    width: 100%;
+  }
+
+}
+  /* =========================================
+   VUE D'ENSEMBLE : ASSISTANCE EN PLEINE LARGEUR
+========================================= */
+
+@media (min-width: 851px) {
+  .dashboard-main.overview-active .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-main.overview-active .layout > .stack {
+    width: 100%;
+    min-width: 0;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -890,7 +1002,28 @@ button{font-family:inherit}
 
     </aside>
 
-    <div class="dashboard-main">
+   <div class="dashboard-main">
+
+  <div class="dashboard-topbar">
+
+    <button
+      type="button"
+      class="sidebar-toggle"
+      id="sidebarToggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+    <div class="dashboard-heading">
+      <h2 id="dashboardViewTitle">Vue d'ensemble</h2>
+      <p id="dashboardViewSubtitle">
+        Gérez vos événements depuis votre espace personnel.
+      </p>
+    </div>
+
+  </div>
 
 
   <section class="welcome">
@@ -2980,37 +3113,63 @@ const galleryPanel = $("galleryPanel");
 ========================================= */
 
 function showDashboardView(view) {
+const viewInfo = {
+  overview: ["Vue d'ensemble", "Créez et suivez vos événements."],
+  events: ["Mes événements", "Consultez et gérez vos événements."],
+  guests: ["Invités", "Gérez les invitations et les réponses."],
+  gifts: ["Cadeaux", "Suivez les cadeaux et les réservations."],
+  announcements: ["Annonces urgentes", "Communiquez les informations importantes."],
+  reports: ["Rapports", "Consultez les statistiques de vos événements."],
+  testimonials: ["Témoignages", "Consultez les retours de vos invités."],
+  gallery: ["Galerie", "Gérez les photos de vos événements."],
+  collaborators: ["Collaborateurs", "Gérez les accès de votre équipe."]
+};
 
-  const panels = {
-    overview: [
-      "wizardPanel",
-      "statsPanel"
-    ],
-    events: [
-      "eventsPanel"
-    ],
-    guests: [
-      "guestPanel"
-    ],
-    gifts: [
-      "giftPanel"
-    ],
-    announcements: [
-      "announcementPanel"
-    ],
-    reports: [
-      "reportPanel"
-    ],
-    testimonials: [
-      "testimonialPanel"
-    ],
-    gallery: [
-      "galleryPanel"
-    ],
-    collaborators: [
-      "collaboratorPanel"
-    ]
-  };
+const currentView = viewInfo[view] ? view : "overview";
+document.querySelector(".dashboard-main")?.classList.toggle(
+  "overview-active",
+  currentView === "overview"
+);
+$("dashboardViewTitle").textContent = viewInfo[currentView][0];
+$("dashboardViewSubtitle").textContent = viewInfo[currentView][1];
+ const panels = {
+  overview: [
+    "wizardPanel",
+    "statsPanel"
+  ],
+  events: [
+    "eventsPanel",
+    "eventManagementPanel"
+  ],
+  guests: [
+    "guestPanel",
+    "eventManagementPanel"
+  ],
+  gifts: [
+    "giftPanel",
+    "eventManagementPanel"
+  ],
+  announcements: [
+    "announcementPanel",
+    "eventManagementPanel"
+  ],
+  reports: [
+    "reportPanel",
+    "eventManagementPanel"
+  ],
+  testimonials: [
+    "testimonialPanel",
+    "eventManagementPanel"
+  ],
+  gallery: [
+    "galleryPanel",
+    "eventManagementPanel"
+  ],
+  collaborators: [
+    "collaboratorPanel",
+    "eventManagementPanel"
+  ]
+};
 
   // Masquer tous les panneaux
   Object.values(panels).flat().forEach(id => {
@@ -3021,7 +3180,7 @@ function showDashboardView(view) {
   });
 
   // Afficher les panneaux de la rubrique choisie
-  (panels[view] || panels.overview).forEach(id => {
+  panels[currentView].forEach(id => {
     const panel = $(id);
     if (panel) {
       panel.classList.remove("dashboard-view-hidden");
@@ -3032,7 +3191,7 @@ function showDashboardView(view) {
   document.querySelectorAll(".sidebar-link").forEach(button => {
     button.classList.toggle(
       "active",
-      button.dataset.view === view
+      button.dataset.view === currentView
     );
   });
 }
@@ -3041,15 +3200,22 @@ function showDashboardView(view) {
 ========================================= */
 
 document.querySelectorAll(".sidebar-link").forEach(button => {
-
   button.addEventListener("click", () => {
-
     const view = button.dataset.view;
 
     showDashboardView(view);
 
-  });
+    // Fermer le menu sur mobile après le choix
+    if (dashboardSidebar && window.innerWidth <= 850) {
+      dashboardSidebar.classList.remove("mobile-open");
 
+      if (sidebarToggle) {
+        sidebarToggle.textContent = "☰";
+        sidebarToggle.setAttribute("aria-expanded", "false");
+        sidebarToggle.setAttribute("aria-label", "Ouvrir le menu");
+      }
+    }
+  });
 });
 
 // Afficher la vue d'ensemble au démarrage
@@ -3132,6 +3298,26 @@ if (uploadInfo) {
       status.className = "status error";
     }
   }
+}
+/* =========================================
+   OUVERTURE / FERMETURE DU MENU MOBILE
+========================================= */
+
+const sidebarToggle = $("sidebarToggle");
+const dashboardSidebar = $("dashboardSidebar");
+
+if (sidebarToggle && dashboardSidebar) {
+  sidebarToggle.addEventListener("click", () => {
+    const isOpen = dashboardSidebar.classList.toggle("mobile-open");
+
+    sidebarToggle.setAttribute("aria-expanded", isOpen);
+    sidebarToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Fermer le menu" : "Ouvrir le menu"
+    );
+
+    sidebarToggle.textContent = isOpen ? "✕" : "☰";
+  });
 }
 function previewGalleryPhotos() {
 
