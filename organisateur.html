@@ -3259,15 +3259,17 @@ const galleryPanel = $("galleryPanel");
 
 function showDashboardView(view) {
 const viewInfo = {
-  overview: ["Vue d'ensemble", "Créez et suivez vos événements."],
-  events: ["Mes événements", "Consultez et gérez vos événements."],
-  guests: ["Invités", "Gérez les invitations et les réponses."],
-  gifts: ["Cadeaux", "Suivez les cadeaux et les réservations."],
-  announcements: ["Annonces urgentes", "Communiquez les informations importantes."],
-  reports: ["Rapports", "Consultez les statistiques de vos événements."],
-  testimonials: ["Témoignages", "Consultez les retours de vos invités."],
-  gallery: ["Galerie", "Gérez les photos de vos événements."],
-  collaborators: ["Collaborateurs", "Gérez les accès de votre équipe."]
+
+overview: ["Overview", "Create and track your events."],
+events: ["My Events", "View and manage your events."],
+guests: ["Guests", "Manage invitations and guest responses."],
+gifts: ["Gifts", "Track gifts and reservations."],
+announcements: ["Urgent Announcements", "Share important information with your guests."],
+reports: ["Reports", "View your event statistics."],
+testimonials: ["Testimonials", "Read feedback from your guests."],
+gallery: ["Gallery", "Manage photos from your events."],
+collaborators: ["Collaborators", "Manage your team’s access."]
+
 };
 
 const currentView = viewInfo[view] ? view : "overview";
@@ -5604,126 +5606,127 @@ $("refreshTestimonials").addEventListener("click", async () => {
    GUIDE INTERACTIF DE L'ORGANISATEUR
 ===================================================== */
 
+
 const organizerTourSteps = [
   {
     target: "tour-overview",
     view: "overview",
-    title: "Vue d'ensemble",
-    description: "Retrouvez ici une vue générale de votre espace organisateur et les principales informations de vos événements."
+    title: "Overview",
+    description: "Get a general overview of your organizer dashboard and find key information about your events."
   },
   {
     target: "tour-events",
     view: "events",
-    title: "Mes événements",
-    description: "Consultez vos événements et sélectionnez celui que vous souhaitez gérer."
+    title: "My Events",
+    description: "View your events and select the one you want to manage."
   },
   {
     target: "tour-guests",
     view: "guests",
-    title: "Gestion des invités",
-    description: "Ajoutez plusieurs invités, gérez leurs invitations et consultez leurs réponses."
+    title: "Guest Management",
+    description: "Add multiple guests, manage invitations, and track their responses."
   },
   {
     target: "tour-gifts",
     view: "gifts",
-    title: "Gestion des cadeaux",
-    description: "Enregistrez les cadeaux, suivez les réservations et organisez leur ordre d'affichage."
+    title: "Gift Management",
+    description: "Add gifts, track reservations, and organize how gifts are displayed."
   },
   {
     target: "tour-announcements",
     view: "announcements",
-    title: "Annonces urgentes",
-    description: "Envoyez des informations importantes à vos invités et consultez les statistiques de lecture."
+    title: "Urgent Announcements",
+    description: "Send important updates to your guests and track announcement views."
   },
   {
     target: "tour-reports",
     view: "reports",
-    title: "Rapports",
-    description: "Suivez les confirmations, les absences, les cadeaux et les réservations."
+    title: "Reports",
+    description: "Track guest confirmations, absences, gifts, and reservations."
   },
   {
     target: "tour-testimonials",
     view: "testimonials",
-    title: "Témoignages",
-    description: "Découvrez les avis et les évaluations laissés par vos invités."
+    title: "Testimonials",
+    description: "Read reviews and ratings submitted by your guests."
   },
   {
     target: "tour-gallery",
     view: "gallery",
-    title: "Galerie photos",
-    description: "Gérez les photos de votre événement et les demandes d'accès des invités."
+    title: "Photo Gallery",
+    description: "Manage your event photos and guest access requests."
   },
   {
     target: "tour-collaborators",
     view: "collaborators",
-    title: "Collaborateurs",
-    description: "Invitez des personnes à participer à la gestion de votre événement et définissez leurs permissions."
+    title: "Collaborators",
+    description: "Invite people to help manage your event and assign their permissions."
   },
   {
     target: "wizardNext",
     view: "overview",
-    title: "Création d'événement",
-    description: "Le formulaire de création vous accompagne étape par étape pour préparer votre événement."
+    title: "Event Creation",
+    description: "The creation form guides you step by step through setting up your event."
   },
   {
     target: "copyEventLink",
     view: "events",
-    title: "Lien de l'événement",
-    description: "Copiez le lien public de votre événement pour le partager facilement."
+    title: "Event Link",
+    description: "Copy your public event link and easily share it with others."
   },
   {
     target: "addGuestRowBtn",
     view: "guests",
-    title: "Ajouter plusieurs invités",
-    description: "Ajoutez autant de formulaires d'invités que nécessaire avant de créer toutes les invitations."
+    title: "Add Multiple Guests",
+    description: "Add as many guest forms as you need before creating all the invitations."
   },
   {
     target: "addGuestBtn",
     view: "guests",
-    title: "Créer les invitations",
-    description: "Enregistrez les invités et générez leurs liens personnels d'invitation."
+    title: "Create Invitations",
+    description: "Save your guests and generate their personal invitation links."
   },
   {
     target: "addGiftRowBtn",
     view: "gifts",
-    title: "Ajouter plusieurs cadeaux",
-    description: "Ajoutez plusieurs cadeaux avant de les enregistrer ensemble."
+    title: "Add Multiple Gifts",
+    description: "Add several gifts before saving them all together."
   },
   {
     target: "addGiftBtn",
     view: "gifts",
-    title: "Enregistrer les cadeaux",
-    description: "Enregistrez les cadeaux de votre événement dans votre liste."
+    title: "Save Gifts",
+    description: "Save your event gifts to your gift list."
   },
   {
     target: "sendAnnouncementBtn",
     view: "announcements",
-    title: "Envoyer une annonce",
-    description: "Diffusez une annonce urgente aux invités de votre événement."
+    title: "Send an Announcement",
+    description: "Send an urgent announcement to your event guests."
   },
   {
     target: "refreshReport",
     view: "reports",
-    title: "Actualiser les rapports",
-    description: "Rechargez les statistiques de votre événement."
+    title: "Refresh Reports",
+    description: "Reload your event statistics and reports."
   },
   {
     target: "refreshTestimonials",
     view: "testimonials",
-    title: "Actualiser les témoignages",
-    description: "Rechargez les témoignages publiés par vos invités."
+    title: "Refresh Testimonials",
+    description: "Reload the testimonials submitted by your guests."
   },
   {
     target: "galleryUploadButton",
     view: "gallery",
-    title: "Ajouter des photos",
-    description: "Utilisez cette fonction pour envoyer des photos dans la galerie de votre événement."
+    title: "Upload Photos",
+    description: "Use this feature to upload photos to your event gallery."
   },
   {
     target: "createCollaboratorBtn",
     view: "collaborators",
-    title: "Inviter un collaborateur",
-    description: "Générez un lien d'invitation et choisissez les autorisations de votre collaborateur."
+    title: "Invite a Collaborator",
+    description: "Generate an invitation link and choose your collaborator's permissions."
   }
 ];
 
