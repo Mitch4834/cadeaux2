@@ -1070,41 +1070,43 @@ button{font-family:inherit}
 
       <nav class="sidebar-nav">
 
-       <button type="button" class="sidebar-link active"
+      
+<button type="button" class="sidebar-link active"
   data-view="overview" id="tour-overview">
-  <span>📊</span> Vue d'ensemble
+  <span>📊</span> Overview
 </button>
 
-        <button type="button" class="sidebar-link"
+<button type="button" class="sidebar-link"
   data-view="events" id="tour-events">
-  <span>📅</span> Mes événements
+  <span>📅</span> My Events
 </button>
 
-        <button type="button" class="sidebar-link" data-view="guests" id="tour-guests">
-  <span>👥</span> Invités
+<button type="button" class="sidebar-link" data-view="guests" id="tour-guests">
+  <span>👥</span> Guests
 </button>
 
-        <button type="button" class="sidebar-link" data-view="gifts" id="tour-gifts">
-  <span>🎁</span> Cadeaux
+<button type="button" class="sidebar-link" data-view="gifts" id="tour-gifts">
+  <span>🎁</span> Gifts
 </button>
 
-        <button type="button" class="sidebar-link" data-view="announcements" id="tour-announcements">
-  <span>📢</span> Annonces urgentes
-</button>
-        <button type="button" class="sidebar-link" data-view="reports" id="tour-reports">
-  <span>📈</span> Rapports
+<button type="button" class="sidebar-link" data-view="announcements" id="tour-announcements">
+  <span>📢</span> Urgent Announcements
 </button>
 
-       <button type="button" class="sidebar-link" data-view="testimonials" id="tour-testimonials">
-  <span>⭐</span> Témoignages
+<button type="button" class="sidebar-link" data-view="reports" id="tour-reports">
+  <span>📈</span> Reports
 </button>
 
-       <button type="button" class="sidebar-link" data-view="gallery" id="tour-gallery">
-  <span>📸</span> Galerie
+<button type="button" class="sidebar-link" data-view="testimonials" id="tour-testimonials">
+  <span>⭐</span> Testimonials
 </button>
 
-       <button type="button" class="sidebar-link" data-view="collaborators" id="tour-collaborators">
-  <span>🤝</span> Collaborateurs
+<button type="button" class="sidebar-link" data-view="gallery" id="tour-gallery">
+  <span>📸</span> Gallery
+</button>
+
+<button type="button" class="sidebar-link" data-view="collaborators" id="tour-collaborators">
+  <span>🤝</span> Collaborators
 </button>
 
       </nav>
@@ -1135,7 +1137,7 @@ button{font-family:inherit}
   type="button"
   class="btn btn-secondary btn-small"
   id="organizerTourStart">
-  ✨ Découvrir mon espace
+  ✨ Explore My Dashboard
 </button>
   </div>
 
@@ -1803,7 +1805,8 @@ button{font-family:inherit}
 
     </div>
   </div>
-<!-- GUIDE INTERACTIF DE L'ORGANISATEUR -->
+
+<!-- ORGANIZER INTERACTIVE TOUR -->
 <div id="organizerTourOverlay" class="organizer-tour-overlay hidden">
   <div id="organizerTourHighlight" class="organizer-tour-highlight"></div>
 
@@ -1816,21 +1819,22 @@ button{font-family:inherit}
 
     <div class="organizer-tour-actions">
       <button type="button" id="organizerTourSkip">
-        Passer
+        Skip
       </button>
 
       <div>
         <button type="button" id="organizerTourPrevious">
-          Précédent
+          Previous
         </button>
 
         <button type="button" id="organizerTourNext">
-          Suivant
+          Next
         </button>
       </div>
     </div>
   </div>
 </div>
+
   <div class="notice">
     Guests and gifts are automatically linked to their corresponding event.
     This keeps each event's guest lists, reservations, and information
