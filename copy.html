@@ -687,7 +687,138 @@ button{font-family:inherit}
     transform: rotate(360deg);
   }
 }
-</style>
+  
+/* =========================================
+   STRUCTURE DU TABLEAU DE BORD
+========================================= */
+
+.dashboard-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.dashboard-sidebar {
+  width: 245px;
+  min-width: 245px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 14px;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 22px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--dark);
+  font-size: 17px;
+}
+
+.sidebar-title span {
+  font-size: 23px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-link:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.sidebar-link.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.sidebar-link span {
+  font-size: 17px;
+}
+
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================================
+   ADAPTATION MOBILE
+========================================= */
+
+@media (max-width: 850px) {
+  .dashboard-shell {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dashboard-sidebar {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+    padding: 12px;
+  }
+
+  .sidebar-title {
+    padding-bottom: 12px;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .sidebar-link {
+    width: auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .dashboard-main {
+    width: 100%;
+  }
+}
+/* Zone principale du tableau de bord */
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Masquer les panneaux inactifs */
+.dashboard-view-hidden {
+  display: none !important;
+}</style>
 </head>
 
 <body>
@@ -705,7 +836,62 @@ button{font-family:inherit}
   </div>
 </header>
 
+
 <main class="container">
+
+  <div class="dashboard-shell">
+
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+
+      <div class="sidebar-title">
+        <span>🎁</span>
+        <strong>Party & Gifts</strong>
+      </div>
+
+      <nav class="sidebar-nav">
+
+        <button type="button" class="sidebar-link active" data-view="overview">
+          <span>📊</span> Vue d'ensemble
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="events">
+          <span>📅</span> Mes événements
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="guests">
+          <span>👥</span> Invités
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="gifts">
+          <span>🎁</span> Cadeaux
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="announcements">
+          <span>📢</span> Annonces urgentes
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="reports">
+          <span>📈</span> Rapports
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="testimonials">
+          <span>⭐</span> Témoignages
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="gallery">
+          <span>📸</span> Galerie
+        </button>
+
+        <button type="button" class="sidebar-link" data-view="collaborators">
+          <span>🤝</span> Collaborateurs
+        </button>
+
+      </nav>
+
+    </aside>
+
+    <div class="dashboard-main">
+
 
   <section class="welcome">
     <h2>Welcome to Your Organizer Dashboard</h2>
@@ -752,7 +938,7 @@ button{font-family:inherit}
 
     <div class="stack">
 
-      <section class="panel wizard-panel">
+      <section class="panel wizard-panel" id="wizardPanel">
 
         <div class="wizard-top">
           <div class="wizard-brand">
@@ -787,7 +973,7 @@ button{font-family:inherit}
 
       </section>
 
-      <section class="panel">
+      <section class="panel" id="eventsPanel">
         <div class="section-head">
           <h3>📅 My Events</h3>
           <span class="badge" id="selectedBadge">None Selected</span>
@@ -804,7 +990,7 @@ button{font-family:inherit}
 
     <div class="stack">
 
-      <section class="panel">
+      <section class="panel" id="eventManagementPanel">
 
         <div class="section-head">
           <h3>Event Management</h3>
@@ -822,7 +1008,7 @@ button{font-family:inherit}
             Copy Link
           </button>
         </div>
-
+</section>
 <!-- =================================================
      COLLABORATOR MANAGEMENT
 ================================================= -->
@@ -992,7 +1178,7 @@ button{font-family:inherit}
             Track attendance confirmations and gift reservations.
           </p>
 
-          <div class="stats">
+          <section class="stats" id="statsPanel">
             <div class="stat-card">
               <small>Registered Guests</small>
               <strong id="reportGuests">0</strong>
@@ -1057,7 +1243,7 @@ button{font-family:inherit}
   </button>
 
 </section>
-      </section>
+    
 
 <!-- =================================================
      URGENT ANNOUNCEMENTS
@@ -1376,7 +1562,8 @@ button{font-family:inherit}
     This keeps each event's guest lists, reservations, and information
     separate, without mixing data between different events.
   </div>
-
+    </div>
+  </div>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2788,7 +2975,85 @@ const galleryPanel = $("galleryPanel");
   );
 }
 }
+/* =========================================
+   NAVIGATION DU TABLEAU DE BORD
+========================================= */
 
+function showDashboardView(view) {
+
+  const panels = {
+    overview: [
+      "wizardPanel",
+      "statsPanel"
+    ],
+    events: [
+      "eventsPanel"
+    ],
+    guests: [
+      "guestPanel"
+    ],
+    gifts: [
+      "giftPanel"
+    ],
+    announcements: [
+      "announcementPanel"
+    ],
+    reports: [
+      "reportPanel"
+    ],
+    testimonials: [
+      "testimonialPanel"
+    ],
+    gallery: [
+      "galleryPanel"
+    ],
+    collaborators: [
+      "collaboratorPanel"
+    ]
+  };
+
+  // Masquer tous les panneaux
+  Object.values(panels).flat().forEach(id => {
+    const panel = $(id);
+    if (panel) {
+      panel.classList.add("dashboard-view-hidden");
+    }
+  });
+
+  // Afficher les panneaux de la rubrique choisie
+  (panels[view] || panels.overview).forEach(id => {
+    const panel = $(id);
+    if (panel) {
+      panel.classList.remove("dashboard-view-hidden");
+    }
+  });
+
+  // Mettre à jour le menu actif
+  document.querySelectorAll(".sidebar-link").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
+  });
+}
+/* =========================================
+   ACTIVATION DU MENU LATERAL
+========================================= */
+
+document.querySelectorAll(".sidebar-link").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    const view = button.dataset.view;
+
+    showDashboardView(view);
+
+  });
+
+});
+
+// Afficher la vue d'ensemble au démarrage
+showDashboardView("overview");
 async function loadEventGallery() {
   const eventId = selectedEventId;
 
