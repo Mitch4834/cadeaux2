@@ -3572,25 +3572,7 @@ function showDashboardView(view) {
     }
   });
 
-  if (currentView === "overview") {
-    const stacks = document.querySelectorAll(".dashboard-main .layout > .stack");
-    if (stacks[1]) {
-      stacks[1].classList.add("dashboard-view-hidden");
-    }
-  } else {
-    document.querySelectorAll(".dashboard-main .layout > .stack")
-      .forEach(stack => stack.classList.remove("dashboard-view-hidden"));
-  }
-
-  // Mettre à jour le menu actif
-  document.querySelectorAll(".sidebar-link").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.view === currentView
-    );
-  });
-
-}
+ 
 const currentView = viewInfo[view] ? view : "overview";
 document.querySelector(".dashboard-main")?.classList.toggle(
   "overview-active",
