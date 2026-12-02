@@ -3556,12 +3556,14 @@ function showDashboardView(view) {
   });
 
   // Afficher les panneaux de la rubrique choisie
-  panels[currentView].forEach(id => {
+   panels[currentView].forEach(id => {
     const panel = $(id);
     if (panel) {
       panel.classList.remove("dashboard-view-hidden");
     }
   });
+
+} // Fermeture de showDashboardView()
 
  
 
