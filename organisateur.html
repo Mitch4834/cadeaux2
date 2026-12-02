@@ -1503,8 +1503,14 @@ button{font-family:inherit}
         <p id="currentEventName" class="muted">
           Select an event from the list to manage its guests and gifts.
         </p>
-
-        <div id="eventLinkBox" class="notice hidden">
+<button
+  type="button"
+  class="btn btn-secondary"
+  id="editEventBtn"
+  hidden
+>
+  ✏️ Edit Event
+</button>        <div id="eventLinkBox" class="notice hidden">
           <strong>Invitation Link for This Event</strong>
           <p id="eventLink" style="overflow-wrap:anywhere"></p>
           <button class="btn btn-secondary btn-small" id="copyEventLink" type="button">
