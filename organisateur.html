@@ -2000,16 +2000,7 @@ async function createFeteCadeauxPayment(amountHTG, orderId) {
   window.location.href = data.redirect_url;
 }
 
-  const data = await response.json();
-
-  if (!data.redirect_url) {
-    throw new Error(
-      data.message || "Impossible de créer le paiement LogaPay."
-    );
-  }
-
-  window.location.href = data.redirect_url;
-}
+  
 
 const LOGIN_URL = "organisateur.html";
 
