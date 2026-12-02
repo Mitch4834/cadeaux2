@@ -2272,16 +2272,27 @@ console.log("STATISTICS:", data.statistics);
         data.message || "Your partner profile has been loaded.";
     }
 
-    if (form) {
-      form.hidden = true;
-    }
+   const approved =
+  String(partner.status || "").toLowerCase() === "approved" ||
+  String(partner.status || "").toLowerCase() === "approuve" ||
+  String(partner.status || "").toLowerCase() === "approuvé" ||
+  String(partner.status || "").toLowerCase() === "actif";
 
-    if (details) {
-      details.textContent =
-        "Your partner profile has been found. Status: " +
-        (partner.status || "Unknown") +
-        ".";
-    }
+if (form) {
+  form.hidden = approved;
+}
+
+if (details) {
+  details.hidden = !approved;
+}
+
+if (approved) {
+  $("displayPartnerName").textContent = partner.name || "";
+  $("displayPartnerCode").value = partner.code || "";
+  $("displayPartnerLink").value = partner.referral_url || "";
+  $("displayReferredOrganizers").textContent =
+    data.statistics?.referred_organizers ?? 0;
+}
 
     return data;
 
