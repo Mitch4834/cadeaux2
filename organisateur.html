@@ -2529,7 +2529,8 @@ if (partnerForm) {
       submitButton.textContent = "Submit my application";
     }
   });
-}/* =====================================================
+}
+    /* =====================================================
    ASSISTANT DE CREATION
 ===================================================== */
 
@@ -2604,6 +2605,8 @@ const eventTypes = [
 const wizard = {
   step:0,
   total:8,
+  mode: "create",
+editingEventId: null,
   people:[{
     firstName:"",
     lastName:"",
