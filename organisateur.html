@@ -1109,9 +1109,13 @@ button{font-family:inherit}
   <span>🤝</span> Collaborators
 </button>
 
-        <a href="inscription.html" class="sidebar-link">
-  <span>🌟</span> Become a Reference Partner
-</a>
+        <button
+  type="button"
+  class="sidebar-link"
+  data-view="partner"
+  id="tour-partner">
+  <span>🌟</span> Reference Partner
+</button>
       </nav>
 
     </aside>
@@ -1143,7 +1147,28 @@ button{font-family:inherit}
   ✨ Explore My Dashboard
 </button>
   </div>
+<!-- =========================================
+     ESPACE PARTENAIRE DE RÉFÉRENCE
+========================================= -->
 
+<section class="panel dashboard-view-hidden" id="partnerPanel">
+
+  <div class="section-head">
+    <h3>🌟 Reference Partner Space</h3>
+    <span class="badge" id="partnerStatusBadge">Loading...</span>
+  </div>
+
+  <p class="muted">
+    Manage your reference partner application and your directory listings.
+  </p>
+
+  <div id="partnerStatusMessage" class="notice">
+    Your partner information will appear here.
+  </div>
+
+  <div id="partnerContent"></div>
+
+</section>
 
   <section class="welcome">
     <h2>Welcome to Your Organizer Dashboard</h2>
