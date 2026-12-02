@@ -2334,7 +2334,57 @@ if (approved) {
     return null;
   }
 }
-    
+// Copier le code partenaire
+const copyPartnerCodeBtn = $("copyPartnerCode");
+
+if (copyPartnerCodeBtn) {
+  copyPartnerCodeBtn.addEventListener("click", async function() {
+    const code = $("displayPartnerCode").value;
+
+    if (!code) return;
+
+    await navigator.clipboard.writeText(code);
+
+    showStatus("globalStatus", "Partner code copied successfully!", "ok");
+  });
+}
+
+// Copier le lien de parrainage
+const copyPartnerLinkBtn = $("copyPartnerLink");
+
+if (copyPartnerLinkBtn) {
+  copyPartnerLinkBtn.addEventListener("click", async function() {
+    const link = $("displayPartnerLink").value;
+
+    if (!link) return;
+
+    await navigator.clipboard.writeText(link);
+
+    showStatus("globalStatus", "Referral link copied successfully!", "ok");
+  });
+}
+
+// Partager le lien de parrainage
+const sharePartnerLinkBtn = $("sharePartnerLink");
+
+if (sharePartnerLinkBtn) {
+  sharePartnerLinkBtn.addEventListener("click", async function() {
+    const link = $("displayPartnerLink").value;
+
+    if (!link) return;
+
+    if (navigator.share) {
+      await navigator.share({
+        title: "Join Party & Gifts",
+        text: "Discover Fête & Cadeaux using my referral link:",
+        url: link
+      });
+    } else {
+      await navigator.clipboard.writeText(link);
+      showStatus("globalStatus", "Referral link copied. You can now share it!", "ok");
+    }
+  });
+}
 const partnerForm = $("partnerApplicationForm");
 
 if (partnerForm) {
