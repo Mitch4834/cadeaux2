@@ -1166,7 +1166,74 @@ button{font-family:inherit}
     Your partner information will appear here.
   </div>
 
-  <div id="partnerContent"></div>
+ 
+<div id="partnerContent">
+
+  <form id="partnerApplicationForm">
+
+    <h4>Become a Reference Partner</h4>
+
+    <p class="muted">
+      Submit your information to apply for the Reference Partner program.
+    </p>
+
+    <div class="form-group">
+      <label for="partnerType">Partner type</label>
+      <select id="partnerType" required>
+        <option value="">Select a type</option>
+        <option value="individu">Individual</option>
+        <option value="entreprise">Company</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerName">Full name or company name</label>
+      <input type="text" id="partnerName" required>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerCategory">Business category</label>
+      <input type="text" id="partnerCategory" required>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerCountry">Country</label>
+      <input type="text" id="partnerCountry" value="Haiti" required>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerCity">City</label>
+      <input type="text" id="partnerCity" required>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerPhone">Phone number</label>
+      <input type="tel" id="partnerPhone" required>
+    </div>
+
+    <div class="form-group">
+      <label for="partnerWebsite">Website (optional)</label>
+      <input type="url" id="partnerWebsite">
+    </div>
+
+    <div class="form-group">
+      <label for="partnerSocial">Social media link (optional)</label>
+      <input type="text" id="partnerSocial">
+    </div>
+
+    <div class="form-group">
+      <label for="partnerDescription">Description (optional)</label>
+      <textarea id="partnerDescription" rows="4"></textarea>
+    </div>
+
+    <button type="submit" class="btn-primary">
+      Submit my application
+    </button>
+
+  </form>
+
+</div>
+
 
 </section>
 
@@ -2013,7 +2080,43 @@ async function api(params) {
 
   return data;
 }
-    
+async function authApi(params) {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(AUTH_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      ...params,
+      id_token: idToken
+    }),
+    redirect: "follow"
+  });
+
+  const raw = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch (error) {
+    throw new Error("The server response could not be read.");
+  }
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "An error occurred.");
+  }
+
+  return data;
+}
 /* =====================================================
    RÉCUPÉRATION DE LA PÉRIODE D'ESSAI
 ===================================================== */
@@ -2084,10 +2187,11 @@ async function loadTrialStatus() {
 async function loadPartnerDashboard() {
   const badge = $("partnerStatusBadge");
   const message = $("partnerStatusMessage");
-  const content = $("partnerContent");
+  const form = $("partnerApplicationForm");
+  const details = $("partnerProfileDetails");
 
   try {
-    const data = await api({
+    const data = await authApi({
       action: "partnerDashboard"
     });
 
@@ -2102,28 +2206,40 @@ async function loadPartnerDashboard() {
         data.message || "Your partner profile has been loaded.";
     }
 
-    if (content) {
-      content.textContent =
-        "Your partner profile is available. Your information and directory listings will appear here.";
+    if (form) {
+      form.hidden = true;
+    }
+
+    if (details) {
+      details.textContent =
+        "Your partner profile has been found. Status: " +
+        (partner.status || "Unknown") +
+        ".";
     }
 
     return data;
 
   } catch (error) {
 
-    if (error.message.includes("Aucun profil partenaire trouvé")) {
-
+    if (
+      error.message.includes("Aucun profil partenaire trouvé") ||
+      error.message.toLowerCase().includes("no partner profile")
+    ) {
       if (badge) {
         badge.textContent = "Not registered";
       }
 
       if (message) {
         message.textContent =
-          "You do not have a partner profile yet. You can submit your application here.";
+          "You do not have a partner profile yet. Complete the application form below.";
       }
 
-      if (content) {
-        content.textContent = "";
+      if (form) {
+        form.hidden = false;
+      }
+
+      if (details) {
+        details.textContent = "";
       }
 
       return null;
@@ -2141,8 +2257,52 @@ async function loadPartnerDashboard() {
     return null;
   }
 }
+    
+const partnerForm = $("partnerApplicationForm");
 
-/* =====================================================
+if (partnerForm) {
+  partnerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const submitButton = partnerForm.querySelector('button[type="submit"]');
+
+    try {
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting...";
+
+      const result = await authApi({
+        action: "registerPartner",
+        partner_type: $("partnerType").value,
+        partner_name: $("partnerName").value.trim(),
+        category: $("partnerCategory").value.trim(),
+        country: $("partnerCountry").value.trim(),
+        city: $("partnerCity").value.trim(),
+        phone: $("partnerPhone").value.trim(),
+        website: $("partnerWebsite").value.trim(),
+        social: $("partnerSocial").value.trim(),
+        description: $("partnerDescription").value.trim()
+      });
+
+      if (result.success) {
+        showStatus(
+          "globalStatus",
+          result.message || "Your application has been submitted successfully.",
+          "ok"
+        );
+
+        await loadPartnerDashboard();
+      }
+
+    } catch (error) {
+      showStatus("globalStatus", error.message, "error");
+      console.error("Partner application error:", error);
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit my application";
+    }
+  });
+}/* =====================================================
    ASSISTANT DE CREATION
 ===================================================== */
 
