@@ -1063,6 +1063,99 @@ button{font-family:inherit}
   cursor: not-allowed;
   transform: none;
 }
+  /* =========================================
+   REFERENCE PARTNER SPACE
+========================================= */
+
+#partnerContent {
+  margin-top: 24px;
+}
+
+#partnerProfileDetails {
+  background: #FAF7FC;
+  border: 1px solid #E8DDEE;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+#partnerProfileDetails h4 {
+  color: #712A90;
+  font-size: 20px;
+  margin: 0 0 22px;
+}
+
+#partnerProfileDetails .form-group {
+  background: #FFFFFF;
+  border: 1px solid #EDE5F1;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+#partnerProfileDetails label {
+  display: block;
+  color: #6B5872;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+#partnerProfileDetails p {
+  color: #35213D;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#partnerProfileDetails input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #DED2E5;
+  border-radius: 8px;
+  background: #FAF7FC;
+  color: #35213D;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+#partnerProfileDetails button {
+  background: #712A90;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px 5px 4px 0;
+  transition: background 0.2s ease;
+}
+
+#partnerProfileDetails button:hover {
+  background: #57206F;
+}
+
+#partnerProfileDetails[hidden] {
+  display: none !important;
+}
+
+#partnerApplicationForm[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  #partnerProfileDetails {
+    padding: 15px;
+  }
+
+  #partnerProfileDetails button {
+    width: 100%;
+    margin: 5px 0;
+  }
+}
 </style>
 </head>
 
