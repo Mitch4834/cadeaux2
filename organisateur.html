@@ -1037,7 +1037,32 @@ button{font-family:inherit}
     width: auto;
   }
 }
+/* Bouton de soumission – Reference Partner */
+#partnerApplicationForm button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #712A90;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
 
+#partnerApplicationForm button[type="submit"]:hover {
+  background: #5c2175;
+  transform: translateY(-1px);
+}
+
+#partnerApplicationForm button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
 </style>
 </head>
 
