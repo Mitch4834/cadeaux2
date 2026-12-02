@@ -2224,7 +2224,8 @@ async function loadPartnerDashboard() {
     });
 
     const partner = data.partner || {};
-
+console.log("PARTNER DASHBOARD DATA:", data);
+console.log("PARTNER PROFILE:", partner);
     if (badge) {
       badge.textContent = partner.status || "Profile found";
     }
