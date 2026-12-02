@@ -2260,9 +2260,11 @@ async function loadPartnerDashboard() {
     });
 
     const partner = data.partner || {};
-console.log("PARTNER FIELDS:", Object.keys(partner));
-console.log("PARTNER DATA:", partner);
-console.log("STATISTICS:", data.statistics);
+console.log("STATUT EXACT :", partner.status);
+console.log("CODE PARTENAIRE :", partner.code);
+console.log("LIEN PARTENAIRE :", partner.referral_url);
+console.log("DETAILS ELEMENT :", $("partnerProfileDetails"));
+console.log("FORMULAIRE :", $("partnerApplicationForm"));
     if (badge) {
       badge.textContent = partner.status || "Profile found";
     }
