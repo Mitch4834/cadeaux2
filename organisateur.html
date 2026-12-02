@@ -2081,6 +2081,67 @@ async function loadTrialStatus() {
   }
 }
 
+async function loadPartnerDashboard() {
+  const badge = $("partnerStatusBadge");
+  const message = $("partnerStatusMessage");
+  const content = $("partnerContent");
+
+  try {
+    const data = await api({
+      action: "partnerDashboard"
+    });
+
+    const partner = data.partner || {};
+
+    if (badge) {
+      badge.textContent = partner.status || "Profile found";
+    }
+
+    if (message) {
+      message.textContent =
+        data.message || "Your partner profile has been loaded.";
+    }
+
+    if (content) {
+      content.textContent =
+        "Your partner profile is available. Your information and directory listings will appear here.";
+    }
+
+    return data;
+
+  } catch (error) {
+
+    if (error.message.includes("Aucun profil partenaire trouvé")) {
+
+      if (badge) {
+        badge.textContent = "Not registered";
+      }
+
+      if (message) {
+        message.textContent =
+          "You do not have a partner profile yet. You can submit your application here.";
+      }
+
+      if (content) {
+        content.textContent = "";
+      }
+
+      return null;
+    }
+
+    if (badge) {
+      badge.textContent = "Error";
+    }
+
+    if (message) {
+      message.textContent = error.message;
+    }
+
+    console.error("Partner dashboard error:", error);
+    return null;
+  }
+}
+
 /* =====================================================
    ASSISTANT DE CREATION
 ===================================================== */
@@ -3296,7 +3357,8 @@ announcements: ["Urgent Announcements", "Share important information with your g
 reports: ["Reports", "View your event statistics."],
 testimonials: ["Testimonials", "Read feedback from your guests."],
 gallery: ["Gallery", "Manage photos from your events."],
-collaborators: ["Collaborators", "Manage your team’s access."]
+collaborators: ["Collaborators", "Manage your team’s access."],
+partner: ["Reference Partner", "Manage your partner application and directory listings."]
 
 };
 
@@ -3340,11 +3402,13 @@ $("dashboardViewSubtitle").textContent = viewInfo[currentView][1];
     "galleryPanel",
     "eventManagementPanel"
   ],
-  collaborators: [
-    "collaboratorPanel",
-    "eventManagementPanel"
-  ]
-};
+collaborators: [
+  "collaboratorPanel",
+  "eventManagementPanel"
+],
+partner: [
+  "partnerPanel"
+]
 
   // Masquer tous les panneaux
   Object.values(panels).flat().forEach(id => {
@@ -5979,7 +6043,9 @@ auth.onAuthStateChanged(async user => {
       );
     }
 
-   await loadEvents();
+  await loadEvents();
+
+await loadPartnerDashboard();
 
 showStatus(
   "globalStatus",
