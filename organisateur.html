@@ -2715,8 +2715,11 @@ $("wizardBack").style.visibility =
   wizard.step === 0 ? "hidden" : "visible";
 
 $("wizardNext").textContent =
-  wizard.step === wizard.total ? "Create My Event 🎉" :
-  wizard.step === 0 ? "Let's Get Started →" : "Continue →";
+  wizard.step === wizard.total
+    ? (wizard.mode === "edit" ? "Save Changes ✓" : "Create My Event 🎉")
+    : wizard.step === 0
+      ? "Let's Get Started →"
+      : "Continue →";
 
 if(wizard.step === 0){
   content.innerHTML = `
