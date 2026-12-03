@@ -4013,17 +4013,17 @@ if (editEventBtn) editEventBtn.hidden = true;
     if (linkBox) linkBox.classList.add("hidden");
 
     [
-      collaboratorPanel,
-      reportPanel,
-      testimonialPanel,
-      announcementPanel,
-      guestPanel,
-      giftPanel,
-       galleryPanel
-    ].forEach(panel => {
-      if (panel) panel.classList.add("hidden");
-    });
-
+      [
+  collaboratorPanel,
+  reportPanel,
+  testimonialPanel,
+  announcementPanel,
+  guestPanel,
+  giftPanel,
+  galleryPanel
+].forEach(panel => {
+  if (panel) panel.classList.add("permission-hidden");
+});
     return;
   }
 
@@ -4076,49 +4076,42 @@ if (editEventBtn) {
 
   // Display panels according to permissions
   if (collaboratorPanel) {
-    collaboratorPanel.classList.toggle(
-      "hidden",
+    collaboratorPanelclassList.toggle("permission-hidden", ...),
       isCollaborator
     );
   }
 
   if (reportPanel) {
-    reportPanel.classList.toggle(
-      "hidden",
+    reportPanelclassList.toggle("permission-hidden", ...),
       !hasPermission("rapports")
     );
   }
 
   if (announcementPanel) {
-    announcementPanel.classList.toggle(
-      "hidden",
+    announcementPanelclassList.toggle("permission-hidden", ...),
       !hasPermission("annonces_urgentes")
     );
   }
 
   if (testimonialPanel) {
-    testimonialPanel.classList.toggle(
-      "hidden",
+    testimonialPanelclassList.toggle("permission-hidden", ...),
       !hasPermission("temoignages")
     );
   }
 
   if (guestPanel) {
-    guestPanel.classList.toggle(
-      "hidden",
+    guestPanelclassList.toggle("permission-hidden", ...),
       !hasPermission("invites")
     );
   }
 
   if (giftPanel) {
-    giftPanel.classList.toggle(
-      "hidden",
+    giftPanelclassList.toggle("permission-hidden", ...),
       !hasPermission("cadeaux")
     );
   }
   if (galleryPanel) {
-  galleryPanel.classList.toggle(
-    "hidden",
+  galleryPanelclassList.toggle("permission-hidden", ...),
     !hasPermission("galerie")
   );
 }
