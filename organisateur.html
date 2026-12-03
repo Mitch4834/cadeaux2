@@ -2218,7 +2218,7 @@ const API_URL =
   "https://script.google.com/macros/s/AKfycbz8dNSwDXWy3ImpoXF8VVCxvPJDyFN3xKKdmDRxZXl9qhiVpZazUzlR79y3elWdn_a2/exec";
     const AUTH_API_URL =
   "https://script.google.com/macros/s/AKfycbxgOdKO9NTBTHlVQYqfw6N0GJEqUZdh0mXd5L4Nv9q6_iqw8qKIIQVw_nDPK2GU00EJyw/exec";
-    const LISTING_API_URL = "COLLE_ICI_URL_DU_LISTING_BACKEND";
+    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyFNFehYR4qY8-0V8VfumIKSVziuLtQAqGmynD36uSduk_wPeEwc19pv2o5dQTlygFy/exec";
     /* =====================================================
    CONFIGURATION LOGAPAY
 ===================================================== */
@@ -2393,7 +2393,7 @@ async function listingApi(params) {
     },
     body: JSON.stringify({
       ...params,
-      id_token: idToken
+      idToken: idToken
     }),
     redirect: "follow"
   });
