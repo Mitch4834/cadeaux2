@@ -1440,102 +1440,169 @@ button{font-family:inherit}
   <div id="businessDirectoryList">
     <p>No businesses added yet.</p>
   </div>
+
 <div id="businessFormContainer" class="hidden">
 
-  <h3>Add a Business</h3>
+  <form id="businessForm">
 
-  <div class="form-group">
-    <label for="businessName">Business Name *</label>
-    <input type="text" id="businessName" placeholder="Enter business name">
-  </div>
+    <!-- INFORMATIONS GÉNÉRALES -->
+    <div class="provider-form-section">
+      <h4>01. General Information</h4>
+      <p>Present the business and its activities.</p>
 
-  <div class="form-group">
-    <label for="businessCategory">Category *</label>
-    <select id="businessCategory">
-      <option value="">Select a category</option>
-      <option value="Restaurant">Restaurant</option>
-      <option value="Hotel">Hotel</option>
-      <option value="Shop">Shop</option>
-      <option value="Bakery">Bakery</option>
-      <option value="Beauty">Beauty & Wellness</option>
-      <option value="Health">Health</option>
-      <option value="Education">Education</option>
-      <option value="Services">Professional Services</option>
-      <option value="Other">Other</option>
-    </select>
-  </div>
+      <div class="form-group">
+        <label for="businessName">Business Name *</label>
+        <input type="text" id="businessName"
+          required placeholder="Ex. Royal Event Center">
+      </div>
 
-  <div class="form-group">
-    <label for="businessDescription">Description</label>
-    <textarea id="businessDescription" placeholder="Describe the business"></textarea>
-  </div>
-<div class="form-group">
-  <label for="businessEstablishment">Establishment Photo URL</label>
-  <input
-    type="url"
-    id="businessEstablishment"
-    placeholder="https://example.com/establishment.jpg"
-  >
+      <div class="form-group">
+       <div class="form-group">
+  <label for="businessCategory">Category *</label>
+  <select id="businessCategory" required>
+    <option value="">Loading categories...</option>
+  </select>
 </div>
+      </div>
 
-<div class="form-group">
-  <label for="businessLogo">Business Logo URL</label>
-  <input
-    type="url"
-    id="businessLogo"
-    placeholder="https://example.com/logo.png"
-  >
-</div>
+      <div class="form-group">
+        <label for="businessDescription">Description</label>
+        <textarea id="businessDescription" rows="4"
+          placeholder="Describe the services and specialties of your business..."></textarea>
+      </div>
 
-<div class="form-group">
-  <label for="businessGallery">Photo Gallery URLs</label>
-  <textarea
-    id="businessGallery"
-    rows="4"
-    placeholder="Paste one image URL per line"
-  ></textarea>
-</div>
+      <div class="form-group">
+        <label for="businessEstablishment">Establishment Photo URL</label>
+        <input type="url" id="businessEstablishment"
+          placeholder="https://example.com/establishment.jpg">
+      </div>
 
-<p class="form-hint">
-  **How to add your business photos:** Copy the image links from your
-  website, Facebook page, or another image hosting platform.
-  Paste each link into the appropriate field. For the gallery,
-  enter one image URL per line. Make sure your links are publicly accessible.
-</p>
-  <div class="form-group">
-    <label for="businessPhone">Phone Number</label>
-    <input type="tel" id="businessPhone" placeholder="Business phone number">
-  </div>
+      <div class="form-group">
+        <label for="businessLogo">Business Logo URL</label>
+        <input type="url" id="businessLogo"
+          placeholder="https://example.com/logo.png">
+      </div>
 
-  <div class="form-group">
-    <label for="businessEmail">Email Address</label>
-    <input type="email" id="businessEmail" placeholder="Business email">
-  </div>
+      <div class="form-group">
+        <label for="businessGallery">Photo Gallery URLs</label>
+        <textarea id="businessGallery" rows="5"
+          placeholder="https://example.com/photo-1.jpg&#10;https://example.com/photo-2.jpg"></textarea>
+      </div>
 
-  <div class="form-group">
-    <label for="businessAddress">Address</label>
-    <input type="text" id="businessAddress" placeholder="Street address">
-  </div>
+      <div class="form-group">
+        <p>
+          <strong>How to add your business photos:</strong>
+          Copy the image links from your website, Facebook page,
+          or another image hosting platform, then paste them into
+          the appropriate fields above. For the gallery, enter one
+          image URL per line.
+        </p>
+        <small>
+          Make sure your image links are publicly accessible so visitors
+          can view them.
+        </small>
+      </div>
+    </div>
 
-  <div class="form-group">
-    <label for="businessCity">City</label>
-    <input type="text" id="businessCity" placeholder="City">
-  </div>
+    <!-- LOCALISATION -->
+    <div class="provider-form-section">
+      <h4>02. Location</h4>
+      <p>Indicate where your business is located.</p>
 
-  <div class="form-group">
-    <label for="businessCountry">Country</label>
-    <input type="text" id="businessCountry" value="Haiti">
-  </div>
+      <div class="form-group">
+        <label for="businessCountry">Country</label>
+        <input type="text" id="businessCountry"
+          value="Haiti" placeholder="Country">
+      </div>
 
-  <div class="form-actions">
-    <button type="button" class="btn btn-secondary" id="cancelBusinessBtn">
+      <div class="form-group">
+        <label for="businessCity">City</label>
+        <input type="text" id="businessCity" placeholder="City">
+      </div>
+
+      <div class="form-group">
+        <label for="businessAddress">Address</label>
+        <input type="text" id="businessAddress"
+          placeholder="Physical address">
+      </div>
+    </div>
+
+    <!-- COORDONNÉES -->
+    <div class="provider-form-section">
+      <h4>03. Business Contact Information</h4>
+      <p>Make it easy for customers to contact your business.</p>
+
+      <div class="form-group">
+        <label for="businessPhone">Phone</label>
+        <input type="tel" id="businessPhone" placeholder="Phone number">
+      </div>
+
+      <div class="form-group">
+        <label for="businessWhatsapp">WhatsApp</label>
+        <input type="tel" id="businessWhatsapp"
+          placeholder="WhatsApp number">
+      </div>
+
+      <div class="form-group">
+        <label for="businessEmail">Email</label>
+        <input type="email" id="businessEmail"
+          placeholder="Business email">
+      </div>
+
+      <div class="form-group">
+        <label for="businessWebsite">Website</label>
+        <input type="url" id="businessWebsite"
+          placeholder="https://...">
+      </div>
+    </div>
+
+    <!-- CAPACITÉ ET TARIFS -->
+    <div class="provider-form-section">
+      <h4>04. Capacity and Pricing</h4>
+      <p>Help event organizers compare available providers.</p>
+
+      <div class="form-group">
+        <label for="businessCapacity">Maximum Guest Capacity</label>
+        <input type="number" id="businessCapacity"
+          min="0" placeholder="Ex. 300">
+      </div>
+
+      <div class="form-group">
+        <label for="businessMinPrice">Minimum Price</label>
+        <input type="number" id="businessMinPrice"
+          min="0" step="0.01" placeholder="Minimum price">
+      </div>
+
+      <div class="form-group">
+        <label for="businessMaxPrice">Maximum Price</label>
+        <input type="number" id="businessMaxPrice"
+          min="0" step="0.01" placeholder="Maximum price">
+      </div>
+
+      <div class="form-group">
+        <label for="businessCurrency">Currency</label>
+        <select id="businessCurrency">
+          <option value="USD">USD - US Dollar</option>
+          <option value="HTG">HTG - Haitian Gourde</option>
+          <option value="EUR">EUR - Euro</option>
+          <option value="CAD">CAD - Canadian Dollar</option>
+          <option value="XOF">XOF - CFA Franc</option>
+          <option value="XAF">XAF - CFA Franc</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="cancelBusinessBtn">
       Cancel
     </button>
 
-    <button type="button" class="btn" id="saveBusinessBtn">
-      Save Business
+    <button type="button" class="approve" id="saveBusinessBtn">
+      Submit Business
     </button>
-  </div>
+
+  </form>
+</div>
+
 
 </div>
 </section>  <section class="stats" id="statsPanel">
