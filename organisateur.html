@@ -2893,14 +2893,17 @@ else if(wizard.step === 3){
     field.addEventListener("input",e=>setField(dataKey,e.target.value));
   });
 
-  $("wizParkingAvailability").addEventListener("change",e=>{
-    setField("parkingAvailability",e.target.value);
-  });
-
-  $("wizParkingFeeType").addEventListener("change",e=>{
-    setField("parkingFeeType",e.target.value);
-  });
-
+<select id="wizParkingAvailability">
+  <option value="" ${d.parkingAvailability === "" ? "selected" : ""}>Not specified</option>
+  <option value="sur_place" ${d.parkingAvailability === "sur_place" ? "selected" : ""}>Parking available at the venue</option>
+  <option value="proximite" ${d.parkingAvailability === "proximite" ? "selected" : ""}>Parking available nearby</option>
+  <option value="rue" ${d.parkingAvailability === "rue" ? "selected" : ""}>Street parking</option>
+  <option value="aucun" ${d.parkingAvailability === "aucun" ? "selected" : ""}>No parking available</option>
+</select>
+  <select id="wizParkingFeeType">
+  <option value="gratuit" ${d.parkingFeeType === "gratuit" ? "selected" : ""}>Free</option>
+  <option value="payant" ${d.parkingFeeType === "payant" ? "selected" : ""}>Paid</option>
+</select>
   $("wizParkingPrice").addEventListener("input",e=>{
     setField("parkingPrice",e.target.value);
   });
@@ -3119,7 +3122,7 @@ else if(wizard.step === 7){
 
 else if(wizard.step === 8){
   content.innerHTML = `
-    <h2>Your event is almost ready! 🎉</h2>
+    <h2>${wizard.mode === "edit" ? "Review your changes" : "Your event is almost ready! 🎉"}</h2>
     <p class="wizard-description">
       Review your information before creating your event space.
     </p>
@@ -3166,13 +3169,14 @@ else if(wizard.step === 8){
       <strong>${escapeHTML(d.organizer || "Not provided")} ${d.phone ? "· "+escapeHTML(d.phone) : ""}</strong>
     </div>
 
-    <div class="notice">
-      By clicking "Create My Event", your event space will be saved.
-      You can then add your guests and gift list.
-       </div>
+    ${wizard.mode === "edit"
+  ? 'By clicking "Save Changes", your event information will be updated.'
+  : 'By clicking "Create My Event", your event space will be saved. You can then add your guests and gift list.'}
   `;
   }
 }
+
+
 
 
 /* =====================================================
@@ -3196,35 +3200,35 @@ function renderWizardPeople(){
         <div class="form-group">
           <label>First Name</label>
           <input data-person-field="firstName"
-            value="${escapeHTML(p.firstName)}"
+            value="${escapeHTML(p.firstName || "")}"
             placeholder="First name">
         </div>
 
         <div class="form-group">
           <label>Last Name</label>
           <input data-person-field="lastName"
-            value="${escapeHTML(p.lastName)}"
+            value="${escapeHTML(p.lastName || "")}"
             placeholder="Last name">
         </div>
 
         <div class="form-group">
           <label>Role</label>
           <input data-person-field="role"
-            value="${escapeHTML(p.role)}"
+            value="${escapeHTML(p.role || "")}"
             placeholder="e.g. Bride, birthday celebrant...">
         </div>
 
         <div class="form-group">
           <label>Date of Birth</label>
           <input type="date" data-person-field="birthDate"
-            value="${escapeHTML(p.birthDate)}">
+            value="${escapeHTML(p.birthDate || "")}">
         </div>
       </div>
 
       <div class="form-group">
         <label>Optional Description</label>
         <input data-person-field="description"
-          value="${escapeHTML(p.description)}"
+          value="${escapeHTML(p.description || "")}"
           placeholder="A few words about this person">
       </div>
     </div>
@@ -3247,16 +3251,19 @@ function renderWizardPeople(){
     });
   });
 
-    $("wizardAddPerson").addEventListener("click",()=>{
+  $("wizardAddPerson").onclick = ()=>{
     wizard.people.push({
+      id:"",
+      photo:"",
       firstName:"",
       lastName:"",
       role:"",
       birthDate:"",
       description:""
     });
+
     renderWizardPeople();
-  });
+  };
 }
 
 
@@ -3332,6 +3339,7 @@ function previousWizardStep(){
 
 $("wizardNext").addEventListener("click",nextWizardStep);
 $("wizardBack").addEventListener("click",previousWizardStep);
+$("editEventBtn").addEventListener("click", editSelectedEvent);
 
 /* =====================================================
    CREATION DE L'EVENEMENT
@@ -3359,19 +3367,23 @@ function calculateAge(birthDate){
   return age;
 }
 
+
 function collectWizardPeople(){
 
   return wizard.people
     .map(p=>({
-      firstName:p.firstName.trim(),
-      lastName:p.lastName.trim(),
-      role:p.role.trim(),
-      birthDate:p.birthDate,
-      age:calculateAge(p.birthDate),
-      description:p.description.trim()
+      id: p.id || "",
+      photo: p.photo || "",
+      firstName: (p.firstName || "").trim(),
+      lastName: (p.lastName || "").trim(),
+      role: (p.role || "").trim(),
+      birthDate: p.birthDate || "",
+      age: calculateAge(p.birthDate),
+      description: (p.description || "").trim()
     }))
     .filter(p=>p.firstName || p.lastName);
 }
+
 
 
 async function createEventFromWizard(){
@@ -3461,6 +3473,91 @@ parkingDetails: d.parkingDetails,
   }
 }
 
+
+function editSelectedEvent() {
+
+  if (!selectedEvent || selectedEvent.isCollaborator) {
+    return;
+  }
+
+  const e = selectedEvent;
+
+  // Activer le mode modification
+  wizard.mode = "edit";
+  wizard.editingEventId = e.id;
+  wizard.step = 1;
+
+  // Charger les informations de l'événement
+  wizard.data = {
+    ...wizard.data,
+
+    name: e.name || e.nom || "",
+    type: e.type || "",
+    date: e.date || "",
+    time: e.time || "",
+    theme: e.theme || "",
+
+    place: e.place || "",
+    address: e.address || "",
+    city: e.city || "",
+    country: e.country || "Haïti",
+
+    parkingAvailability: e.parkingAvailability || "",
+    parkingFeeType: e.parkingFeeType || "gratuit",
+    parkingPrice: e.parkingPrice || "",
+    parkingDetails: e.parkingDetails || "",
+
+    deadline: e.deadline || "",
+    description: e.description || "",
+
+    organizer: e.organizer || "",
+    phone: e.phone || "",
+    email: e.email || "",
+
+    visibility: e.visibility || "publique",
+    purchaseMode: e.purchaseMode || "reservation",
+
+    color: e.color || "#712A90",
+    secondaryColor: e.secondaryColor || "#F1E8F6",
+    accentColor: e.accentColor || "#D6B77A",
+    backgroundColor: e.backgroundColor || "#FAF7FC",
+    textColor: e.textColor || "#35213D",
+
+    palette: e.palette || "custom"
+  };
+
+  // Charger les personnes célébrées
+  wizard.people = Array.isArray(e.people) && e.people.length
+    ? e.people.map(p => ({
+        id: p.id || "",
+        photo: p.photo || "",
+        firstName: p.firstName || "",
+        lastName: p.lastName || "",
+        role: p.role || "",
+        birthDate: p.birthDate || "",
+        description: p.description || ""
+      }))
+    : [{
+        id: "",
+        photo: "",
+        firstName: "",
+        lastName: "",
+        role: "",
+        birthDate: "",
+        description: ""
+      }];
+
+  // Réafficher l'assistant
+  showDashboardView("overview");
+
+  updateWizardTheme();
+  renderWizard();
+
+  $("wizardPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
 
 function resetWizard(){
 
