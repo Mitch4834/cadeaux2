@@ -3977,12 +3977,13 @@ container.querySelectorAll("[data-event-id]").forEach(item => {
 }
 
 
+
 function renderSelectedEvent() {
 
   const nameElement = $("currentEventName");
   const typeElement = $("currentEventType");
   const badgeElement = $("selectedBadge");
-const editEventBtn = $("editEventBtn");
+  const editEventBtn = $("editEventBtn");
   const linkBox = $("eventLinkBox");
   const linkElement = $("eventLink");
 
@@ -3992,10 +3993,13 @@ const editEventBtn = $("editEventBtn");
   const testimonialPanel = $("testimonialPanel");
   const guestPanel = $("guestPanel");
   const giftPanel = $("giftPanel");
-const galleryPanel = $("galleryPanel");
+  const galleryPanel = $("galleryPanel");
+
   // No event selected
   if (!selectedEvent) {
-if (editEventBtn) editEventBtn.hidden = true;
+
+    if (editEventBtn) editEventBtn.hidden = true;
+
     if (nameElement) {
       nameElement.textContent =
         "Choose an event from the list to manage its guests and gifts.";
@@ -4012,17 +4016,17 @@ if (editEventBtn) editEventBtn.hidden = true;
     if (linkBox) linkBox.classList.add("hidden");
 
     [
-      [
-  collaboratorPanel,
-  reportPanel,
-  testimonialPanel,
-  announcementPanel,
-  guestPanel,
-  giftPanel,
-  galleryPanel
-].forEach(panel => {
-  if (panel) panel.classList.add("permission-hidden");
-});
+      collaboratorPanel,
+      reportPanel,
+      testimonialPanel,
+      announcementPanel,
+      guestPanel,
+      giftPanel,
+      galleryPanel
+    ].forEach(panel => {
+      if (panel) panel.classList.add("permission-hidden");
+    });
+
     return;
   }
 
@@ -4035,9 +4039,11 @@ if (editEventBtn) editEventBtn.hidden = true;
 
   const isCollaborator =
     selectedEvent.isCollaborator === true;
-if (editEventBtn) {
-  editEventBtn.hidden = isCollaborator;
-}
+
+  if (editEventBtn) {
+    editEventBtn.hidden = isCollaborator;
+  }
+
   const permissions =
     selectedEvent.permissions || [];
 
@@ -4068,53 +4074,62 @@ if (editEventBtn) {
 
   if (linkElement && invitationUrl) {
     linkElement.textContent = invitationUrl;
-    linkBox.classList.remove("hidden");
+    if (linkBox) linkBox.classList.remove("hidden");
   } else if (linkBox) {
     linkBox.classList.add("hidden");
   }
 
   // Display panels according to permissions
   if (collaboratorPanel) {
-    collaboratorPanelclassList.toggle("permission-hidden", ...),
+    collaboratorPanel.classList.toggle(
+      "permission-hidden",
       isCollaborator
     );
   }
 
   if (reportPanel) {
-    reportPanelclassList.toggle("permission-hidden", ...),
+    reportPanel.classList.toggle(
+      "permission-hidden",
       !hasPermission("rapports")
     );
   }
 
   if (announcementPanel) {
-    announcementPanelclassList.toggle("permission-hidden", ...),
+    announcementPanel.classList.toggle(
+      "permission-hidden",
       !hasPermission("annonces_urgentes")
     );
   }
 
   if (testimonialPanel) {
-    testimonialPanelclassList.toggle("permission-hidden", ...),
+    testimonialPanel.classList.toggle(
+      "permission-hidden",
       !hasPermission("temoignages")
     );
   }
 
   if (guestPanel) {
-    guestPanelclassList.toggle("permission-hidden", ...),
+    guestPanel.classList.toggle(
+      "permission-hidden",
       !hasPermission("invites")
     );
   }
 
   if (giftPanel) {
-    giftPanelclassList.toggle("permission-hidden", ...),
+    giftPanel.classList.toggle(
+      "permission-hidden",
       !hasPermission("cadeaux")
     );
   }
+
   if (galleryPanel) {
-  galleryPanelclassList.toggle("permission-hidden", ...),
-    !hasPermission("galerie")
-  );
+    galleryPanel.classList.toggle(
+      "permission-hidden",
+      !hasPermission("galerie")
+    );
+  }
 }
-}
+
 /* =========================================
    NAVIGATION DU TABLEAU DE BORD
 ========================================= */
