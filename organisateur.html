@@ -3498,7 +3498,8 @@ function editSelectedEvent() {
   }
 
   const e = selectedEvent;
-
+console.log("Événement sélectionné :", e);
+console.log("Personnes célébrées :", e.people);
   // Activer le mode modification
   wizard.mode = "edit";
   wizard.editingEventId = e.id;
