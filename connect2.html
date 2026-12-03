@@ -4241,11 +4241,18 @@ if (hasNextTestimonial) {
   status.textContent =
     "Thank you! Let's move on to the next testimonial.";
 
-} else {
+}} else {
 
   closeTestimonialModal();
 
-  alert("Thank you! Your testimonials have been successfully submitted..");
+  alert("Thank you! Your testimonials have been successfully submitted.");
+
+  // Rediriger vers la galerie après le dernier témoignage
+  window.location.href =
+    "galerie.html?fete_id=" +
+    encodeURIComponent(feteId) +
+    "&invite_id=" +
+    encodeURIComponent(inviteId);
 
 }
 
