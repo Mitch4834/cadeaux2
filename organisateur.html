@@ -2887,23 +2887,20 @@ else if(wizard.step === 3){
     </div>
   `;
 
-  ["Place","Address","City","Country","Description"].forEach(key=>{
+    ["Place","Address","City","Country","Description"].forEach(key=>{
     const field = $("wiz"+key);
     const dataKey = key.charAt(0).toLowerCase()+key.slice(1);
     field.addEventListener("input",e=>setField(dataKey,e.target.value));
   });
 
-<select id="wizParkingAvailability">
-  <option value="" ${d.parkingAvailability === "" ? "selected" : ""}>Not specified</option>
-  <option value="sur_place" ${d.parkingAvailability === "sur_place" ? "selected" : ""}>Parking available at the venue</option>
-  <option value="proximite" ${d.parkingAvailability === "proximite" ? "selected" : ""}>Parking available nearby</option>
-  <option value="rue" ${d.parkingAvailability === "rue" ? "selected" : ""}>Street parking</option>
-  <option value="aucun" ${d.parkingAvailability === "aucun" ? "selected" : ""}>No parking available</option>
-</select>
-  <select id="wizParkingFeeType">
-  <option value="gratuit" ${d.parkingFeeType === "gratuit" ? "selected" : ""}>Free</option>
-  <option value="payant" ${d.parkingFeeType === "payant" ? "selected" : ""}>Paid</option>
-</select>
+  $("wizParkingAvailability").addEventListener("change", e => {
+    setField("parkingAvailability", e.target.value);
+  });
+
+  $("wizParkingFeeType").addEventListener("change", e => {
+    setField("parkingFeeType", e.target.value);
+  });
+
   $("wizParkingPrice").addEventListener("input",e=>{
     setField("parkingPrice",e.target.value);
   });
@@ -2912,7 +2909,6 @@ else if(wizard.step === 3){
     setField("parkingDetails",e.target.value);
   });
 }
-
 else if(wizard.step === 4){
   content.innerHTML = `
     <h2>Who would you like to celebrate?</h2>
