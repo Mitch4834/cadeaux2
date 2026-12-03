@@ -1234,6 +1234,10 @@ button{font-family:inherit}
   id="tour-partner">
   <span>🌟</span> Reference Partner
 </button>
+        <button class="sidebar-link" data-view="businesses">
+  <span class="sidebar-icon">🏢</span>
+  <span>Business Directory</span>
+</button>
       </nav>
 
     </aside>
@@ -1419,8 +1423,25 @@ button{font-family:inherit}
 
 </section>
  
+<!-- BUSINESS DIRECTORY PANEL -->
+<section class="panel dashboard-view-hidden" id="businessDirectoryPanel">
 
-  <section class="stats" id="statsPanel">
+  <div class="panel-header">
+    <div>
+      <h2>Business Directory</h2>
+      <p>Add and manage businesses listed in the platform directory.</p>
+    </div>
+
+    <button type="button" class="btn" id="addBusinessBtn">
+      + Add Business
+    </button>
+  </div>
+
+  <div id="businessDirectoryList">
+    <p>No businesses added yet.</p>
+  </div>
+
+</section>  <section class="stats" id="statsPanel">
     <div class="stat-card">
       <small>Events Created</small>
       <strong id="eventCount">0</strong>
@@ -3892,7 +3913,11 @@ function showDashboardView(view) {
     testimonials: ["Testimonials", "Read feedback from your guests."],
     gallery: ["Gallery", "Manage photos from your events."],
     collaborators: ["Collaborators", "Manage your team’s access."],
-    partner: ["Reference Partner", "Manage your partner application and directory listings."]
+    partner: ["Reference Partner", "Manage your partner application and directory listings."],
+    businesses: [
+  "Business Directory",
+  "Add and manage businesses in the platform directory."
+],
   };
 
   const currentView = viewInfo[view] ? view : "overview";
@@ -3915,7 +3940,8 @@ function showDashboardView(view) {
     testimonials: ["testimonialPanel", "eventManagementPanel"],
     gallery: ["galleryPanel", "eventManagementPanel"],
     collaborators: ["collaboratorPanel", "eventManagementPanel"],
-    partner: ["partnerPanel"]
+    partner: ["partnerPanel"],
+    businesses: ["businessDirectoryPanel"],
   };
 
   // Masquer tous les panneaux
