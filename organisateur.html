@@ -6863,11 +6863,13 @@ auth.onAuthStateChanged(async user => {
     window.location.replace(LOGIN_URL);
     return;
   }
+currentOrganizer = user;
 
-  currentOrganizer = user;
+// Charger les catégories du répertoire professionnel
+await loadBusinessCategories();
 
-  $("organizerIdentity").textContent =
-    user.displayName || user.email || "Organizer";
+$("organizerIdentity").textContent =
+  user.displayName || user.email || "Organizer";
 
   try {
 
