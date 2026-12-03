@@ -3382,18 +3382,26 @@ function collectWizardPeople(){
 
 
 
+
 async function createEventFromWizard(){
 
   const btn = $("wizardNext");
   btn.disabled = true;
-  btn.textContent = "Creating...";
+
+  const isEditing = wizard.mode === "edit";
+  btn.textContent = isEditing ? "Saving Changes..." : "Creating...";
 
   const d = wizard.data;
 
   try {
 
     const payload = {
-      action: "createEvent",
+      action: isEditing ? "updateEvent" : "createEvent",
+
+      // Identifiant obligatoire en mode modification
+      ...(isEditing ? {
+        event_id: wizard.editingEventId
+      } : {}),
 
       name: d.name.trim(),
       type: d.type,
@@ -3404,10 +3412,12 @@ async function createEventFromWizard(){
       address: d.address,
       city: d.city,
       country: d.country,
+
       parkingAvailability: d.parkingAvailability,
-parkingFeeType: d.parkingFeeType,
-parkingPrice: d.parkingPrice,
-parkingDetails: d.parkingDetails,
+      parkingFeeType: d.parkingFeeType,
+      parkingPrice: d.parkingPrice,
+      parkingDetails: d.parkingDetails,
+
       deadline: d.deadline,
       description: d.description,
 
@@ -3418,48 +3428,59 @@ parkingDetails: d.parkingDetails,
       visibility: d.visibility,
       purchaseMode: d.purchaseMode,
 
-      // Palette complète de l'événement
       color: d.color,
       secondaryColor: d.secondaryColor,
       accentColor: d.accentColor,
       backgroundColor: d.backgroundColor,
       textColor: d.textColor,
 
-      // Personnes à l'honneur
       people: JSON.stringify(collectWizardPeople())
     };
 
-    console.log("Palette envoyée :", {
-      color: d.color,
-      secondaryColor: d.secondaryColor,
-      accentColor: d.accentColor,
-      backgroundColor: d.backgroundColor,
-      textColor: d.textColor
-    });
+    console.log(
+      isEditing ? "Updating event:" : "Creating event:",
+      payload
+    );
 
     const result = await api(payload);
 
     showStatus(
       "globalStatus",
-      "Congratulations! Your event has been created successfully.",
+      isEditing
+        ? "Your event has been updated successfully!"
+        : "Congratulations! Your event has been created successfully.",
       "ok"
     );
 
-    wizard.step = 0;
+    const savedEventId = isEditing
+      ? wizard.editingEventId
+      : (result.event && result.event.id);
 
+    // Recharger les événements
     await loadEvents();
 
-    if(result.event && result.event.id){
-      await selectEvent(result.event.id);
-    }
-
+    // Réinitialiser le formulaire
     resetWizard();
 
-    window.scrollTo({top:0, behavior:"smooth"});
+    // Garder le même événement sélectionné
+    if(savedEventId){
+      await selectEvent(savedEventId);
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
 
   } catch(err) {
 
-    showStatus("globalStatus", err.message, "error");
+    console.error("Event save error:", err);
+
+    showStatus(
+      "globalStatus",
+      err.message,
+      "error"
+    );
 
   } finally {
 
@@ -3557,44 +3578,62 @@ function editSelectedEvent() {
 
 function resetWizard(){
 
-  wizard.step=0;
+  // Revenir au mode création
+  wizard.mode = "create";
+  wizard.editingEventId = null;
 
-  wizard.people=[{
-    firstName:"",
-    lastName:"",
-    role:"",
-    birthDate:"",
-    description:""
+  wizard.step = 0;
+
+  wizard.people = [{
+    id: "",
+    photo: "",
+    firstName: "",
+    lastName: "",
+    role: "",
+    birthDate: "",
+    description: ""
   }];
 
-  wizard.data={
-    name:"",
-    type:"",
-    date:"",
-    time:"",
-    theme:"",
-    place:"",
-    address:"",
-    city:"",
-    country:"Haïti",
-    deadline:"",
-    description:"",
-    organizer:"",
-    phone:"",
-    email:"",
-    visibility:"publique",
-    purchaseMode:"reservation",
-    color:"#712A90",
-secondaryColor:"#F1E8F6",
-accentColor:"#D6B77A",
-textColor:"#35213D",
-backgroundColor:"#FAF7FC",
-palette:"violet"
+  wizard.data = {
+    name: "",
+    type: "",
+    date: "",
+    time: "",
+    theme: "",
+
+    place: "",
+    address: "",
+    city: "",
+    country: "Haïti",
+
+    parkingAvailability: "",
+    parkingFeeType: "gratuit",
+    parkingPrice: "",
+    parkingDetails: "",
+
+    deadline: "",
+    description: "",
+
+    organizer: "",
+    phone: "",
+    email: "",
+
+    visibility: "publique",
+    purchaseMode: "reservation",
+
+    color: "#712A90",
+    secondaryColor: "#F1E8F6",
+    accentColor: "#D6B77A",
+    textColor: "#35213D",
+    backgroundColor: "#FAF7FC",
+
+    palette: "violet"
   };
 
   updateWizardTheme();
   renderWizard();
 }
+
     
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
