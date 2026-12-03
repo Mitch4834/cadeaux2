@@ -926,17 +926,14 @@ button{font-family:inherit}
 
 @media (min-width: 851px) {
   .dashboard-main.overview-active .layout {
-  display: block;
-  width: 100%;
-}
-
-.dashboard-main.overview-active .layout > .stack {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
 
   .dashboard-main.overview-active .layout > .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     min-width: 0;
   }
