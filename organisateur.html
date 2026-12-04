@@ -693,14 +693,14 @@ button{font-family:inherit}
 ========================================= */
 
 .dashboard-shell {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  align-items: start;
   gap: 24px;
   width: 100%;
   max-width: 1500px;
   margin: 0 auto;
 }
-
 .dashboard-sidebar {
   width: 245px;
   min-width: 245px;
