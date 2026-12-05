@@ -1562,7 +1562,7 @@ button{font-family:inherit}
   </div>
 
   <!-- FORMULAIRE DE CANDIDATURE -->
-  <form id="partnerApplicationForm">
+ <form id="partnerApplicationForm" hidden>
 
     <h4>Become a Reference Partner</h4>
 
@@ -2865,7 +2865,7 @@ async function loadPartnerDashboard() {
     const data = await authApi({
       action: "partnerDashboard"
     });
-
+console.log("RÉPONSE PARTNER DASHBOARD :", data);
     const partner = data.partner || {};
 
     console.log("STATUT EXACT :", partner.status);
