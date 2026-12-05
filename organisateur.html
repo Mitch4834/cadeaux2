@@ -1528,7 +1528,32 @@ button{font-family:inherit}
         Share link
       </button>
     </div>
+<!-- QR CODE DU PARTENAIRE -->
+<div class="form-group" id="partnerQrSection">
 
+  <label>Your Partner QR Code</label>
+
+  <p class="muted">
+    Share this QR code so organizers can access your referral link.
+  </p>
+
+  <div style="text-align:center;padding:20px;background:#fff;border-radius:12px">
+
+    <div id="partnerQrCode"
+         style="display:inline-block;padding:10px">
+    </div>
+
+    <button
+      type="button"
+      id="downloadPartnerQr"
+      class="btn-primary"
+      style="margin-top:15px">
+      Download QR Code
+    </button>
+
+  </div>
+
+</div>
     <div class="form-group">
       <label>Referred organizers</label>
       <p id="displayReferredOrganizers">0</p>
