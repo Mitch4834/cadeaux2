@@ -1277,7 +1277,21 @@ button{font-family:inherit}
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
+.sidebar-close {
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  color: inherit;
+  padding: 5px 10px;
+}
 </style>
 </head>
 
@@ -1303,10 +1317,21 @@ button{font-family:inherit}
 
     <aside class="dashboard-sidebar" id="dashboardSidebar">
 
-      <div class="sidebar-title">
-        <span>🎁</span>
-        <strong>Party & Gifts</strong>
-      </div>
+     <div class="sidebar-title">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span>🎁</span>
+    <strong>Party & Gifts</strong>
+  </div>
+
+  <button
+    type="button"
+    id="sidebarClose"
+    class="sidebar-close"
+    aria-label="Fermer le menu"
+  >
+    ✕
+  </button>
+</div>
 
       <nav class="sidebar-nav">
 
@@ -4423,7 +4448,19 @@ if (uploadInfo) {
 
 const sidebarToggle = $("sidebarToggle");
 const dashboardSidebar = $("dashboardSidebar");
+const sidebarClose = $("sidebarClose");
 
+if (sidebarClose && dashboardSidebar) {
+  sidebarClose.addEventListener("click", () => {
+    dashboardSidebar.classList.remove("mobile-open");
+
+    if (sidebarToggle) {
+      sidebarToggle.textContent = "☰";
+      sidebarToggle.setAttribute("aria-expanded", "false");
+      sidebarToggle.setAttribute("aria-label", "Ouvrir le menu");
+    }
+  });
+}
 if (sidebarToggle && dashboardSidebar) {
   sidebarToggle.addEventListener("click", () => {
     const isOpen = dashboardSidebar.classList.toggle("mobile-open");
