@@ -1282,6 +1282,28 @@ button{font-family:inherit}
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
+  @media (min-width: 851px) {
+
+  .dashboard-main.overview-active .layout {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    gap: 24px;
+  }
+
+  .dashboard-main.overview-active .layout > .stack {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dashboard-main.overview-active .layout > .stack:first-child {
+    flex: 1.6;
+  }
+
+  .dashboard-main.overview-active .layout > .stack:last-child {
+    flex: 0.8;
+  }
+
+}
 </style>
 </head>
 
