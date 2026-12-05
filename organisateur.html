@@ -2865,6 +2865,12 @@ async function loadPartnerDashboard() {
     const data = await authApi({
       action: "partnerDashboard"
     });
+    if (details) details.hidden = false;
+if (form) form.hidden = true;
+
+if (message) {
+  message.textContent = "Loading your partner profile...";
+}
 console.log("RÉPONSE PARTNER DASHBOARD :", data);
     const partner = data.partner || {};
 
@@ -2898,7 +2904,13 @@ console.log("RÉPONSE PARTNER DASHBOARD :", data);
     if (approved) {
       $("displayPartnerName").textContent = partner.name || "";
       $("displayPartnerCode").value = partner.code || "";
-      $("displayPartnerLink").value = "https://mitch4834.github.io/cadeaux2/";
+      const partnerCode = partner.code || "";
+
+const referralLink =
+  "https://mitch4834.github.io/cadeaux2/?ref=" +
+  encodeURIComponent(partnerCode);
+
+$("displayPartnerLink").value = referralLink;
 
       $("displayReferredOrganizers").textContent =
         data.statistics?.referred_organizers ?? 0;
