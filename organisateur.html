@@ -1204,8 +1204,25 @@ button{font-family:inherit}
   /* CORRECTION DES STATISTIQUES DANS L'OVERVIEW */
 
 
-  
-/* =========================================
+  @media (min-width: 851px) {
+  .dashboard-shell {
+    display: grid !important;
+    grid-template-columns: 245px minmax(0, 1fr) !important;
+    align-items: start;
+  }
+
+  .dashboard-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .dashboard-main {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+}/* =========================================
    BUSINESS DIRECTORY - SUBMIT BUTTON
 ========================================= */
 
