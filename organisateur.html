@@ -1296,6 +1296,31 @@ button{font-family:inherit}
     border: none;
     border-radius: 50%;
     background: #efe9f5;
+    color: #712a90;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10000;
+  }
+}
+  /* Bouton de fermeture du menu */
+.sidebar-close {
+  display: none !important;
+}
+
+@media (max-width: 850px) {
+  #dashboardSidebar .sidebar-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #e5f0d7;
     color: #729c12;
     font-size: 22px;
     font-weight: bold;
