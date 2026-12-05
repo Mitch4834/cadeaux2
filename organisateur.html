@@ -1196,7 +1196,29 @@ button{font-family:inherit}
     min-width: 0;
   }
 }
- 
+ @media (min-width: 851px) {
+
+  .dashboard-main.overview-active .layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .dashboard-main.overview-active .layout > .stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard-main.overview-active #statsPanel {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+}
 </style>
 </head>
 
