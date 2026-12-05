@@ -1270,6 +1270,14 @@ button{font-family:inherit}
   font-weight: 700;
   cursor: pointer;
 }
+  @media (min-width: 851px) {
+  .dashboard-main.overview-active .layout {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto;
+    align-self: stretch;
+  }
+}
 
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
