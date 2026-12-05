@@ -7257,8 +7257,61 @@ if (
 
   galleryUploadButton.dataset.bound = "true";
 }
-   document.getElementById("businessGalleryContainer")
-  .addEventListener("input", function (event) {
+
+
+// AJOUT DES PHOTOS
+const addBusinessPhotoBtn = $("addBusinessPhotoBtn");
+
+if (addBusinessPhotoBtn && !addBusinessPhotoBtn.dataset.bound) {
+
+  addBusinessPhotoBtn.addEventListener("click", function () {
+
+    const container = $("businessGalleryContainer");
+
+    const row = document.createElement("div");
+    row.className = "business-gallery-row";
+
+    row.style.display = "flex";
+    row.style.flexWrap = "wrap";
+    row.style.gap = "10px";
+    row.style.marginBottom = "15px";
+
+    row.innerHTML = `
+      <input
+        type="url"
+        class="business-gallery-input"
+        placeholder="https://example.com/photo.jpg"
+        style="flex:1;min-width:200px"
+      >
+
+      <button type="button" class="remove-business-photo-btn">
+        Remove
+      </button>
+
+      <img
+        class="business-image-preview"
+        alt="Gallery photo preview"
+        style="width:120px;height:90px;object-fit:cover"
+      >
+    `;
+
+    container.appendChild(row);
+
+  });
+
+  addBusinessPhotoBtn.dataset.bound = "true";
+}
+
+
+// PRÉVISUALISATION DES PHOTOS
+const businessGalleryContainer = $("businessGalleryContainer");
+
+if (
+  businessGalleryContainer &&
+  !businessGalleryContainer.dataset.previewBound
+) {
+
+  businessGalleryContainer.addEventListener("input", function (event) {
 
     if (!event.target.classList.contains("business-gallery-input")) return;
 
@@ -7284,34 +7337,26 @@ if (
 
   });
 
-  row.innerHTML = `
-  <input
-    type="url"
-    class="business-gallery-input"
-    placeholder="https://example.com/photo.jpg"
-    style="flex:1"
-  >
+  businessGalleryContainer.dataset.previewBound = "true";
+}
 
-  <button type="button" class="remove-business-photo-btn">
-    Remove
-  </button>
 
-  <img
-    class="business-image-preview"
-    alt="Gallery photo preview"
-  >
-`;
+// SUPPRESSION DES PHOTOS
+if (
+  businessGalleryContainer &&
+  !businessGalleryContainer.dataset.removeBound
+) {
 
-  container.appendChild(row);
+  businessGalleryContainer.addEventListener("click", function (event) {
 
-});
-    document.getElementById("businessGalleryContainer").addEventListener("click", function (event) {
+    if (event.target.classList.contains("remove-business-photo-btn")) {
+      event.target.closest(".business-gallery-row").remove();
+    }
 
-  if (event.target.classList.contains("remove-business-photo-btn")) {
-    event.target.closest(".business-gallery-row").remove();
-  }
+  });
 
-});
+  businessGalleryContainer.dataset.removeBound = "true";
+}
     function setupBusinessImagePreview(inputId, previewId) {
 
   const input = document.getElementById(inputId);
