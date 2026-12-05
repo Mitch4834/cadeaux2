@@ -1408,8 +1408,10 @@ button { font: inherit; cursor: pointer; }
       
  
 <div id="viewGiftsArea" class="view-gifts-area">
+ <div id="viewGiftsArea" class="view-gifts-area">
   <button
     type="button"
+    id="viewGiftsMainButton"
     class="primary-button view-gifts-button"
     onclick="goToGiftPage()"
     data-i18n="accessGifts">
@@ -1507,13 +1509,15 @@ data-i18n-title="mapTitle"
           Confirm My Attendance
         </button>
 
-        <button type="button"
-          id="goToGiftsButton"
-          class="primary-button hidden"
-          onclick="goToGiftPage()"
-          data-i18n="accessGifts">
-          🎁 View Gifts
-        </button>
+       <div id="viewGiftsArea" class="view-gifts-area">
+  <button
+    type="button"
+    id="viewGiftsMainButton"
+    class="primary-button view-gifts-button"
+    onclick="goToGiftPage()"
+    data-i18n="accessGifts">
+    🎁 Access the Gifts
+  </button>
       </div>
     </section>
 
@@ -3092,17 +3096,35 @@ function displayEvent(data) {
 const event = data.event;
 currentEvent = event;
 
-// Masquer l'accès aux cadeaux à partir du lendemain de la fête.
-const giftsArea = getElement("viewGiftsArea");
+const eventIsPast = isEventPast(event);
 
-if (giftsArea) {
-  giftsArea.classList.toggle("hidden", isEventPast(event));
+// Bouton principal : cadeaux avant l'événement,
+// galerie photos après l'événement.
+const mainButton = getElement("viewGiftsMainButton");
+
+if (mainButton) {
+
+  if (eventIsPast) {
+
+    mainButton.textContent = "📸 " + t("viewEventGallery");
+    mainButton.removeAttribute("data-i18n");
+    mainButton.onclick = goToEventGallery;
+
+  } else {
+
+    mainButton.textContent = "🎁 " + t("accessGifts");
+    mainButton.setAttribute("data-i18n", "accessGifts");
+    mainButton.onclick = goToGiftPage;
+
+  }
+
 }
-// Masquer également le deuxième bouton d'accès aux cadeaux.
+
+// Le deuxième bouton reste masqué après l'événement.
 const personalGiftsButton = getElement("goToGiftsButton");
 
 if (personalGiftsButton) {
-  personalGiftsButton.classList.toggle("hidden", isEventPast(event));
+  personalGiftsButton.classList.toggle("hidden", eventIsPast);
 }
   // Appliquer la palette avant l'affichage.
   applyEventPalette(event);
@@ -3609,7 +3631,21 @@ function goToGiftPage() {
 
   window.location.href = destination.toString();
 }
+/* ================================================
+   ACCÈS À LA GALERIE PHOTOS
+================================================ */
 
+function goToEventGallery() {
+
+  if (!inviteId || !feteId) return;
+
+  const destination = new URL("galerie.html", window.location.href);
+
+  destination.searchParams.set("fete_id", feteId);
+  destination.searchParams.set("invite_id", inviteId);
+
+  window.location.href = destination.toString();
+}
 /* ================================================
    PUBLICITÉS
 ================================================ */
