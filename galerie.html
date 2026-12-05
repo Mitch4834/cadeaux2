@@ -634,8 +634,9 @@ const gallery = document.getElementById("gallery");
 async function loadEventInfo() {
   try {
     const url = new URL(API_URL);
-    url.searchParams.set("action", "publicEvent");
-    url.searchParams.set("fete_id", eventId);
+   url.searchParams.set("action", "publicGallery");
+url.searchParams.set("fete_id", eventId);
+url.searchParams.set("invite_id", inviteId);
 
     const response = await fetch(url);
     const result = await response.json();
