@@ -1144,13 +1144,13 @@ button{font-family:inherit}
   .permission-hidden {
   display: none !important;
 }
+
 /* =========================================
    DESKTOP - STRUCTURE DU TABLEAU DE BORD
 ========================================= */
 
 @media (min-width: 851px) {
 
-  /* MENU LATERAL A GAUCHE */
   .dashboard-shell {
     display: grid !important;
     grid-template-columns: 245px minmax(0, 1fr) !important;
@@ -1167,7 +1167,6 @@ button{font-family:inherit}
     min-width: 245px;
   }
 
-  /* CONTENU PRINCIPAL A DROITE */
   .dashboard-main {
     grid-column: 2;
     grid-row: 1;
@@ -1177,45 +1176,48 @@ button{font-family:inherit}
     max-width: 100%;
   }
 
-  /* OVERVIEW : STACKS L'UNE SOUS L'AUTRE */
+  /* CONTENUS EN COLONNE VERTICALE */
   .dashboard-main.overview-active .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr);
-  align-items: start;
-  gap: 24px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 24px;
+  }
 
   .dashboard-main.overview-active .layout > .stack {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0;
+    gap: 18px;
   }
 
-  /* STATISTIQUES EN DEUX COLONNES */
+  /* TROIS STATISTIQUES SUR UNE SEULE LIGNE */
   .dashboard-main.overview-active #statsPanel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 14px;
     width: 100%;
     min-width: 0;
-    margin: 0;
+    margin: 0 0 24px;
   }
 
   .dashboard-main.overview-active #statsPanel .stat-card {
     width: 100%;
     min-width: 0;
+    box-sizing: border-box;
   }
 
   .dashboard-main.overview-active #statsPanel .stat-card strong {
     font-size: 25px;
     overflow-wrap: anywhere;
   }
-}  /* CORRECTION DES STATISTIQUES DANS L'OVERVIEW */
+
+}
+
+  /* CORRECTION DES STATISTIQUES DANS L'OVERVIEW */
 
 
  /* =========================================
@@ -1270,38 +1272,12 @@ button{font-family:inherit}
   font-weight: 700;
   cursor: pointer;
 }
-  @media (min-width: 851px) {
-  .dashboard-main.overview-active .layout {
-    width: 100% !important;
-    max-width: none !important;
-    flex: 1 1 auto;
-    align-self: stretch;
-  }
-}
+
 
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
-@media (min-width: 851px) {
 
-  .dashboard-main.overview-active .layout {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 24px;
-  }
-
-  .dashboard-main.overview-active .layout > .stack {
-    display: flex;
-    flex-direction: column;
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-}
 </style>
 </head>
 
@@ -1758,7 +1734,33 @@ button{font-family:inherit}
       <small>Gifts in Selected Event</small>
       <strong id="giftCount">0</strong>
     </div>
-  </section>       <div class="layout">
+  </section> 
+ <section class="panel" id="eventManagementPanel">
+
+        <div class="section-head">
+          <h3>Event Management</h3>
+          <span id="currentEventType" class="badge">Select an Event</span>
+        </div>
+
+        <p id="currentEventName" class="muted">
+          Select an event from the list to manage its guests and gifts.
+        </p>
+<button
+  type="button"
+  class="btn btn-secondary"
+  id="editEventBtn"
+  hidden
+>
+  ✏️ Edit Event
+</button>        <div id="eventLinkBox" class="notice hidden">
+          <strong>Invitation Link for This Event</strong>
+          <p id="eventLink" style="overflow-wrap:anywhere"></p>
+          <button class="btn btn-secondary btn-small" id="copyEventLink" type="button">
+            Copy Link
+          </button>
+        </div>
+</section>
+     <div class="layout">
     <!-- LEFT COLUMN -->
 <div class="stack">
       <section class="panel wizard-panel" id="wizardPanel">
@@ -1811,31 +1813,7 @@ button{font-family:inherit}
 
 <div class="stack">
 
-      <section class="panel" id="eventManagementPanel">
-
-        <div class="section-head">
-          <h3>Event Management</h3>
-          <span id="currentEventType" class="badge">Select an Event</span>
-        </div>
-
-        <p id="currentEventName" class="muted">
-          Select an event from the list to manage its guests and gifts.
-        </p>
-<button
-  type="button"
-  class="btn btn-secondary"
-  id="editEventBtn"
-  hidden
->
-  ✏️ Edit Event
-</button>        <div id="eventLinkBox" class="notice hidden">
-          <strong>Invitation Link for This Event</strong>
-          <p id="eventLink" style="overflow-wrap:anywhere"></p>
-          <button class="btn btn-secondary btn-small" id="copyEventLink" type="button">
-            Copy Link
-          </button>
-        </div>
-</section>
+     
 <!-- =================================================
      COLLABORATOR MANAGEMENT
 ================================================= -->
