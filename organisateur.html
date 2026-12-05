@@ -2797,19 +2797,52 @@ async function loadTrialStatus() {
     banner.classList.add("hidden");
   }
 }
+    $("downloadPartnerQr")?.addEventListener("click", () => {
+  const container = $("partnerQrCode");
+
+  const canvas = container?.querySelector("canvas");
+  const img = container?.querySelector("img");
+
+  let imageUrl = "";
+
+  // Récupérer l'image du QR Code
+  if (canvas) {
+    imageUrl = canvas.toDataURL("image/png");
+  } else if (img && img.src) {
+    imageUrl = img.src;
+  }
+
+  if (!imageUrl) {
+    alert("QR Code not available. Please generate it first.");
+    return;
+  }
+
+  const downloadLink = document.createElement("a");
+  downloadLink.href = imageUrl;
+  downloadLink.download = "partner-qr-code.png";
+
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  document.body.removeChild(downloadLink);
+});
 function generatePartnerQRCode() {
   const link = $("displayPartnerLink")?.value.trim();
   const container = $("partnerQrCode");
 
-  if (!link || !container) return;
-
-  if (typeof QRCode === "undefined") {
-    console.error("QR Code library not loaded.");
+  if (!link || !container) {
+    console.error("Lien ou conteneur QR manquant :", link, container);
     return;
   }
 
+  if (typeof QRCode === "undefined") {
+    console.error("La bibliothèque QRCode n'est pas chargée.");
+    return;
+  }
+
+  // Supprimer l'ancien QR Code
   container.innerHTML = "";
 
+  // Générer un QR Code contenant le lien de parrainage
   new QRCode(container, {
     text: link,
     width: 220,
@@ -2818,6 +2851,8 @@ function generatePartnerQRCode() {
     colorLight: "#ffffff",
     correctLevel: QRCode.CorrectLevel.H
   });
+
+  console.log("QR Code généré avec ce lien :", link);
 }
 async function loadPartnerDashboard() {
   const badge = $("partnerStatusBadge");
@@ -2863,9 +2898,12 @@ if (approved) {
   $("displayPartnerName").textContent = partner.name || "";
   $("displayPartnerCode").value = partner.code || "";
   $("displayPartnerLink").value = partner.referral_url || "";
+
   $("displayReferredOrganizers").textContent =
     data.statistics?.referred_organizers ?? 0;
 
+  generatePartnerQRCode();
+}
   // Générer le QR Code du partenaire
   generatePartnerQRCode();
 }
