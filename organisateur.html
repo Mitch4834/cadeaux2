@@ -1715,13 +1715,19 @@ button{font-family:inherit}
 
   <div id="businessGalleryContainer">
 
-    <div class="business-gallery-row">
-      <input
-        type="url"
-        class="business-gallery-input"
-        placeholder="https://example.com/photo-1.jpg"
-      >
-    </div>
+  <div class="business-gallery-row">
+
+    <input
+      type="url"
+      class="business-gallery-input"
+      placeholder="https://example.com/photo-1.jpg"
+    >
+
+    <img
+      class="business-image-preview"
+      alt="Gallery photo preview"
+      style="width:120px;height:90px;object-fit:cover;display:none;"
+    >
 
   </div>
 
@@ -7311,26 +7317,31 @@ if (
   !businessGalleryContainer.dataset.previewBound
 ) {
 
-  businessGalleryContainer.addEventListener("input", function (event) {
+  businessGalleryContainer.addEventListener("input", function(event) {
 
     if (!event.target.classList.contains("business-gallery-input")) return;
 
     const row = event.target.closest(".business-gallery-row");
+
+    if (!row) return;
+
     const preview = row.querySelector(".business-image-preview");
+
+    if (!preview) return;
 
     const url = event.target.value.trim();
 
-    preview.classList.remove("visible");
+    preview.style.display = "none";
     preview.removeAttribute("src");
 
     if (!url) return;
 
-    preview.onload = function () {
-      preview.classList.add("visible");
+    preview.onload = function() {
+      preview.style.display = "block";
     };
 
-    preview.onerror = function () {
-      preview.classList.remove("visible");
+    preview.onerror = function() {
+      preview.style.display = "none";
     };
 
     preview.src = url;
