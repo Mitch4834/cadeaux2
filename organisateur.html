@@ -1718,27 +1718,35 @@ button{font-family:inherit}
   class="business-image-preview"
   alt="Business logo preview"
 >     
-      <div class="form-group">
+     <div class="form-group">
+
   <label>Photo Gallery</label>
 
   <div id="businessGalleryContainer">
 
-  <div class="business-gallery-row">
+    <div class="business-gallery-row">
 
-    <input
-      type="url"
-      class="business-gallery-input"
-      placeholder="https://example.com/photo-1.jpg"
-    >
+      <input
+        type="url"
+        class="business-gallery-input"
+        placeholder="https://example.com/photo-1.jpg"
+      >
 
-    <img
-      class="business-image-preview"
-      alt="Gallery photo preview"
-      style="width:120px;height:90px;object-fit:cover;display:none;"
-    >
+      <img
+        class="business-image-preview"
+        alt="Gallery photo preview"
+        style="width:120px;height:90px;object-fit:cover;display:none;"
+      >
+
+    </div>
+
+    <button type="button" class="btn" id="addBusinessPhotoBtn">
+      + Add Another Photo
+    </button>
 
   </div>
 
+</div>
   <button type="button" class="btn" id="addBusinessPhotoBtn">
     + Add Another Photo
   </button>
@@ -7309,7 +7317,7 @@ if (addBusinessPhotoBtn && !addBusinessPhotoBtn.dataset.bound) {
       >
     `;
 
-    container.appendChild(row);
+    container.insertBefore(row, addBusinessPhotoBtn);
 
   });
 
