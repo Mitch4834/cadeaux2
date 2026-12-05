@@ -800,10 +800,12 @@ button{font-family:inherit}
   }
 
   .sidebar-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 5px;
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+}
 
   .sidebar-link {
     width: auto;
@@ -1242,6 +1244,64 @@ button{font-family:inherit}
   }
 
 }
+  
+/* =========================================
+   BUSINESS DIRECTORY - SUBMIT BUTTON
+========================================= */
+
+#businessForm #saveBusinessBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 180px;
+  padding: 13px 24px;
+  margin: 12px 8px 5px 0;
+  border: none;
+  border-radius: 9px;
+  background: #712a90;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+#businessForm #saveBusinessBtn:hover {
+  background: #57206f;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(113, 42, 144, 0.2);
+}
+
+#businessForm #saveBusinessBtn:focus-visible {
+  outline: 3px solid rgba(113, 42, 144, 0.25);
+  outline-offset: 3px;
+}
+
+#businessForm #saveBusinessBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+#businessForm #cancelBusinessBtn {
+  padding: 13px 22px;
+  margin: 12px 8px 5px 0;
+  border: 1px solid #e5d8ec;
+  border-radius: 9px;
+  background: #f1e8f6;
+  color: #712a90;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#businessForm #cancelBusinessBtn:hover {
+  background: #e8d9f0;
+}
+
 </style>
 </head>
 
