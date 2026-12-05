@@ -3987,20 +3987,21 @@ if (identityContainer) {
   );
 
   [
-    "testimonialAuthorName",
-    "testimonialCountry",
-    "testimonialRegion",
-    "testimonialCity",
-    "testimonialPublication"
-  ].forEach(id => {
+  "testimonialAuthorName",
+  "testimonialCountry",
+  "testimonialRegion",
+  "testimonialCity",
+  "testimonialPublication"
+].forEach(id => {
 
-    const field = document.getElementById(id);
+  const field = document.getElementById(id);
 
-    if (field) {
-      field.required = showIdentity;
-    }
+  if (field) {
+    field.required = showIdentity;
+    field.disabled = !showIdentity;
+  }
 
-  });
+});
 }
 
 
