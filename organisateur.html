@@ -2797,7 +2797,28 @@ async function loadTrialStatus() {
     banner.classList.add("hidden");
   }
 }
+function generatePartnerQRCode() {
+  const link = $("displayPartnerLink")?.value.trim();
+  const container = $("partnerQrCode");
 
+  if (!link || !container) return;
+
+  if (typeof QRCode === "undefined") {
+    console.error("QR Code library not loaded.");
+    return;
+  }
+
+  container.innerHTML = "";
+
+  new QRCode(container, {
+    text: link,
+    width: 220,
+    height: 220,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
 async function loadPartnerDashboard() {
   const badge = $("partnerStatusBadge");
   const message = $("partnerStatusMessage");
@@ -2844,8 +2865,10 @@ if (approved) {
   $("displayPartnerLink").value = partner.referral_url || "";
   $("displayReferredOrganizers").textContent =
     data.statistics?.referred_organizers ?? 0;
-}
 
+  // Générer le QR Code du partenaire
+  generatePartnerQRCode();
+}
     return data;
 
   } catch (error) {
@@ -7234,6 +7257,6 @@ $("announcementForm").addEventListener("submit", async function(e) {
 
 
 </script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
