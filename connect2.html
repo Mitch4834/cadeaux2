@@ -4232,38 +4232,25 @@ const hasNextTestimonial =
   prepareTestimonialForGuest(updatedTestimonials);
 
 if (hasNextTestimonial) {
-
   testimonialForm.reset();
-
-  // Réaffecter le type et actualiser le formulaire
   prepareTestimonialForGuest(updatedTestimonials);
-
-  status.textContent =
-    "Thank you! Let's move on to the next testimonial.";
-
+  status.textContent = "Thank you! Let's move on to the next testimonial.";
 } else {
-
   closeTestimonialModal();
 
   alert("Thank you! Your testimonials have been successfully submitted.");
 
-  // Rediriger vers la galerie après le dernier témoignage
   window.location.href =
     "galerie.html?fete_id=" +
     encodeURIComponent(feteId) +
     "&invite_id=" +
     encodeURIComponent(inviteId);
+}
 
-
-
-
-    } catch(error) {
-
-      console.error("Erreur témoignage :", error);
-
-      status.textContent =
-        error.message || "An error occurred.";
-
+} catch (error) {
+  console.error("Erreur lors de l'envoi du témoignage :", error);
+  status.textContent = "An error occurred. Please try again.";
+}
     } finally {
 
       button.disabled = false;
