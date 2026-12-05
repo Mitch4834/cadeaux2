@@ -1301,7 +1301,33 @@ button{font-family:inherit}
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
+/* CORRECTION DE LA LARGEUR DES COLONNES */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  align-items: start;
+}
 
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stack > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.stack .panel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
 </style>
 </head>
 
