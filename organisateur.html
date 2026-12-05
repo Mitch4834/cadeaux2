@@ -80,10 +80,9 @@ header span{font-size:13px;opacity:.9}
 
 .layout{
   display:grid;
-  grid-template-columns:minmax(0, 1fr);
+  grid-template-columns:minmax(280px,.8fr) minmax(0,1.6fr);
   gap:18px;
   align-items:start;
-  width:100%;
 }
 
 .stack{display:grid;gap:18px}
@@ -730,15 +729,16 @@ button{font-family:inherit}
   font-size: 23px;
 }
 
-  .sidebar-nav {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    width: 100%;
-    overflow-x: visible;
-    overflow-y: visible;
-    padding-bottom: 5px;
-  }
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: 100%;
+  overflow-x: visible;
+  overflow-y: visible;
+  padding-bottom: 5px;
+}
 
   .sidebar-link {
     display: flex;
@@ -772,8 +772,10 @@ button{font-family:inherit}
 }
 
 .dashboard-main {
-  flex: 1;
+  display: block;
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
 }
 
 /* =========================================
