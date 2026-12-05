@@ -2854,6 +2854,7 @@ function generatePartnerQRCode() {
 
   console.log("QR Code généré avec ce lien :", link);
 }
+
 async function loadPartnerDashboard() {
   const badge = $("partnerStatusBadge");
   const message = $("partnerStatusMessage");
@@ -2866,11 +2867,11 @@ async function loadPartnerDashboard() {
     });
 
     const partner = data.partner || {};
-console.log("STATUT EXACT :", partner.status);
-console.log("CODE PARTENAIRE :", partner.code);
-console.log("LIEN PARTENAIRE :", partner.referral_url);
-console.log("DETAILS ELEMENT :", $("partnerProfileDetails"));
-console.log("FORMULAIRE :", $("partnerApplicationForm"));
+
+    console.log("STATUT EXACT :", partner.status);
+    console.log("CODE PARTENAIRE :", partner.code);
+    console.log("LIEN PARTENAIRE :", partner.referral_url);
+
     if (badge) {
       badge.textContent = partner.status || "Profile found";
     }
@@ -2880,33 +2881,32 @@ console.log("FORMULAIRE :", $("partnerApplicationForm"));
         data.message || "Your partner profile has been loaded.";
     }
 
-   const approved =
-  String(partner.status || "").toLowerCase() === "approved" ||
-  String(partner.status || "").toLowerCase() === "approuve" ||
-  String(partner.status || "").toLowerCase() === "approuvé" ||
-  String(partner.status || "").toLowerCase() === "actif";
+    const approved =
+      String(partner.status || "").toLowerCase() === "approved" ||
+      String(partner.status || "").toLowerCase() === "approuve" ||
+      String(partner.status || "").toLowerCase() === "approuvé" ||
+      String(partner.status || "").toLowerCase() === "actif";
 
-if (form) {
-  form.hidden = approved;
-}
+    if (form) {
+      form.hidden = approved;
+    }
 
-if (details) {
-  details.hidden = !approved;
-}
+    if (details) {
+      details.hidden = !approved;
+    }
 
-if (approved) {
-  $("displayPartnerName").textContent = partner.name || "";
-  $("displayPartnerCode").value = partner.code || "";
-  $("displayPartnerLink").value = partner.referral_url || "";
+    if (approved) {
+      $("displayPartnerName").textContent = partner.name || "";
+      $("displayPartnerCode").value = partner.code || "";
+      $("displayPartnerLink").value = partner.referral_url || "";
 
-  $("displayReferredOrganizers").textContent =
-    data.statistics?.referred_organizers ?? 0;
+      $("displayReferredOrganizers").textContent =
+        data.statistics?.referred_organizers ?? 0;
 
-  generatePartnerQRCode();
-}
-  // Générer le QR Code du partenaire
-  generatePartnerQRCode();
-}
+      // Générer le QR Code une seule fois
+      generatePartnerQRCode();
+    }
+
     return data;
 
   } catch (error) {
@@ -2915,38 +2915,27 @@ if (approved) {
       error.message.includes("Aucun profil partenaire trouvé") ||
       error.message.toLowerCase().includes("no partner profile")
     ) {
-      if (badge) {
-        badge.textContent = "Not registered";
-      }
+      if (badge) badge.textContent = "Not registered";
 
       if (message) {
         message.textContent =
           "You do not have a partner profile yet. Complete the application form below.";
       }
 
-      if (form) {
-        form.hidden = false;
-      }
-
-      if (details) {
-        details.textContent = "";
-      }
+      if (form) form.hidden = false;
+      if (details) details.hidden = true;
 
       return null;
     }
 
-    if (badge) {
-      badge.textContent = "Error";
-    }
-
-    if (message) {
-      message.textContent = error.message;
-    }
+    if (badge) badge.textContent = "Error";
+    if (message) message.textContent = error.message;
 
     console.error("Partner dashboard error:", error);
     return null;
   }
 }
+
 // Copier le code partenaire
 const copyPartnerCodeBtn = $("copyPartnerCode");
 
