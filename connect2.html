@@ -3996,10 +3996,10 @@ if (identityContainer) {
 
   const field = document.getElementById(id);
 
-  if (field) {
-    field.required = showIdentity;
-    field.disabled = !showIdentity;
-  }
+ if (field) {
+  field.required = showIdentity;
+  field.disabled = false;
+}
 
 });
 }
