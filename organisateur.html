@@ -1324,6 +1324,38 @@ button{font-family:inherit}
   max-width: 100%;
   min-width: 0;
 }
+  /* MENU A GAUCHE ET CONTENU A DROITE */
+.dashboard-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+
+.dashboard-sidebar {
+  grid-column: 1;
+  width: 220px;
+  min-width: 220px;
+}
+
+.dashboard-main {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+}
+
+/* PANNEAUX SUR DEUX LIGNES */
+.dashboard-main .layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.dashboard-main .stack {
+  width: 100%;
+  min-width: 0;
+}
 </style>
 </head>
 
