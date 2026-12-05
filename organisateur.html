@@ -1179,14 +1179,14 @@ button{font-family:inherit}
 
   /* OVERVIEW : STACKS L'UNE SOUS L'AUTRE */
   .dashboard-main.overview-active .layout {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 24px;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
 
   .dashboard-main.overview-active .layout > .stack {
     display: flex;
