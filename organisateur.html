@@ -1328,6 +1328,27 @@ button{font-family:inherit}
     z-index: 10000;
   }
 }
+  .business-image-preview {
+  display: none;
+  margin-top: 10px;
+  max-width: 180px;
+  max-height: 130px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.business-image-preview.visible {
+  display: block;
+}
+
+.business-gallery-row {
+  margin-bottom: 15px;
+}
+
+.business-gallery-row .business-image-preview {
+  margin-top: 8px;
+}
 </style>
 </head>
 
@@ -1674,14 +1695,22 @@ button{font-family:inherit}
         <input type="url" id="businessEstablishment"
           placeholder="https://example.com/establishment.jpg">
       </div>
-
+<img
+  id="businessEstablishmentPreview"
+  class="business-image-preview"
+  alt="Establishment preview"
+>
       <div class="form-group">
         <label for="businessLogo">Business Logo URL</label>
         <input type="url" id="businessLogo"
           placeholder="https://example.com/logo.png">
       </div>
-
-     <div class="form-group">
+<img
+  id="businessLogoPreview"
+  class="business-image-preview"
+  alt="Business logo preview"
+>     
+      <div class="form-group">
   <label>Photo Gallery</label>
 
   <div id="businessGalleryContainer">
@@ -7228,29 +7257,50 @@ if (
 
   galleryUploadButton.dataset.bound = "true";
 }
-    document.getElementById("addBusinessPhotoBtn").addEventListener("click", function () {
+   document.getElementById("businessGalleryContainer")
+  .addEventListener("input", function (event) {
 
-  const container = document.getElementById("businessGalleryContainer");
+    if (!event.target.classList.contains("business-gallery-input")) return;
 
-  const row = document.createElement("div");
-  row.className = "business-gallery-row";
+    const row = event.target.closest(".business-gallery-row");
+    const preview = row.querySelector(".business-image-preview");
 
-  row.style.display = "flex";
-  row.style.gap = "10px";
-  row.style.marginBottom = "10px";
+    const url = event.target.value.trim();
+
+    preview.classList.remove("visible");
+    preview.removeAttribute("src");
+
+    if (!url) return;
+
+    preview.onload = function () {
+      preview.classList.add("visible");
+    };
+
+    preview.onerror = function () {
+      preview.classList.remove("visible");
+    };
+
+    preview.src = url;
+
+  });
 
   row.innerHTML = `
-    <input
-      type="url"
-      class="business-gallery-input"
-      placeholder="https://example.com/photo.jpg"
-      style="flex:1"
-    >
+  <input
+    type="url"
+    class="business-gallery-input"
+    placeholder="https://example.com/photo.jpg"
+    style="flex:1"
+  >
 
-    <button type="button" class="remove-business-photo-btn">
-      Remove
-    </button>
-  `;
+  <button type="button" class="remove-business-photo-btn">
+    Remove
+  </button>
+
+  <img
+    class="business-image-preview"
+    alt="Gallery photo preview"
+  >
+`;
 
   container.appendChild(row);
 
@@ -7262,6 +7312,44 @@ if (
   }
 
 });
+    function setupBusinessImagePreview(inputId, previewId) {
+
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+
+  if (!input || !preview) return;
+
+  input.addEventListener("input", function () {
+
+    const url = input.value.trim();
+
+    preview.classList.remove("visible");
+    preview.removeAttribute("src");
+
+    if (!url) return;
+
+    preview.onload = function () {
+      preview.classList.add("visible");
+    };
+
+    preview.onerror = function () {
+      preview.classList.remove("visible");
+    };
+
+    preview.src = url;
+
+  });
+}
+
+setupBusinessImagePreview(
+  "businessLogo",
+  "businessLogoPreview"
+);
+
+setupBusinessImagePreview(
+  "businessEstablishment",
+  "businessEstablishmentPreview"
+);
 /* =====================================================
    INITIALISATION DU TABLEAU DE BORD
 ===================================================== */
