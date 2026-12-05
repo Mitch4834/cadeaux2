@@ -1301,32 +1301,28 @@ button{font-family:inherit}
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
-/* CORRECTION DE LA LARGEUR DES COLONNES */
+/* DISPOSITION DES PANNEAUX SUR DEUX LIGNES */
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 20px;
   width: 100%;
-  align-items: start;
+  max-width: 100%;
+  align-items: stretch;
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   width: 100%;
   min-width: 0;
 }
 
 .stack > * {
   width: 100%;
-  min-width: 0;
-}
-
-.stack .panel {
-  width: 100%;
-  min-width: 0;
   max-width: 100%;
+  min-width: 0;
 }
 </style>
 </head>
