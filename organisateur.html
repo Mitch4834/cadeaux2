@@ -1277,20 +1277,31 @@ button{font-family:inherit}
 #businessForm #cancelBusinessBtn:hover {
   background: #e8d9f0;
 }
-.sidebar-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+@media (max-width: 850px) {
+  #dashboardSidebar .sidebar-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
 
-.sidebar-close {
-  display: none;
-  border: none;
-  background: transparent;
-  font-size: 22px;
-  cursor: pointer;
-  color: inherit;
-  padding: 5px 10px;
+  #dashboardSidebar .sidebar-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #e5f0d7;
+    color: #729c12;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10000;
+  }
 }
 </style>
 </head>
