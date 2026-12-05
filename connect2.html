@@ -4156,6 +4156,7 @@ function isTestimonialPeriodOpen(eventDate) {
    ENVOI DU TÉMOIGNAGE
 ===================================================== */
 
+
 const testimonialForm = document.getElementById("testimonialForm");
 
 if (testimonialForm) {
@@ -4164,26 +4165,24 @@ if (testimonialForm) {
 
     event.preventDefault();
 
-    
-const type = document.getElementById("testimonialType").value;
-const rating = document.getElementById("testimonialRating").value;
-const message = document.getElementById("testimonialMessage").value.trim();
+    const type = document.getElementById("testimonialType").value;
+    const rating = document.getElementById("testimonialRating").value;
+    const message = document.getElementById("testimonialMessage").value.trim();
 
-const authorName =
-  document.getElementById("testimonialAuthorName").value.trim();
+    const authorName =
+      document.getElementById("testimonialAuthorName").value.trim();
 
-const country =
-  document.getElementById("testimonialCountry").value;
+    const country =
+      document.getElementById("testimonialCountry").value;
 
-const region =
-  document.getElementById("testimonialRegion").value.trim();
+    const region =
+      document.getElementById("testimonialRegion").value.trim();
 
-const city =
-  document.getElementById("testimonialCity").value.trim();
+    const city =
+      document.getElementById("testimonialCity").value.trim();
 
-const publication =
-  document.getElementById("testimonialPublication").value;
-
+    const publication =
+      document.getElementById("testimonialPublication").value;
 
     const button = document.getElementById("testimonialSubmitButton");
     const status = document.getElementById("testimonialMessageStatus");
@@ -4198,21 +4197,19 @@ const publication =
 
     try {
 
-      
-const result = await jsonpRequest({
-  action: "submitTestimonial",
-  fete_id: feteId,
-  invite_id: inviteId,
-  type: type,
-  rating: rating,
-  message: message,
-  nom_public: authorName,
-  pays: country,
-  region: region,
-  ville: city,
-  mode_publication: publication
-});
-
+      const result = await jsonpRequest({
+        action: "submitTestimonial",
+        fete_id: feteId,
+        invite_id: inviteId,
+        type: type,
+        rating: rating,
+        message: message,
+        nom_public: authorName,
+        pays: country,
+        region: region,
+        ville: city,
+        mode_publication: publication
+      });
 
       if (!result || result.success !== true) {
         throw new Error(
@@ -4220,37 +4217,48 @@ const result = await jsonpRequest({
         );
       }
 
-      
-status.textContent =
-  result.message || "Testimonial saved successfully.";
+      status.textContent =
+        result.message || "Testimonial saved successfully.";
 
-// Recharger les témoignages enregistrés
-const updatedTestimonials = await loadGuestTestimonials();
+      // Recharger les témoignages enregistrés
+      const updatedTestimonials = await loadGuestTestimonials();
 
-// Vérifier s'il reste un témoignage à demander
-const hasNextTestimonial =
-  prepareTestimonialForGuest(updatedTestimonials);
+      // Vérifier s'il reste un témoignage à demander
+      const hasNextTestimonial =
+        prepareTestimonialForGuest(updatedTestimonials);
 
-if (hasNextTestimonial) {
-  testimonialForm.reset();
-  prepareTestimonialForGuest(updatedTestimonials);
-  status.textContent = "Thank you! Let's move on to the next testimonial.";
-} else {
-  closeTestimonialModal();
+      if (hasNextTestimonial) {
 
-  alert("Thank you! Your testimonials have been successfully submitted.");
+        testimonialForm.reset();
 
-  window.location.href =
-    "galerie.html?fete_id=" +
-    encodeURIComponent(feteId) +
-    "&invite_id=" +
-    encodeURIComponent(inviteId);
-}
+        prepareTestimonialForGuest(updatedTestimonials);
 
-} catch (error) {
-  console.error("Erreur lors de l'envoi du témoignage :", error);
-  status.textContent = "An error occurred. Please try again.";
-}
+        status.textContent =
+          "Thank you! Let's move on to the next testimonial.";
+
+      } else {
+
+        closeTestimonialModal();
+
+        alert(
+          "Thank you! Your testimonials have been successfully submitted."
+        );
+
+        window.location.href =
+          "galerie.html?fete_id=" +
+          encodeURIComponent(feteId) +
+          "&invite_id=" +
+          encodeURIComponent(inviteId);
+
+      }
+
+    } catch (error) {
+
+      console.error("Erreur lors de l'envoi du témoignage :", error);
+
+      status.textContent =
+        error.message || "An error occurred. Please try again.";
+
     } finally {
 
       button.disabled = false;
@@ -4261,6 +4269,7 @@ if (hasNextTestimonial) {
   });
 
 }
+
 
 /* =========================================
    FERMETURE DU MESSAGE INVITÉ ABSENT
