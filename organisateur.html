@@ -2569,7 +2569,7 @@ const API_URL =
   "https://script.google.com/macros/s/AKfycbz8dNSwDXWy3ImpoXF8VVCxvPJDyFN3xKKdmDRxZXl9qhiVpZazUzlR79y3elWdn_a2/exec";
     const AUTH_API_URL =
   "https://script.google.com/macros/s/AKfycbxgOdKO9NTBTHlVQYqfw6N0GJEqUZdh0mXd5L4Nv9q6_iqw8qKIIQVw_nDPK2GU00EJyw/exec";
-    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyFNFehYR4qY8-0V8VfumIKSVziuLtQAqGmynD36uSduk_wPeEwc19pv2o5dQTlygFy/exec";
+    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbwmPb9v3_RP6-Lsw8wVdTNmY08sxXsGqvvIDHpwPRLUYo-NAe2fzPhhzw9KLMOnM7s0/exec";
     /* =====================================================
    CONFIGURATION LOGAPAY
 ===================================================== */
@@ -5049,7 +5049,7 @@ async function loadAnnouncements() {
     showStatus("globalStatus", error.message, "error");
   }
 }
-/* =========================================
+    /* =========================================
    BUSINESS DIRECTORY - FORM CONTROLS
 ========================================= */
 
@@ -5070,7 +5070,8 @@ if (cancelBusinessBtn) {
     addBusinessBtn.classList.remove("hidden");
   });
 }
-    /* =========================================
+
+/* =========================================
    BUSINESS DIRECTORY - SAVE BUSINESS
 ========================================= */
 
@@ -5081,11 +5082,16 @@ if (saveBusinessBtn) {
 
     const name = $("businessName").value.trim();
     const category = $("businessCategory").value;
-const businessGallery = Array.from(
-  document.querySelectorAll(".business-gallery-input")
-)
-.map(input => input.value.trim())
-.filter(url => url !== "");
+
+    const logoUrl = $("businessLogo").value.trim();
+    const establishmentUrl = $("businessEstablishment").value.trim();
+
+    const businessGallery = Array.from(
+      document.querySelectorAll(".business-gallery-input")
+    )
+      .map(input => input.value.trim())
+      .filter(url => url !== "");
+
     if (!name || !category) {
       alert("Please enter the business name and select a category.");
       return;
@@ -5094,7 +5100,13 @@ const businessGallery = Array.from(
     saveBusinessBtn.disabled = true;
     saveBusinessBtn.textContent = "Saving...";
 
+    let providerId = null;
+
     try {
+
+      /* =====================================
+         1. CREATE PROVIDER
+      ===================================== */
 
       const result = await listingApi({
         action: "createProviderSubmission",
@@ -5102,39 +5114,131 @@ const businessGallery = Array.from(
         Nom_Entreprise: name,
         Categorie: category,
         Description: $("businessDescription").value.trim(),
-        Photo_Gallery: businessGallery,
+
         Telephone: $("businessPhone").value.trim(),
+        WhatsApp: $("businessWhatsapp").value.trim(),
         Email: $("businessEmail").value.trim(),
+        Site_Web: $("businessWebsite").value.trim(),
+
         Adresse: $("businessAddress").value.trim(),
         Ville: $("businessCity").value.trim(),
-        Pays: $("businessCountry").value.trim()
+        Pays: $("businessCountry").value.trim(),
+
+        Capacite_Max: $("businessCapacity").value.trim(),
+        Prix_Min: $("businessMinPrice").value.trim(),
+        Prix_Max: $("businessMaxPrice").value.trim(),
+        Devise: $("businessCurrency").value.trim()
       });
 
-      alert("Business submitted successfully. Awaiting approval.");
+      providerId = result.id;
+
+      if (!providerId) {
+        throw new Error(
+          "The provider was created but no provider ID was returned."
+        );
+      }
+
+      /* =====================================
+         2. SAVE LOGO
+      ===================================== */
+
+      if (logoUrl) {
+        await listingApi({
+          action: "saveProviderImage",
+          id: providerId,
+          Type_Image: "Logo",
+          URL_Image: logoUrl
+        });
+      }
+
+      /* =====================================
+         3. SAVE ESTABLISHMENT PHOTO
+      ===================================== */
+
+      if (establishmentUrl) {
+        await listingApi({
+          action: "saveProviderImage",
+          id: providerId,
+          Type_Image: "Etablissement",
+          URL_Image: establishmentUrl
+        });
+      }
+
+      /* =====================================
+         4. SAVE GALLERY
+      ===================================== */
+
+      for (let i = 0; i < businessGallery.length; i++) {
+
+        await listingApi({
+          action: "saveProviderImage",
+          id: providerId,
+          Type_Image: "Galerie",
+          URL_Image: businessGallery[i],
+          Ordre: i + 1
+        });
+
+      }
+
+      /* =====================================
+         5. SUCCESS
+      ===================================== */
+
+      alert(
+        "Business submitted successfully!\n" +
+        "All images have been saved.\n" +
+        "Awaiting approval."
+      );
 
       $("businessName").value = "";
       $("businessCategory").value = "";
       $("businessDescription").value = "";
-      document.getElementById("businessGalleryContainer").innerHTML = `
-  <div class="business-gallery-row">
-    <input
-      type="url"
-      class="business-gallery-input"
-      placeholder="https://example.com/photo-1.jpg"
-    >
-  </div>
-`;
+
+      $("businessLogo").value = "";
+      $("businessEstablishment").value = "";
+
+      $("businessLogoPreview").src = "";
+      $("businessEstablishmentPreview").src = "";
+
       $("businessPhone").value = "";
+      $("businessWhatsapp").value = "";
       $("businessEmail").value = "";
+      $("businessWebsite").value = "";
+
       $("businessAddress").value = "";
       $("businessCity").value = "";
+      $("businessCountry").value = "";
+
+      $("businessCapacity").value = "";
+      $("businessMinPrice").value = "";
+      $("businessMaxPrice").value = "";
+
+      $("businessGalleryContainer").innerHTML = `
+        <div class="business-gallery-row">
+          <input
+            type="url"
+            class="business-gallery-input"
+            placeholder="https://example.com/photo-1.jpg"
+          >
+        </div>
+      `;
 
       $("businessFormContainer").classList.add("hidden");
       $("addBusinessBtn").classList.remove("hidden");
 
     } catch (error) {
 
-      alert(error.message);
+      if (providerId) {
+        alert(
+          "The provider record was created (ID: " +
+          providerId +
+          "), but an image or another operation failed.\n\n" +
+          "Error: " + error.message +
+          "\n\nDo not submit the form again, to avoid creating a duplicate provider."
+        );
+      } else {
+        alert(error.message);
+      }
 
     } finally {
 
@@ -5145,6 +5249,7 @@ const businessGallery = Array.from(
 
   });
 }
+
 /* =====================================================
    GUEST TESTIMONIALS
 ===================================================== */
