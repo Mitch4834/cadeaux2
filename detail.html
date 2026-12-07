@@ -1640,22 +1640,99 @@ document.querySelectorAll('input[type="date"]').forEach(input => {
 
 
 /* =====================================================
-   AVAILABILITY FORMS - DEMO ONLY
+   AVAILABILITY FORMS - CONNECTED TO BACKEND
 ===================================================== */
 
 function handleAvailability(form) {
 
   if (!form) return;
 
-  form.addEventListener("submit", function(e) {
+  form.addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
     const message = form.querySelector(".form-message");
+    const submitButton = form.querySelector('button[type="submit"]');
 
-    if (message) {
-      message.textContent =
-        "The form is ready. Backend connection is required to send your request.";
+    if (!providerId) {
+      if (message) {
+        message.textContent = "Provider ID is missing.";
+      }
+      return;
+    }
+
+    const formData = new FormData(form);
+
+    const payload = {
+      action: "requestAvailability",
+      id: providerId,
+
+      clientName: formData.get("name") || "",
+      clientEmail: formData.get("email") || "",
+      clientPhone: formData.get("phone") || "",
+
+      eventDate: formData.get("eventDate") || "",
+      eventType: formData.get("eventType") || "",
+      guests: formData.get("guests") || "",
+
+      contactMethod: formData.get("contactMethod") || "",
+      message: formData.get("message") || ""
+    };
+
+    const originalButtonText = submitButton
+      ? submitButton.textContent
+      : "";
+
+    try {
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+      }
+
+      if (message) {
+        message.textContent = "Sending your availability request...";
+      }
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(
+          result.message || "Unable to send your request."
+        );
+      }
+
+      if (message) {
+        message.textContent =
+          "Your availability request has been sent successfully!";
+      }
+
+      form.reset();
+
+    } catch (error) {
+
+      console.error("Availability request error:", error);
+
+      if (message) {
+        message.textContent =
+          error.message || "An error occurred. Please try again.";
+      }
+
+    } finally {
+
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
+
     }
 
   });
