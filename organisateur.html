@@ -7419,9 +7419,11 @@ currentOrganizer = user;
 // Charger les catégories du répertoire professionnel
 await loadBusinessCategories();
 
+// Charger les établissements de l'organisateur
+await loadMyBusinesses();
+
 $("organizerIdentity").textContent =
   user.displayName || user.email || "Organizer";
-
   try {
 
     // Retrieve the trial period status
@@ -7621,13 +7623,8 @@ setupBusinessImagePreview(
   "businessEstablishment",
   "businessEstablishmentPreview"
 );
-/* =====================================================
-   INITIALISATION DU TABLEAU DE BORD
-===================================================== */
-
 renderWizard();
 updateWizardTheme();
-loadMyBusinesses();
     
     /* =================================================
    ENVOYER UNE ANNONCE URGENTE
