@@ -1667,7 +1667,19 @@ button{font-family:inherit}
   <div id="businessDirectoryList">
     <p>No businesses added yet.</p>
   </div>
+<!-- =========================================
+     MES ÉTABLISSEMENTS
+========================================= -->
 
+<div id="myBusinessesContainer">
+
+  <h3>Mes établissements</h3>
+
+  <div id="myBusinessesList">
+    <p>Chargement de vos établissements...</p>
+  </div>
+
+</div>
 <div id="businessFormContainer" class="hidden">
 
   <form id="businessForm">
@@ -2569,7 +2581,7 @@ const API_URL =
   "https://script.google.com/macros/s/AKfycbz8dNSwDXWy3ImpoXF8VVCxvPJDyFN3xKKdmDRxZXl9qhiVpZazUzlR79y3elWdn_a2/exec";
     const AUTH_API_URL =
   "https://script.google.com/macros/s/AKfycbxgOdKO9NTBTHlVQYqfw6N0GJEqUZdh0mXd5L4Nv9q6_iqw8qKIIQVw_nDPK2GU00EJyw/exec";
-    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbwmPb9v3_RP6-Lsw8wVdTNmY08sxXsGqvvIDHpwPRLUYo-NAe2fzPhhzw9KLMOnM7s0/exec";
+    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbxh6VFdRL4NxgWCHZoTj_x0ykJsbDwMD50rNNH2F51XQBlD82ynsU7AnpW0X5u9K8UF/exec";
     /* =====================================================
    CONFIGURATION LOGAPAY
 ===================================================== */
@@ -2765,7 +2777,93 @@ async function listingApi(params) {
 
   return data;
 }
-    
+/* =========================================
+   BUSINESS DIRECTORY - MY BUSINESSES
+========================================= */
+
+async function loadMyBusinesses() {
+
+  const container = $("myBusinessesList");
+
+  if (!container) return;
+
+  container.innerHTML = "<p>Loading your businesses...</p>";
+
+  try {
+
+    const result = await listingApi({
+      action: "myProviders"
+    });
+
+    if (!result.success) {
+      throw new Error("Unable to load your businesses.");
+    }
+
+    const businesses = result.providers || [];
+
+    if (businesses.length === 0) {
+      container.innerHTML = `
+        <p>You have not submitted any business yet.</p>
+      `;
+      return;
+    }
+
+    container.innerHTML = businesses.map(business => {
+
+      let statusClass = "pending";
+      let statusLabel = "Pending";
+
+      if (business.Statut === "Actif") {
+        statusClass = "active";
+        statusLabel = "Approved";
+      } else if (business.Statut === "Refusé") {
+        statusClass = "rejected";
+        statusLabel = "Rejected";
+      } else if (business.Statut === "Suspendu") {
+        statusClass = "suspended";
+        statusLabel = "Suspended";
+      }
+
+      return `
+        <div class="my-business-card">
+
+          <div class="my-business-info">
+
+            <h4>${escapeHTML(business.Nom_Entreprise || "")}</h4>
+
+            <p>${escapeHTML(business.Categorie || "")}</p>
+
+            <span class="business-status ${statusClass}">
+              ${statusLabel}
+            </span>
+
+          </div>
+
+          <div class="my-business-details">
+
+            <p>
+              ${escapeHTML(business.Ville || "")},
+              ${escapeHTML(business.Pays || "")}
+            </p>
+
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+  } catch (error) {
+
+    console.error("Load my businesses error:", error);
+
+    container.innerHTML = `
+      <p>Unable to load your businesses.</p>
+    `;
+
+  }
+
+}
 async function loadBusinessCategories() {
   const select = $("businessCategory");
   if (!select) return;
@@ -7529,6 +7627,8 @@ setupBusinessImagePreview(
 
 renderWizard();
 updateWizardTheme();
+loadMyBusinesses();
+    
     /* =================================================
    ENVOYER UNE ANNONCE URGENTE
 ================================================= */
