@@ -2665,7 +2665,7 @@ const API_URL =
   "https://script.google.com/macros/s/AKfycbz8dNSwDXWy3ImpoXF8VVCxvPJDyFN3xKKdmDRxZXl9qhiVpZazUzlR79y3elWdn_a2/exec";
     const AUTH_API_URL =
   "https://script.google.com/macros/s/AKfycbxgOdKO9NTBTHlVQYqfw6N0GJEqUZdh0mXd5L4Nv9q6_iqw8qKIIQVw_nDPK2GU00EJyw/exec";
-    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyocRbYTXZYnz5iQkb9PM2FlVh1dwnQDTe2yyrWS69k5pkmIHfqSgSWn6vxWqhMT3KY/exec";
+    const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbztPLd3svSIa1lrjD5sN5y-mLvlxeLujKMaGpndAAoQjS5cPJHdRyfkjDTZhLpML4Pz/exec";
     /* =====================================================
    CONFIGURATION LOGAPAY
 ===================================================== */
@@ -2710,6 +2710,56 @@ let selectedEvent = null;
 let editingProviderId = null;
 let editingProviderStatus = null;
 const $ = id => document.getElementById(id);
+
+function resetBusinessForm() {
+  const form = $("businessForm");
+  if (form) form.reset();
+
+  // Réinitialiser les aperçus des images
+  ["businessLogoPreview", "businessEstablishmentPreview"].forEach(id => {
+    const preview = $(id);
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+    }
+  });
+
+  // Réinitialiser la galerie sans supprimer son bouton
+  const galleryContainer = $("businessGalleryContainer");
+  const addPhotoBtn = $("addBusinessPhotoBtn");
+
+  if (galleryContainer && addPhotoBtn) {
+    galleryContainer
+      .querySelectorAll(".business-gallery-row")
+      .forEach(row => row.remove());
+
+    const newRow = document.createElement("div");
+    newRow.className = "business-gallery-row";
+    newRow.innerHTML = `
+      <input
+        type="url"
+        class="business-gallery-input"
+        placeholder="https://example.com/photo-1.jpg"
+      >
+      <img
+        class="business-image-preview"
+        alt="Gallery photo preview"
+        style="width:120px;height:90px;object-fit:cover;display:none;"
+      >
+    `;
+
+    galleryContainer.insertBefore(newRow, addPhotoBtn);
+  }
+
+  // Réinitialiser le mode modification
+  editingProviderId = null;
+  editingProviderStatus = null;
+
+  const formTitle = businessFormContainer.querySelector("h3");
+  if (formTitle) formTitle.textContent = "Add Business";
+
+  saveBusinessBtn.textContent = "Save Business";
+}
 
 function showStatus(id, message, type="ok") {
   const el = $(id);
@@ -2988,14 +3038,13 @@ async function loadMyBusinesses() {
   }
 
 }
+
 /* =========================================
    EDIT MY BUSINESS
 ========================================= */
 
 async function editMyBusiness(providerId) {
-
   try {
-
     const result = await listingApi({
       action: "getMyProviderDetails",
       id: providerId
@@ -3010,19 +3059,125 @@ async function editMyBusiness(providerId) {
     const business = result.provider;
     const images = result.images || [];
 
-    console.log("Business selected for editing:", business);
-    console.log("Business images:", images);
+    editingProviderId = business.ID;
+    editingProviderStatus = business.Statut;
+
+    // Réinitialiser le formulaire avant de charger les données
+    resetBusinessForm();
+
+    // Restaurer l'identifiant et le statut après la réinitialisation
+    editingProviderId = business.ID;
+    editingProviderStatus = business.Statut;
+
+    // Préremplir les informations
+    $("businessName").value = business.Nom_Entreprise || "";
+    $("businessCategory").value = business.Categorie || "";
+    $("businessDescription").value = business.Description || "";
+
+    $("businessPhone").value = business.Telephone || "";
+    $("businessWhatsapp").value = business.WhatsApp || "";
+    $("businessEmail").value = business.Email || "";
+    $("businessWebsite").value = business.Site_Web || "";
+
+    $("businessAddress").value = business.Adresse || "";
+    $("businessCity").value = business.Ville || "";
+    $("businessCountry").value = business.Pays || "Haiti";
+
+    $("businessCapacity").value = business.Capacite_Max ?? "";
+    $("businessMinPrice").value = business.Prix_Min ?? "";
+    $("businessMaxPrice").value = business.Prix_Max ?? "";
+    $("businessCurrency").value = business.Devise || "USD";
+
+    // Récupérer les images par catégorie
+    const logoImage = images.find(
+      img => img.Type_Image === "Logo"
+    );
+
+    const establishmentImage = images.find(
+      img => img.Type_Image === "Etablissement"
+    );
+
+    const galleryImages = images.filter(
+      img => img.Type_Image === "Galerie"
+    );
+
+    // Préremplir les URL et les aperçus
+    if (logoImage) {
+      $("businessLogo").value = logoImage.URL_Image || "";
+      $("businessLogoPreview").src = logoImage.URL_Image || "";
+      $("businessLogoPreview").style.display = "block";
+    }
+
+    if (establishmentImage) {
+      $("businessEstablishment").value =
+        establishmentImage.URL_Image || "";
+
+      $("businessEstablishmentPreview").src =
+        establishmentImage.URL_Image || "";
+
+      $("businessEstablishmentPreview").style.display = "block";
+    }
+
+    // Afficher les images de la galerie
+    const galleryContainer = $("businessGalleryContainer");
+    const addPhotoBtn = $("addBusinessPhotoBtn");
+
+    if (galleryContainer && addPhotoBtn) {
+      galleryImages.forEach(function(image) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "business-gallery-row";
+
+        const input = document.createElement("input");
+        input.type = "url";
+        input.className = "business-gallery-input";
+        input.value = image.URL_Image || "";
+        input.placeholder = "https://example.com/photo.jpg";
+
+        const preview = document.createElement("img");
+        preview.className = "business-image-preview";
+        preview.src = image.URL_Image || "";
+        preview.alt = "Gallery photo preview";
+        preview.style.cssText =
+          "width:120px;height:90px;object-fit:cover;display:block;";
+
+        wrapper.appendChild(input);
+        wrapper.appendChild(preview);
+
+        galleryContainer.insertBefore(wrapper, addPhotoBtn);
+      });
+    }
+
+    // Ouvrir le formulaire
+    const formContainer = $("businessFormContainer");
+
+    if (formContainer) {
+      formContainer.classList.remove("hidden");
+      formContainer.style.display = "block";
+
+      formContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      const formTitle = formContainer.querySelector("h3");
+      if (formTitle) formTitle.textContent = "Edit business";
+    }
+
+    $("addBusinessBtn").classList.add("hidden");
+    saveBusinessBtn.textContent = "Update Business";
+
+    console.log("Business loaded for editing:", business.ID);
 
   } catch (error) {
-
     console.error("Edit business error:", error);
 
-    alert(error.message || "Unable to load this business.");
-
+    alert(
+      error.message || "Unable to load this business."
+    );
   }
-
 }
-async function loadBusinessCategories() {
+
+    async function loadBusinessCategories() {
   const select = $("businessCategory");
   if (!select) return;
 
@@ -5313,8 +5468,11 @@ const addBusinessBtn = $("addBusinessBtn");
 const businessFormContainer = $("businessFormContainer");
 const cancelBusinessBtn = $("cancelBusinessBtn");
 
+
 if (addBusinessBtn) {
   addBusinessBtn.addEventListener("click", () => {
+    resetBusinessForm();
+
     businessFormContainer.classList.remove("hidden");
     addBusinessBtn.classList.add("hidden");
   });
@@ -5322,8 +5480,18 @@ if (addBusinessBtn) {
 
 if (cancelBusinessBtn) {
   cancelBusinessBtn.addEventListener("click", () => {
+    resetBusinessForm();
+
     businessFormContainer.classList.add("hidden");
     addBusinessBtn.classList.remove("hidden");
+  });
+}
+
+
+    const formTitle = businessFormContainer.querySelector("h3");
+    if (formTitle) formTitle.textContent = "Add Business";
+
+    saveBusinessBtn.textContent = "Save Business";
   });
 }
 
@@ -5332,6 +5500,7 @@ if (cancelBusinessBtn) {
 ========================================= */
 
 const saveBusinessBtn = $("saveBusinessBtn");
+
 
 if (saveBusinessBtn) {
   saveBusinessBtn.addEventListener("click", async () => {
@@ -5343,13 +5512,26 @@ if (saveBusinessBtn) {
     const establishmentUrl = $("businessEstablishment").value.trim();
 
     const businessGallery = Array.from(
-      document.querySelectorAll(".business-gallery-input")
+      $("businessGalleryContainer").querySelectorAll(".business-gallery-input")
     )
       .map(input => input.value.trim())
       .filter(url => url !== "");
 
+    // Vérifier les champs obligatoires
     if (!name || !category) {
       alert("Please enter the business name and select a category.");
+      return;
+    }
+
+    // Déterminer le mode
+    const isEditing = Boolean(editingProviderId);
+
+    // Vérifier le statut AVANT de désactiver le bouton
+    if (
+      isEditing &&
+      !["En attente", "Refusé", "Actif"].includes(editingProviderStatus)
+    ) {
+      alert("This business cannot be edited.");
       return;
     }
 
@@ -5358,93 +5540,185 @@ if (saveBusinessBtn) {
 
     let providerId = null;
 
-    try {
-
       /* =====================================
          1. CREATE PROVIDER
       ===================================== */
 
-      const result = await listingApi({
-        action: "createProviderSubmission",
+     
+const providerData = {
+  Nom_Entreprise: name,
+  Categorie: category,
+  Description: $("businessDescription").value.trim(),
 
-        Nom_Entreprise: name,
-        Categorie: category,
-        Description: $("businessDescription").value.trim(),
+  Telephone: $("businessPhone").value.trim(),
+  WhatsApp: $("businessWhatsapp").value.trim(),
+  Email: $("businessEmail").value.trim(),
+  Site_Web: $("businessWebsite").value.trim(),
 
-        Telephone: $("businessPhone").value.trim(),
-        WhatsApp: $("businessWhatsapp").value.trim(),
-        Email: $("businessEmail").value.trim(),
-        Site_Web: $("businessWebsite").value.trim(),
+  Adresse: $("businessAddress").value.trim(),
+  Ville: $("businessCity").value.trim(),
+  Pays: $("businessCountry").value.trim(),
 
-        Adresse: $("businessAddress").value.trim(),
-        Ville: $("businessCity").value.trim(),
-        Pays: $("businessCountry").value.trim(),
+  Capacite_Max: $("businessCapacity").value.trim(),
+  Prix_Min: $("businessMinPrice").value.trim(),
+  Prix_Max: $("businessMaxPrice").value.trim(),
+  Devise: $("businessCurrency").value.trim(),
 
-        Capacite_Max: $("businessCapacity").value.trim(),
-        Prix_Min: $("businessMinPrice").value.trim(),
-        Prix_Max: $("businessMaxPrice").value.trim(),
-        Devise: $("businessCurrency").value.trim()
-      });
+  // Ajouter les images uniquement si une nouvelle URL est renseignée
+  ...(logoUrl ? { Logo: logoUrl } : {}),
+  ...(establishmentUrl ? { Etablissement: establishmentUrl } : {})
+};
 
-      providerId = result.id;
 
-      if (!providerId) {
-        throw new Error(
-          "The provider was created but no provider ID was returned."
-        );
-      }
+let result;
 
-      /* =====================================
-         2. SAVE LOGO
-      ===================================== */
 
-      if (logoUrl) {
-        await listingApi({
-          action: "saveProviderImage",
-          id: providerId,
-          Type_Image: "Logo",
-          URL_Image: logoUrl
-        });
-      }
+if (!isEditing) {
 
-      /* =====================================
-         3. SAVE ESTABLISHMENT PHOTO
-      ===================================== */
+  // 1. Création d'un nouvel établissement
+  result = await listingApi({
+    action: "createProviderSubmission",
+    ...providerData
+  });
 
-      if (establishmentUrl) {
-        await listingApi({
-          action: "saveProviderImage",
-          id: providerId,
-          Type_Image: "Etablissement",
-          URL_Image: establishmentUrl
-        });
-      }
+  if (!result || result.success === false) {
+    throw new Error(
+      result?.message || "Unable to submit the business."
+    );
+  }
 
-      /* =====================================
-         4. SAVE GALLERY
-      ===================================== */
+  providerId = result.id;
 
-      for (let i = 0; i < businessGallery.length; i++) {
+} else if (editingProviderStatus === "Actif") {
 
-        await listingApi({
-          action: "saveProviderImage",
-          id: providerId,
-          Type_Image: "Galerie",
-          URL_Image: businessGallery[i],
-          Ordre: i + 1
-        });
+  // 2. Demande de modification d'un établissement actif
+  result = await listingApi({
+    action: "createProviderChangeRequest",
+    id: editingProviderId,
+    changes: {
+      ...providerData,
+      Galerie: businessGallery
+    }
+  });
 
-      }
+  if (!result || result.success !== true) {
+    throw new Error(
+      result?.message || "Unable to submit the modification request."
+    );
+  }
+
+  providerId = editingProviderId;
+
+} else {
+
+  // 3. Modification directe : En attente ou Refusé
+  result = await listingApi({
+    action: "updateProvider",
+    id: editingProviderId,
+    ...providerData
+  });
+
+  if (!result || result.success !== true) {
+    throw new Error(
+      result?.message || "Unable to update business."
+    );
+  }
+
+  providerId = editingProviderId;
+}
+
+
+if (!providerId) {
+  throw new Error(
+    "No provider ID was returned."
+  );
+}
+    /* =====================================
+   2. SAVE IMAGES
+===================================== */
+
+// Pour un établissement actif, les images sont
+// déjà enregistrées dans la demande de modification.
+// Elles ne doivent pas remplacer les images publiques.
+
+if (!isEditing || editingProviderStatus !== "Actif") {
+
+  // LOGO
+  if (logoUrl) {
+    const logoResult = await listingApi({
+      action: "saveProviderImage",
+      id: providerId,
+      Type_Image: "Logo",
+      URL_Image: logoUrl
+    });
+
+    if (logoResult.success === false) {
+      throw new Error(logoResult.message || "Logo save failed.");
+    }
+  }
+
+  // PHOTO DE L'ÉTABLISSEMENT
+  if (establishmentUrl) {
+    const establishmentResult = await listingApi({
+      action: "saveProviderImage",
+      id: providerId,
+      Type_Image: "Etablissement",
+      URL_Image: establishmentUrl
+    });
+
+    if (establishmentResult.success === false) {
+      throw new Error(
+        establishmentResult.message || "Establishment photo save failed."
+      );
+    }
+  }
+
+  // GALERIE
+  for (let i = 0; i < businessGallery.length; i++) {
+
+    const galleryResult = await listingApi({
+      action: "saveProviderImage",
+      id: providerId,
+      Type_Image: "Galerie",
+      URL_Image: businessGallery[i],
+      Ordre: i + 1
+    });
+
+    if (galleryResult.success === false) {
+      throw new Error(
+        galleryResult.message || "Gallery image save failed."
+      );
+    }
+  }
+}
 
       /* =====================================
          5. SUCCESS
       ===================================== */
 
-      alert(
-        "Business submitted successfully!\n" +
-        "All images have been saved.\n" +
-        "Awaiting approval."
-      );
+      if (!isEditing) {
+
+  alert(
+    "Business submitted successfully!\n" +
+    "Awaiting approval."
+  );
+
+} else if (editingProviderStatus === "Actif") {
+
+  alert(
+    "Modification request submitted successfully!\n" +
+    "Your current public listing remains unchanged.\n" +
+    "Awaiting administrator approval."
+  );
+
+} else {
+
+  alert(
+    "Business updated successfully!\n" +
+    "Your corrections have been submitted for review."
+  );
+
+}
 
       $("businessName").value = "";
       $("businessCategory").value = "";
@@ -5469,41 +5743,76 @@ if (saveBusinessBtn) {
       $("businessMinPrice").value = "";
       $("businessMaxPrice").value = "";
 
-      $("businessGalleryContainer").innerHTML = `
-        <div class="business-gallery-row">
-          <input
-            type="url"
-            class="business-gallery-input"
-            placeholder="https://example.com/photo-1.jpg"
-          >
-        </div>
-      `;
+     const galleryContainer = $("businessGalleryContainer");
+const addPhotoBtn = $("addBusinessPhotoBtn");
 
+if (galleryContainer && addPhotoBtn) {
+
+  galleryContainer
+    .querySelectorAll(".business-gallery-row")
+    .forEach(row => row.remove());
+
+  const newRow = document.createElement("div");
+  newRow.className = "business-gallery-row";
+
+  newRow.innerHTML = `
+    <input
+      type="url"
+      class="business-gallery-input"
+      placeholder="https://example.com/photo-1.jpg"
+    >
+
+    <img
+      class="business-image-preview"
+      alt="Gallery photo preview"
+      style="width:120px;height:90px;object-fit:cover;display:none;"
+    >
+  `;
+
+  galleryContainer.insertBefore(newRow, addPhotoBtn);
+}
+// Réinitialiser le mode modification
+editingProviderId = null;
+editingProviderStatus = null;
+
+// Restaurer le titre et le bouton
+const formTitle = $("businessFormContainer").querySelector("h3");
+
+if (formTitle) {
+  formTitle.textContent = "Add Business";
+}
+
+saveBusinessBtn.textContent = "Save Business";
       $("businessFormContainer").classList.add("hidden");
       $("addBusinessBtn").classList.remove("hidden");
 
-    } catch (error) {
+    
+} catch (error) {
 
-      if (providerId) {
-        alert(
-          "The provider record was created (ID: " +
-          providerId +
-          "), but an image or another operation failed.\n\n" +
-          "Error: " + error.message +
-          "\n\nDo not submit the form again, to avoid creating a duplicate provider."
-        );
-      } else {
-        alert(error.message);
-      }
+  console.error("Save business error:", error);
 
-    } finally {
+  if (providerId) {
+    alert(
+      "The provider operation was started (ID: " +
+      providerId +
+      "), but a subsequent operation failed.\n\n" +
+      "Error: " + error.message +
+      "\n\nCheck the provider record before submitting again."
+    );
+  } else {
+    alert(error.message || "Unable to save business.");
+  }
 
-      saveBusinessBtn.disabled = false;
-      saveBusinessBtn.textContent = "Save Business";
+} finally {
 
-    }
+  saveBusinessBtn.disabled = false;
 
-  });
+  if (editingProviderId) {
+    saveBusinessBtn.textContent = "Update Business";
+  } else {
+    saveBusinessBtn.textContent = "Save Business";
+  }
+
 }
 
 /* =====================================================
