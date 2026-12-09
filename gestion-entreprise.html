@@ -4,10 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Business Space | Party & Gifts</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<title>Espace prestataire</title>
 
 <style>
 :root {
@@ -17,8 +14,10 @@
   --background: #FAF7FC;
   --dark: #35213D;
   --white: #FFFFFF;
-  --muted: #81778A;
+  --text: #554B5A;
+  --muted: #8D8292;
   --border: #EEE7F1;
+  --shadow: 0 5px 20px rgba(53,33,61,.06);
 }
 
 * {
@@ -28,7 +27,7 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: Arial, sans-serif;
   background: var(--background);
   color: var(--dark);
 }
@@ -38,60 +37,57 @@ body {
   min-height: 100vh;
 }
 
-/* SIDEBAR */
+/* BARRE LATÉRALE */
 
 .sidebar {
   width: 260px;
   background: var(--white);
   border-right: 1px solid var(--border);
-  padding: 25px 16px;
+  padding: 24px 16px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  transition: transform .3s ease;
+  z-index: 100;
 }
 
 .brand {
-  padding: 0 12px 28px;
-  border-bottom: 1px solid var(--border);
-}
-
-.brand h2 {
-  color: var(--purple);
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 800;
+  color: var(--purple);
+  padding: 0 12px 28px;
 }
 
 .brand span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 5px;
-  letter-spacing: 1px;
+  color: var(--gold);
 }
 
-.provider-info {
-  padding: 20px 12px;
-  border-bottom: 1px solid var(--border);
+.provider-card {
+  background: var(--light-purple);
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 25px;
 }
 
-.provider-info strong {
-  display: block;
+.provider-name {
+  font-weight: 700;
   font-size: 14px;
+  margin-bottom: 5px;
 }
 
-.provider-info small {
+.provider-category {
   color: var(--muted);
-  font-size: 11px;
-  display: block;
-  margin-top: 5px;
+  font-size: 12px;
 }
 
 .menu-title {
-  font-size: 10px;
   color: var(--muted);
+  font-size: 10px;
   font-weight: 700;
+  text-transform: uppercase;
   letter-spacing: 1px;
-  padding: 22px 12px 10px;
+  padding: 0 12px;
+  margin-bottom: 10px;
 }
 
 .sidebar-menu {
@@ -101,31 +97,36 @@ body {
 }
 
 .menu-item {
-  border: 0;
+  border: none;
   background: transparent;
-  color: #62566B;
+  color: var(--text);
   padding: 12px;
-  border-radius: 9px;
+  border-radius: 10px;
+  width: 100%;
   text-align: left;
+  cursor: pointer;
+  font-size: 13px;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
   transition: .2s;
 }
 
-.menu-item i {
-  width: 18px;
-  text-align: center;
-}
-
-.menu-item:hover,
-.menu-item.active {
+.menu-item:hover {
   background: var(--light-purple);
   color: var(--purple);
+}
+
+.menu-item.active {
+  background: var(--purple);
+  color: var(--white);
   font-weight: 700;
+}
+
+.menu-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
 }
 
 .sidebar-bottom {
@@ -134,7 +135,7 @@ body {
   border-top: 1px solid var(--border);
 }
 
-/* MAIN */
+/* CONTENU PRINCIPAL */
 
 .main {
   flex: 1;
@@ -148,16 +149,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 30px;
 }
 
-.topbar h3 {
-  font-size: 15px;
-}
-
-.topbar small {
-  color: var(--muted);
-  font-size: 12px;
+.topbar-title {
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .topbar-right {
@@ -166,18 +163,31 @@ body {
   gap: 15px;
 }
 
-.avatar {
+.profile-circle {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
   background: var(--light-purple);
   color: var(--purple);
-  display: grid;
-  place-items: center;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.hamburger {
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 25px;
+  cursor: pointer;
+  color: var(--purple);
 }
 
 .content {
-  padding: 32px;
+  padding: 30px;
+  max-width: 1400px;
+  margin: auto;
 }
 
 .page-heading {
@@ -190,129 +200,164 @@ body {
 }
 
 .page-heading p {
-  font-size: 13px;
   color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.welcome-card {
-  background: linear-gradient(120deg, #712A90, #8B48A5);
-  color: white;
-  border-radius: 16px;
-  padding: 28px;
-  margin-bottom: 25px;
-}
+/* CARTES */
 
-.welcome-card h2 {
-  font-size: 21px;
-  margin-bottom: 9px;
-}
-
-.welcome-card p {
-  font-size: 13px;
-  opacity: .9;
-  line-height: 1.6;
-}
-
-.stats {
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 18px;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .stat-card {
-  background: white;
+  background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 15px;
   padding: 22px;
+  box-shadow: var(--shadow);
 }
 
-.stat-card i {
-  color: var(--purple);
-  font-size: 19px;
-  margin-bottom: 18px;
-}
-
-.stat-card strong {
-  display: block;
-  font-size: 24px;
-  margin-bottom: 5px;
-}
-
-.stat-card span {
+.stat-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+  margin-bottom: 13px;
 }
 
-.module-card {
-  background: white;
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.stat-icon {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.panel {
+  background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 25px;
-  min-height: 220px;
+  border-radius: 15px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
 }
 
-.module-card h3 {
-  font-size: 16px;
+.panel h2 {
+  font-size: 17px;
   margin-bottom: 12px;
 }
 
-.module-card p {
+.panel p {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
 
-.preview {
-  margin-top: 20px;
-  padding: 15px;
-  background: var(--light-purple);
-  border-radius: 10px;
-  font-size: 12px;
-  color: var(--purple);
+.welcome-panel {
+  background: linear-gradient(120deg, var(--purple), #8E52A7);
+  color: white;
+  border-radius: 18px;
+  padding: 30px;
+  margin-bottom: 25px;
 }
 
-.mobile-menu {
-  display: none;
-  border: 0;
-  background: transparent;
-  color: var(--purple);
-  font-size: 20px;
-  cursor: pointer;
+.welcome-panel h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.welcome-panel p {
+  color: rgba(255,255,255,.85);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.module-placeholder {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.module-placeholder .big-icon {
+  font-size: 42px;
+}
+
+.module-placeholder h2 {
+  margin: 0;
+}
+
+.module-placeholder p {
+  max-width: 450px;
 }
 
 /* RESPONSIVE */
 
+.overlay {
+  display: none;
+}
+
+@media(max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media(max-width: 850px) {
   .sidebar {
     position: fixed;
-    z-index: 100;
-    left: -270px;
     top: 0;
     bottom: 0;
-    transition: .25s;
-    box-shadow: 5px 0 25px rgba(0,0,0,.08);
+    left: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow);
   }
 
   .sidebar.open {
-    left: 0;
+    transform: translateX(0);
   }
 
-  .mobile-menu {
+  .overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 90;
+  }
+
+  .hamburger {
     display: block;
   }
 
   .topbar {
     padding: 0 18px;
-    gap: 12px;
   }
 
   .content {
     padding: 22px 16px;
   }
+}
 
-  .stats {
+@media(max-width: 550px) {
+  .stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .page-heading h1 {
+    font-size: 21px;
+  }
+
+  .welcome-panel {
+    padding: 23px;
   }
 }
 </style>
@@ -325,47 +370,51 @@ body {
   <aside class="sidebar" id="sidebar">
 
     <div class="brand">
-      <h2>PARTY & GIFTS</h2>
-      <span>BUSINESS SPACE</span>
+      Fête <span>&</span> Cadeaux
     </div>
 
-    <div class="provider-info">
-      <strong id="providerName">Mon établissement</strong>
-      <small id="providerCategory">Catégorie du prestataire</small>
+    <div class="provider-card">
+      <div class="provider-name" id="providerName">
+        Mon établissement
+      </div>
+      <div class="provider-category" id="providerCategory">
+        Traiteur
+      </div>
     </div>
 
-    <div class="menu-title">ESPACE PROFESSIONNEL</div>
+    <div class="menu-title">Espace professionnel</div>
 
     <nav class="sidebar-menu" id="sidebarMenu"></nav>
 
     <div class="sidebar-bottom">
-      <button class="menu-item" onclick="showPage('settings')">
-        <i class="fa-solid fa-gear"></i>
+      <button class="menu-item" onclick="showPage('settings','Paramètres')">
+        <span class="menu-icon">⚙️</span>
         Paramètres
+      </button>
+
+      <button class="menu-item" onclick="logout()">
+        <span class="menu-icon">↪️</span>
+        Déconnexion
       </button>
     </div>
 
   </aside>
+
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
   <main class="main">
 
     <header class="topbar">
 
       <div style="display:flex;align-items:center;gap:15px">
-        <button class="mobile-menu" onclick="toggleSidebar()">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <div>
-          <h3 id="topTitle">Tableau de bord</h3>
-          <small>Gestion de votre activité</small>
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbarTitle">
+          Tableau de bord
         </div>
       </div>
 
       <div class="topbar-right">
-        <div class="avatar">
-          <i class="fa-solid fa-user"></i>
-        </div>
+        <div class="profile-circle">P</div>
       </div>
 
     </header>
@@ -379,9 +428,9 @@ body {
 <script>
 
 /* =====================================================
-   CONFIGURATION DE TEST
-   Le branchement Firebase et Apps Script sera ajouté
-   après validation de cette première interface.
+   INFORMATIONS DU PRESTATAIRE
+   Données de démonstration à remplacer par les données
+   réelles du compte connecté lors de l'intégration.
 ===================================================== */
 
 const DEMO_PROVIDER = {
@@ -389,129 +438,181 @@ const DEMO_PROVIDER = {
   category: "Catering"
 };
 
+
 /* =====================================================
-   MENUS PAR CATÉGORIE
+   TRADUCTION DES CATÉGORIES
+   Les clés anglaises sont conservées pour le backend.
 ===================================================== */
 
-const CATEGORY_MENUS = {
+const CATEGORY_NAMES = {
 
-  "Event Venues": [
-    ["Mes salles", "fa-building"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Réservations", "fa-bookmark"],
-    ["Tarifs", "fa-tags"],
-    ["Équipements", "fa-chair"],
-    ["Galerie photos", "fa-images"]
-  ],
-
-  "Photography & Video": [
-    ["Mon portfolio", "fa-camera"],
-    ["Mes prestations", "fa-photo-film"],
-    ["Forfaits", "fa-tags"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Réservations", "fa-bookmark"],
-    ["Galerie photos", "fa-images"]
-  ],
-
-  "Decoration & Flowers": [
-    ["Mes réalisations", "fa-wand-magic-sparkles"],
-    ["Formules décoration", "fa-list"],
-    ["Thèmes", "fa-palette"],
-    ["Fleurs et accessoires", "fa-seedling"],
-    ["Demandes", "fa-inbox"],
-    ["Galerie photos", "fa-images"]
-  ],
-
-  "Catering": [
-    ["Mes menus", "fa-utensils"],
-    ["Mes plats", "fa-bowl-food"],
-    ["Commandes", "fa-cart-shopping"],
-    ["Prestations événementielles", "fa-calendar-check"],
-    ["Livraison", "fa-truck"],
-    ["Galerie photos", "fa-images"]
-  ],
-
-  "Cakes & Bakery": [
-    ["Mes créations", "fa-cake-candles"],
-    ["Catalogue", "fa-book-open"],
-    ["Commandes", "fa-cart-shopping"],
-    ["Personnalisation", "fa-wand-magic-sparkles"],
-    ["Tarifs", "fa-tags"],
-    ["Galerie photos", "fa-images"]
-  ],
-
-  "Music & DJs": [
-    ["Mes prestations", "fa-music"],
-    ["Équipements", "fa-volume-high"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Réservations", "fa-bookmark"],
-    ["Forfaits", "fa-tags"],
-    ["Galerie", "fa-images"]
-  ],
-
-  "Beauty & Makeup": [
-    ["Mes services", "fa-spa"],
-    ["Prestations", "fa-wand-magic-sparkles"],
-    ["Tarifs", "fa-tags"],
-    ["Rendez-vous", "fa-calendar-check"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Galerie", "fa-images"]
-  ],
-
-  "Event Planning": [
-    ["Mes services", "fa-clipboard-list"],
-    ["Événements", "fa-calendar-check"],
-    ["Clients", "fa-users"],
-    ["Devis", "fa-file-invoice"],
-    ["Planning", "fa-calendar-days"],
-    ["Portfolio", "fa-images"]
-  ],
-
-  "Fashion & Clothing": [
-    ["Mes collections", "fa-shirt"],
-    ["Catalogue", "fa-store"],
-    ["Commandes", "fa-cart-shopping"],
-    ["Tailles et modèles", "fa-ruler"],
-    ["Tarifs", "fa-tags"],
-    ["Galerie", "fa-images"]
-  ],
-
-  "Furniture & Rentals": [
-    ["Mon matériel", "fa-couch"],
-    ["Catalogue", "fa-list"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Locations", "fa-box"],
-    ["Commandes", "fa-cart-shopping"],
-    ["Galerie", "fa-images"]
-  ],
-
-  "Transportation": [
-    ["Mes véhicules", "fa-car"],
-    ["Services", "fa-route"],
-    ["Disponibilités", "fa-calendar-days"],
-    ["Réservations", "fa-bookmark"],
-    ["Tarifs", "fa-tags"]
-  ],
-
-  "Gifts & Souvenirs": [
-    ["Mes produits", "fa-gift"],
-    ["Catalogue", "fa-store"],
-    ["Commandes", "fa-cart-shopping"],
-    ["Personnalisation", "fa-wand-magic-sparkles"],
-    ["Livraison", "fa-truck"],
-    ["Galerie", "fa-images"]
-  ]
+  "Event Venues": "Salles de réception",
+  "Photography & Video": "Photographie et vidéo",
+  "Decoration & Flowers": "Décoration et fleurs",
+  "Catering": "Traiteur",
+  "Cakes & Bakery": "Gâteaux et pâtisserie",
+  "Music & DJs": "Musique et DJ",
+  "Beauty & Makeup": "Beauté et maquillage",
+  "Event Planning": "Organisation d'événements",
+  "Fashion & Clothing": "Mode et vêtements",
+  "Furniture & Rentals": "Mobilier et location",
+  "Transportation": "Transport",
+  "Gifts & Souvenirs": "Cadeaux et souvenirs"
 
 };
+
 
 /* =====================================================
    MENU COMMUN
 ===================================================== */
 
 const COMMON_MENU = [
-  ["Tableau de bord", "fa-chart-pie", "dashboard"],
-  ["Mon établissement", "fa-building", "business"],
+  {
+    id: "dashboard",
+    label: "Tableau de bord",
+    icon: "📊"
+  },
+  {
+    id: "business",
+    label: "Mon établissement",
+    icon: "🏢"
+  }
 ];
+
+
+/* =====================================================
+   MENUS SELON LA CATÉGORIE DU PRESTATAIRE
+===================================================== */
+
+const CATEGORY_MENUS = {
+
+  "Event Venues": [
+    {id:"spaces",label:"Mes salles",icon:"🏛️"},
+    {id:"availability",label:"Disponibilités",icon:"📅"},
+    {id:"bookings",label:"Réservations",icon:"📋"},
+    {id:"prices",label:"Tarifs",icon:"💰"},
+    {id:"equipment",label:"Équipements",icon:"🪑"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Photography & Video": [
+    {id:"portfolio",label:"Mon portfolio",icon:"📸"},
+    {id:"services",label:"Mes prestations",icon:"🎥"},
+    {id:"packages",label:"Forfaits",icon:"📦"},
+    {id:"availability",label:"Disponibilités",icon:"📅"},
+    {id:"bookings",label:"Réservations",icon:"📋"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Decoration & Flowers": [
+    {id:"creations",label:"Mes réalisations",icon:"🌸"},
+    {id:"packages",label:"Formules décoration",icon:"🎨"},
+    {id:"themes",label:"Thèmes",icon:"🎭"},
+    {id:"accessories",label:"Fleurs et accessoires",icon:"💐"},
+    {id:"requests",label:"Demandes",icon:"📩"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Catering": [
+    {id:"menus",label:"Mes menus",icon:"📖"},
+    {id:"dishes",label:"Mes plats",icon:"🍽️"},
+    {id:"orders",label:"Commandes",icon:"🛒"},
+    {id:"event-services",label:"Prestations événementielles",icon:"🎉"},
+    {id:"delivery",label:"Livraison",icon:"🚚"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Cakes & Bakery": [
+    {id:"creations",label:"Mes créations",icon:"🎂"},
+    {id:"catalog",label:"Catalogue",icon:"📚"},
+    {id:"orders",label:"Commandes",icon:"🛒"},
+    {id:"customization",label:"Personnalisation",icon:"✨"},
+    {id:"prices",label:"Tarifs",icon:"💰"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Music & DJs": [
+    {id:"services",label:"Mes prestations",icon:"🎧"},
+    {id:"equipment",label:"Équipements",icon:"🔊"},
+    {id:"availability",label:"Disponibilités",icon:"📅"},
+    {id:"bookings",label:"Réservations",icon:"📋"},
+    {id:"packages",label:"Forfaits",icon:"📦"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Beauty & Makeup": [
+    {id:"services",label:"Mes services",icon:"💄"},
+    {id:"treatments",label:"Prestations",icon:"✨"},
+    {id:"prices",label:"Tarifs",icon:"💰"},
+    {id:"appointments",label:"Rendez-vous",icon:"📅"},
+    {id:"availability",label:"Disponibilités",icon:"🕒"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Event Planning": [
+    {id:"services",label:"Mes services",icon:"🎉"},
+    {id:"events",label:"Événements",icon:"📅"},
+    {id:"clients",label:"Clients",icon:"👥"},
+    {id:"quotes",label:"Devis",icon:"📄"},
+    {id:"planning",label:"Planning",icon:"🗓️"},
+    {id:"portfolio",label:"Mon portfolio",icon:"🖼️"}
+  ],
+
+  "Fashion & Clothing": [
+    {id:"collections",label:"Mes collections",icon:"👗"},
+    {id:"catalog",label:"Catalogue",icon:"📚"},
+    {id:"orders",label:"Commandes",icon:"🛒"},
+    {id:"sizes",label:"Tailles et modèles",icon:"📏"},
+    {id:"prices",label:"Tarifs",icon:"💰"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Furniture & Rentals": [
+    {id:"equipment",label:"Mon matériel",icon:"🪑"},
+    {id:"catalog",label:"Catalogue",icon:"📚"},
+    {id:"availability",label:"Disponibilités",icon:"📅"},
+    {id:"rentals",label:"Locations",icon:"📋"},
+    {id:"orders",label:"Commandes",icon:"🛒"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ],
+
+  "Transportation": [
+    {id:"vehicles",label:"Mes véhicules",icon:"🚗"},
+    {id:"services",label:"Mes services",icon:"🚘"},
+    {id:"availability",label:"Disponibilités",icon:"📅"},
+    {id:"bookings",label:"Réservations",icon:"📋"},
+    {id:"prices",label:"Tarifs",icon:"💰"}
+  ],
+
+  "Gifts & Souvenirs": [
+    {id:"products",label:"Mes produits",icon:"🎁"},
+    {id:"catalog",label:"Catalogue",icon:"📚"},
+    {id:"orders",label:"Commandes",icon:"🛒"},
+    {id:"customization",label:"Personnalisation",icon:"✨"},
+    {id:"delivery",label:"Livraison",icon:"🚚"},
+    {id:"gallery",label:"Galerie photos",icon:"🖼️"}
+  ]
+
+};
+
+
+/* =====================================================
+   ÉLÉMENTS COMMUNS À TOUS LES PRESTATAIRES
+===================================================== */
+
+const EXTRA_MENU = [
+  {
+    id:"messages",
+    label:"Demandes et messages",
+    icon:"💬"
+  },
+  {
+    id:"statistics",
+    label:"Statistiques",
+    icon:"📈"
+  }
+];
+
 
 /* =====================================================
    INITIALISATION
@@ -525,32 +626,33 @@ function initializeSpace() {
     currentProvider.name;
 
   document.getElementById("providerCategory").textContent =
+    CATEGORY_NAMES[currentProvider.category] ||
     currentProvider.category;
 
   renderMenu();
 
-  showPage("dashboard");
+  showPage("dashboard", "Tableau de bord");
 }
 
+
 /* =====================================================
-   CONSTRUCTION DU MENU
+   AFFICHAGE DU MENU DYNAMIQUE
 ===================================================== */
 
 function renderMenu() {
 
   const menu = document.getElementById("sidebarMenu");
 
-  menu.innerHTML = "";
-
   const categoryItems =
     CATEGORY_MENUS[currentProvider.category] || [];
 
   const allItems = [
     ...COMMON_MENU,
-    ...categoryItems.map(item => [item[0], item[1], item[0]]),
-    ["Demandes et messages", "fa-envelope", "messages"],
-    ["Statistiques", "fa-chart-line", "statistics"]
+    ...categoryItems,
+    ...EXTRA_MENU
   ];
+
+  menu.innerHTML = "";
 
   allItems.forEach(item => {
 
@@ -558,15 +660,15 @@ function renderMenu() {
 
     button.className = "menu-item";
 
-    button.dataset.page = item[2];
+    button.dataset.id = item.id;
 
     button.innerHTML = `
-      <i class="fa-solid ${item[1]}"></i>
-      <span>${item[0]}</span>
+      <span class="menu-icon">${item.icon}</span>
+      <span>${item.label}</span>
     `;
 
     button.addEventListener("click", () => {
-      showPage(item[2]);
+      showPage(item.id, item.label);
     });
 
     menu.appendChild(button);
@@ -575,116 +677,246 @@ function renderMenu() {
 
 }
 
+
 /* =====================================================
-   AFFICHAGE DES PAGES
+   NAVIGATION ENTRE LES MODULES
 ===================================================== */
 
-function showPage(page) {
+function showPage(pageId, pageTitle) {
+
+  document.getElementById("topbarTitle").textContent =
+    pageTitle;
+
+  document.querySelectorAll(".sidebar-menu .menu-item")
+    .forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.id === pageId
+      );
+
+    });
 
   const content = document.getElementById("mainContent");
 
-  document.querySelectorAll(".menu-item").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
-  });
+  if (pageId === "dashboard") {
 
-  const pageNames = {
-    dashboard: "Tableau de bord",
-    business: "Mon établissement",
-    settings: "Paramètres",
-    messages: "Demandes et messages",
-    statistics: "Statistiques"
-  };
-
-  const title = pageNames[page] || page;
-
-  document.getElementById("topTitle").textContent = title;
-
-  if (page === "dashboard") {
-
-    content.innerHTML = `
-      <div class="page-heading">
-        <h1>Tableau de bord</h1>
-        <p>Suivez et gérez votre activité professionnelle.</p>
-      </div>
-
-      <div class="welcome-card">
-        <h2>Bienvenue sur votre espace professionnel !</h2>
-        <p>
-          Gérez votre établissement, vos prestations et vos activités
-          depuis votre espace Party & Gifts.
-        </p>
-      </div>
-
-      <div class="stats">
-
-        <div class="stat-card">
-          <i class="fa-solid fa-inbox"></i>
-          <strong>0</strong>
-          <span>Nouvelles demandes</span>
-        </div>
-
-        <div class="stat-card">
-          <i class="fa-solid fa-calendar-check"></i>
-          <strong>0</strong>
-          <span>Réservations</span>
-        </div>
-
-        <div class="stat-card">
-          <i class="fa-solid fa-eye"></i>
-          <strong>0</strong>
-          <span>Visites du profil</span>
-        </div>
-
-      </div>
-
-      <div class="module-card">
-        <h3>Votre activité</h3>
-        <p>
-          Les informations et les statistiques de votre établissement
-          seront affichées ici après le branchement du backend.
-        </p>
-        <div class="preview">
-          Catégorie actuelle : ${currentProvider.category}
-        </div>
-      </div>
-    `;
+    content.innerHTML = renderDashboard();
 
   } else {
 
-    content.innerHTML = `
-      <div class="page-heading">
-        <h1>${title}</h1>
-        <p>Gestion de votre activité professionnelle.</p>
-      </div>
-
-      <div class="module-card">
-        <h3>${title}</h3>
-        <p>
-          Ce module sera développé spécialement pour la catégorie
-          ${currentProvider.category}.
-        </p>
-        <div class="preview">
-          Le contenu de cet onglet sera connecté aux fonctions
-          correspondantes de Party & Gifts.
-        </div>
-      </div>
-    `;
+    content.innerHTML = renderModule(pageId, pageTitle);
 
   }
 
-  document.getElementById("sidebar").classList.remove("open");
+  closeSidebar();
+
 }
+
+
+/* =====================================================
+   TABLEAU DE BORD
+===================================================== */
+
+function renderDashboard() {
+
+  const categoryName =
+    CATEGORY_NAMES[currentProvider.category] ||
+    currentProvider.category;
+
+  return `
+
+    <div class="page-heading">
+      <h1>Tableau de bord</h1>
+      <p>Bienvenue dans votre espace professionnel.</p>
+    </div>
+
+    <div class="welcome-panel">
+      <h2>Bienvenue, ${currentProvider.name} !</h2>
+      <p>
+        Gérez votre activité, vos prestations et vos demandes
+        depuis un seul espace.
+        Votre catégorie : ${categoryName}.
+      </p>
+    </div>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon">📩</div>
+        <div class="stat-label">Nouvelles demandes</div>
+        <div class="stat-value">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-label">Réservations</div>
+        <div class="stat-value">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-label">Avis reçus</div>
+        <div class="stat-value">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">👁️</div>
+        <div class="stat-label">Vues du profil</div>
+        <div class="stat-value">0</div>
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <h2>Votre activité</h2>
+      <p>
+        Retrouvez ici les informations importantes concernant
+        votre établissement et vos prestations.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>À savoir</h2>
+      <p>
+        Les modules de gestion seront progressivement reliés
+        à votre compte prestataire et à la base de données
+        de la plateforme.
+      </p>
+    </div>
+
+  `;
+
+}
+
+
+/* =====================================================
+   MODULES
+===================================================== */
+
+function renderModule(pageId, pageTitle) {
+
+  const icons = {
+    business:"🏢",
+    messages:"💬",
+    statistics:"📈",
+    settings:"⚙️",
+    spaces:"🏛️",
+    availability:"📅",
+    bookings:"📋",
+    prices:"💰",
+    equipment:"🪑",
+    gallery:"🖼️",
+    portfolio:"📸",
+    services:"🎥",
+    packages:"📦",
+    creations:"🌸",
+    themes:"🎭",
+    accessories:"💐",
+    requests:"📩",
+    menus:"📖",
+    dishes:"🍽️",
+    orders:"🛒",
+    "event-services":"🎉",
+    delivery:"🚚",
+    catalog:"📚",
+    customization:"✨",
+    treatments:"💄",
+    appointments:"📅",
+    events:"🎉",
+    clients:"👥",
+    quotes:"📄",
+    planning:"🗓️",
+    collections:"👗",
+    sizes:"📏",
+    rentals:"🪑",
+    vehicles:"🚗",
+    products:"🎁"
+  };
+
+  const descriptions = {
+    business:
+      "Gérez les informations générales, les coordonnées et la présentation de votre établissement.",
+
+    messages:
+      "Consultez les demandes des clients et échangez avec eux.",
+
+    statistics:
+      "Suivez les performances et la visibilité de votre établissement.",
+
+    settings:
+      "Gérez les paramètres de votre espace professionnel."
+  };
+
+  const description = descriptions[pageId] ||
+    "Ce module vous permettra de gérer cette partie de votre activité professionnelle.";
+
+  const icon = icons[pageId] || "📂";
+
+  return `
+
+    <div class="page-heading">
+      <h1>${pageTitle}</h1>
+      <p>Gestion de votre activité professionnelle.</p>
+    </div>
+
+    <div class="panel module-placeholder">
+
+      <div class="big-icon">${icon}</div>
+
+      <h2>${pageTitle}</h2>
+
+      <p>${description}</p>
+
+      <p>
+        <strong>Module en préparation</strong><br>
+        Cette section sera développée et connectée
+        à votre espace prestataire.
+      </p>
+
+    </div>
+
+  `;
+
+}
+
 
 /* =====================================================
    MENU MOBILE
 ===================================================== */
 
 function toggleSidebar() {
+
   document.getElementById("sidebar").classList.toggle("open");
+
+  document.getElementById("overlay").classList.toggle("show");
+
 }
+
+function closeSidebar() {
+
+  document.getElementById("sidebar").classList.remove("open");
+
+  document.getElementById("overlay").classList.remove("show");
+
+}
+
+
+/* =====================================================
+   DÉCONNEXION
+   À connecter à Firebase lors de l'intégration.
+===================================================== */
+
+function logout() {
+
+  alert("La déconnexion sera reliée à votre compte Firebase.");
+
+}
+
+
+/* =====================================================
+   LANCEMENT
+===================================================== */
 
 initializeSpace();
 
