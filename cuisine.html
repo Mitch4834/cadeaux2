@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Écran de cuisine - Démonstration</title>
+
+<style>
+
+:root {
+  --bg: #24152D;
+  --panel: #35213D;
+  --card: #493052;
+  --border: #684B70;
+  --text: #FAF7FC;
+  --muted: #D2C1D8;
+
+  --green: #D6B77A;
+  --yellow: #E9C46A;
+  --red: #F07878;
+  --blue: #B995D2;
+
+  --purple: #712A90;
+  --light-purple: #F1E8F6;
+}
+
+/* Fond général */
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Barre supérieure */
+.topbar {
+  background: #35213D;
+  border-bottom: 2px solid #D6B77A;
+}
+
+.logo {
+  background: #D6B77A;
+  color: #35213D;
+}
+
+/* Barre des statistiques */
+.toolbar {
+  background: #35213D;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat {
+  background: #493052;
+  border-color: var(--border);
+}
+
+.stat span {
+  color: #D2C1D8;
+}
+
+/* Colonnes */
+.column {
+  background: #35213D;
+  border-color: #684B70;
+}
+
+.column-header {
+  background: #35213D;
+}
+
+.pending .column-header {
+  border-top: 4px solid #E9C46A;
+}
+
+.preparing .column-header {
+  border-top: 4px solid #B995D2;
+}
+
+.ready .column-header {
+  border-top: 4px solid #D6B77A;
+}
+
+/* Cartes de commandes */
+.order-card {
+  background: #493052;
+  border-color: #684B70;
+}
+
+.order-card.urgent {
+  border: 2px solid #F07878;
+}
+
+.order-card.warning {
+  border: 2px solid #E9C46A;
+}
+
+/* Textes */
+.order-customer,
+.order-meta,
+.item-detail {
+  color: #D2C1D8;
+}
+
+.order-number {
+  color: #FFFFFF;
+}
+
+/* Badges de priorité */
+.priority.normal {
+  color: #F1E8F6;
+  background: #712A90;
+}
+
+.priority.warning {
+  color: #35213D;
+  background: #E9C46A;
+}
+
+.priority.urgent {
+  color: #FFFFFF;
+  background: #B83B52;
+}
+
+/* Instructions spéciales */
+.note {
+  background: #59452F;
+  border-left: 3px solid #D6B77A;
+  color: #FFF0D0;
+}
+
+/* Boutons */
+.control-btn {
+  background: #493052;
+  color: #FAF7FC;
+  border-color: #80658A;
+}
+
+.control-btn:hover {
+  background: #712A90;
+}
+
+.start-btn {
+  background: #B995D2;
+  color: #35213D;
+}
+
+.ready-btn {
+  background: #D6B77A;
+  color: #35213D;
+}
+
+.archive-btn {
+  background: #F1E8F6;
+  color: #35213D;
+}
+
+/* Sélecteur */
+select {
+  background: #493052;
+  color: #FAF7FC;
+  border-color: #80658A;
+}
+
+/* Compteurs */
+.column-header .count {
+  background: #712A90;
+  color: #FFFFFF;
+}
+
+/* Pied de page */
+.footer {
+  color: #D2C1D8;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🍳</div>
+    <div>
+      <h1>ÉCRAN DE CUISINE</h1>
+      <small>Restaurant Demo · Gestion des commandes</small>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button class="control-btn" id="soundBtn" onclick="toggleSound()">
+      🔊 Son activé
+    </button>
+    <button class="control-btn" onclick="toggleFullscreen()">
+      ⛶ Plein écran
+    </button>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+</header>
+
+<section class="toolbar">
+  <div class="stats">
+    <div class="stat">
+      <span>En attente</span>
+      <strong id="pendingCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>En préparation</span>
+      <strong id="preparingCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Prêtes</span>
+      <strong id="readyCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Total actif</span>
+      <strong id="totalCount">0</strong>
+    </div>
+  </div>
+
+  <select id="stationFilter" onchange="renderBoard()">
+    <option value="all">Tous les postes</option>
+    <option value="cuisine">Cuisine principale</option>
+    <option value="boissons">Boissons</option>
+    <option value="patisserie">Pâtisserie</option>
+  </select>
+
+  <button class="control-btn" onclick="simulateNewOrder()">
+    ＋ Nouvelle commande test
+  </button>
+</section>
+
+<main class="board">
+
+  <section class="column pending">
+    <div class="column-header">
+      <h2>🟡 PENDING</h2>
+      <span class="count" id="pendingBadge">0</span>
+    </div>
+    <div class="order-list" id="pendingList"></div>
+  </section>
+
+  <section class="column preparing">
+    <div class="column-header">
+      <h2>🔵 EN PRÉPARATION</h2>
+      <span class="count" id="preparingBadge">0</span>
+    </div>
+    <div class="order-list" id="preparingList"></div>
+  </section>
+
+  <section class="column ready">
+    <div class="column-header">
+      <h2>🟢 PRÊT</h2>
+      <span class="count" id="readyBadge">0</span>
+    </div>
+    <div class="order-list" id="readyList"></div>
+  </section>
+
+</main>
+
+<div class="footer">
+  Démonstrateur d'écran de cuisine · Les commandes restent affichées jusqu'à leur archivage manuel.
+</div>
+
+<script>
+let soundEnabled = true;
+let nextOrderNumber = 1049;
+
+const orders = [
+  {
+    id: 1048,
+    customer: "Jean",
+    type: "À emporter",
+    table: "",
+    station: "cuisine",
+    status: "preparing",
+    receivedAt: Date.now() - 13 * 60000,
+    dueAt: Date.now() - 2 * 60000,
+    items: [
+      { qty: 2, name: "Burger au poulet", detail: "Sans mayonnaise" },
+      { qty: 1, name: "Frites", detail: "Bien croustillantes" },
+      { qty: 2, name: "Jus naturel", detail: "Sans glace" }
+    ],
+    note: "Attention : sans mayonnaise.",
+    urgent: true
+  },
+  {
+    id: 1046,
+    customer: "Marie",
+    type: "Sur place",
+    table: "Table 06",
+    station: "cuisine",
+    status: "pending",
+    receivedAt: Date.now() - 9 * 60000,
+    dueAt: Date.now() + 3 * 60000,
+    items: [
+      { qty: 1, name: "Poulet grillé", detail: "Sauce à part" },
+      { qty: 2, name: "Riz collé", detail: "" },
+      { qty: 1, name: "Salade", detail: "Vinaigrette séparée" }
+    ],
+    note: "Servir tous les plats ensemble.",
+    urgent: false
+  },
+  {
+    id: 1047,
+    customer: "David",
+    type: "Livraison",
+    table: "",
+    station: "cuisine",
+    status: "pending",
+    receivedAt: Date.now() - 6 * 60000,
+    dueAt: Date.now() + 8 * 60000,
+    items: [
+      { qty: 2, name: "Pâtes crémeuses", detail: "" },
+      { qty: 1, name: "Poisson grillé", detail: "Peu épicé" },
+      { qty: 1, name: "Eau", detail: "50 cl" }
+    ],
+    note: "Appeler le livreur quand la commande est prête.",
+    urgent: false
+  },
+  {
+    id: 1045,
+    customer: "Sonia",
+    type: "À emporter",
+    table: "",
+    station: "cuisine",
+    status: "ready",
+    receivedAt: Date.now() - 18 * 60000,
+    dueAt: Date.now() - 7 * 60000,
+    items: [
+      { qty: 1, name: "Pizza végétarienne", detail: "" },
+      { qty: 1, name: "Jus de mangue", detail: "" }
+    ],
+    note: "Commande prête. En attente de retrait.",
+    urgent: false
+  }
+];
+
+function formatTime(date) {
+  return new Date(date).toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function elapsedMinutes(timestamp) {
+  return Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+}
+
+function getPriority(order) {
+  const remaining = order.dueAt - Date.now();
+  const waiting = elapsedMinutes(order.receivedAt);
+
+  if (order.urgent || remaining < 0) {
+    return "urgent";
+  }
+
+  if (remaining <= 3 * 60000 || waiting >= 10) {
+    return "warning";
+  }
+
+  return "normal";
+}
+
+function getPriorityLabel(priority) {
+  if (priority === "urgent") return "URGENT";
+  if (priority === "warning") return "À SURVEILLER";
+  return "NORMAL";
+}
+
+function getOrderClass(priority) {
+  if (priority === "urgent") return "urgent";
+  if (priority === "warning") return "warning";
+  return "";
+}
+
+function getRemainingText(order) {
+  const diff = Math.floor((order.dueAt - Date.now()) / 60000);
+
+  if (diff < 0) {
+    return `En retard de ${Math.abs(diff)} min`;
+  }
+
+  return `Délai : ${diff} min`;
+}
+
+function getStationLabel(station) {
+  const labels = {
+    cuisine: "Cuisine principale",
+    boissons: "Boissons",
+    patisserie: "Pâtisserie"
+  };
+
+  return labels[station] || station;
+}
+
+function renderOrder(order) {
+  const priority = getPriority(order);
+
+  let action = "";
+
+  if (order.status === "pending") {
+    action = `
+      <button class="action-btn start-btn"
+        onclick="changeStatus(${order.id}, 'preparing')">
+        ▶ Commencer préparation
+      </button>
+    `;
+  } else if (order.status === "preparing") {
+    action = `
+      <button class="action-btn ready-btn"
+        onclick="changeStatus(${order.id}, 'ready')">
+        ✓ Marquer prête
+      </button>
+    `;
+  } else {
+    action = `
+      <button class="action-btn archive-btn"
+        onclick="archiveOrder(${order.id})">
+        Archiver la commande
+      </button>
+    `;
+  }
+
+  const itemsHTML = order.items.map(item => `
+    <div class="item">
+      <div>
+        <div>${item.name}</div>
+        ${item.detail ? `<div class="item-detail">${item.detail}</div>` : ""}
+      </div>
+      <strong>× ${item.qty}</strong>
+    </div>
+  `).join("");
+
+  return `
+    <article class="order-card ${getOrderClass(priority)}">
+
+      <div class="order-top">
+        <div>
+          <div class="order-number">#${order.id}</div>
+          <div class="order-customer">
+            ${order.customer}
+            ${order.table ? " · " + order.table : ""}
+          </div>
+        </div>
+
+        <span class="priority ${priority}">
+          ${getPriorityLabel(priority)}
+        </span>
+      </div>
+
+      <div class="order-meta">
+        <span>📍 ${order.type}</span>
+        <span>🕒 ${formatTime(order.receivedAt)}</span>
+      </div>
+
+      <div class="order-meta">
+        <span class="timer">
+          ⏱ ${elapsedMinutes(order.receivedAt)} min écoulées
+        </span>
+        <span>${getRemainingText(order)}</span>
+      </div>
+
+      <div class="order-meta">
+        <span>Poste : ${getStationLabel(order.station)}</span>
+      </div>
+
+      <div class="items">
+        ${itemsHTML}
+      </div>
+
+      ${order.note ? `
+        <div class="note">
+          📝 <strong>Instruction :</strong><br>
+          ${order.note}
+        </div>
+      ` : ""}
+
+      <div class="order-actions">
+        ${action}
+      </div>
+
+    </article>
+  `;
+}
+
+function renderBoard() {
+  const filter = document.getElementById("stationFilter").value;
+
+  const visibleOrders = orders.filter(order =>
+    filter === "all" || order.station === filter
+  );
+
+  const statuses = ["pending", "preparing", "ready"];
+
+  statuses.forEach(status => {
+    const list = visibleOrders
+      .filter(order => order.status === status)
+      .sort((a, b) => {
+        const pa = getPriority(a);
+        const pb = getPriority(b);
+
+        const score = { urgent: 0, warning: 1, normal: 2 };
+
+        if (score[pa] !== score[pb]) {
+          return score[pa] - score[pb];
+        }
+
+        return a.receivedAt - b.receivedAt;
+      });
+
+    const element = document.getElementById(
+      status === "pending" ? "pendingList" :
+      status === "preparing" ? "preparingList" :
+      "readyList"
+    );
+
+    element.innerHTML = list.length
+      ? list.map(renderOrder).join("")
+      : `<div class="empty">Aucune commande dans cette colonne.</div>`;
+
+    document.getElementById(status + "Count").textContent = list.length;
+    document.getElementById(status + "Badge").textContent = list.length;
+  });
+
+  document.getElementById("totalCount").textContent = visibleOrders.length;
+}
+
+function changeStatus(id, newStatus) {
+  const order = orders.find(item => item.id === id);
+  if (!order) return;
+
+  order.status = newStatus;
+  order.statusChangedAt = Date.now();
+
+  renderBoard();
+
+  if (newStatus === "ready") {
+    playBeep(2);
+  }
+}
+
+function archiveOrder(id) {
+  const index = orders.findIndex(item => item.id === id);
+  if (index === -1) return;
+
+  const confirmed = confirm(
+    `Archiver définitivement la commande #${id} de cet écran ?`
+  );
+
+  if (!confirmed) return;
+
+  orders.splice(index, 1);
+  renderBoard();
+}
+
+function simulateNewOrder() {
+  const id = nextOrderNumber++;
+
+  const examples = [
+    {
+      customer: "Client test",
+      type: "Sur place",
+      station: "cuisine",
+      items: [
+        { qty: 1, name: "Burger classique", detail: "" },
+        { qty: 1, name: "Frites", detail: "" }
+      ],
+      note: "Nouvelle commande de démonstration."
+    },
+    {
+      customer: "Client test",
+      type: "À emporter",
+      station: "boissons",
+      items: [
+        { qty: 2, name: "Jus de mangue", detail: "Sans glace" },
+        { qty: 1, name: "Eau", detail: "50 cl" }
+      ],
+      note: "Préparer les boissons ensemble."
+    },
+    {
+      customer: "Client test",
+      type: "Sur place",
+      station: "patisserie",
+      items: [
+        { qty: 1, name: "Gâteau au chocolat", detail: "" },
+        { qty: 2, name: "Tartelette", detail: "" }
+      ],
+      note: "Nouvelle commande test."
+    }
+  ];
+
+  const example = examples[Math.floor(Math.random() * examples.length)];
+
+  orders.push({
+    id,
+    customer: example.customer,
+    type: example.type,
+    table: "",
+    station: example.station,
+    status: "pending",
+    receivedAt: Date.now(),
+    dueAt: Date.now() + 12 * 60000,
+    items: example.items,
+    note: example.note,
+    urgent: false
+  });
+
+  renderBoard();
+  playBeep(3);
+}
+
+function playBeep(times = 1) {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+
+    const context = new AudioContext();
+
+    for (let i = 0; i < times; i++) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+
+      oscillator.frequency.value = i % 2 === 0 ? 880 : 660;
+      gain.gain.setValueAtTime(0.15, context.currentTime + i * 0.22);
+
+      oscillator.start(context.currentTime + i * 0.22);
+      oscillator.stop(context.currentTime + i * 0.22 + 0.12);
+    }
+  } catch (error) {
+    console.log("Son non disponible", error);
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+
+  document.getElementById("soundBtn").textContent =
+    soundEnabled ? "🔊 Son activé" : "🔇 Son désactivé";
+
+  if (soundEnabled) playBeep(1);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.();
+    document.body.classList.add("fullscreen");
+  } else {
+    document.exitFullscreen?.();
+    document.body.classList.remove("fullscreen");
+  }
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("fr-FR");
+}
+
+setInterval(() => {
+  updateClock();
+  renderBoard();
+}, 1000);
+
+document.addEventListener("fullscreenchange", () => {
+  document.body.classList.toggle(
+    "fullscreen",
+    Boolean(document.fullscreenElement)
+  );
+});
+
+updateClock();
+renderBoard();
+</script>
+
+</body>
+</html>
