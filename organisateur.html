@@ -2707,7 +2707,8 @@ let currentOrganizer = null;
 let events = [];
 let selectedEventId = null;
 let selectedEvent = null;
-
+let editingProviderId = null;
+let editingProviderStatus = null;
 const $ = id => document.getElementById(id);
 
 function showStatus(id, message, type="ok") {
@@ -2945,9 +2946,31 @@ async function loadMyBusinesses() {
 
           </div>
 
-          <span class="business-status ${statusClass}">
-            ${statusLabel}
-          </span>
+         <span class="business-status ${statusClass}">
+  ${statusLabel}
+</span>
+
+<div class="my-business-actions">
+
+  ${
+    business.Statut !== "Suspendu"
+      ? `
+        <button
+          type="button"
+          class="btn-edit-business"
+          onclick="editMyBusiness('${escapeHTML(business.ID)}')"
+        >
+          Edit
+        </button>
+      `
+      : `
+        <span class="business-readonly">
+          Read only
+        </span>
+      `
+  }
+
+</div>
 
         </div>
       `;
@@ -2965,7 +2988,40 @@ async function loadMyBusinesses() {
   }
 
 }
+/* =========================================
+   EDIT MY BUSINESS
+========================================= */
 
+async function editMyBusiness(providerId) {
+
+  try {
+
+    const result = await listingApi({
+      action: "getMyProviderDetails",
+      id: providerId
+    });
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Unable to load business details."
+      );
+    }
+
+    const business = result.provider;
+    const images = result.images || [];
+
+    console.log("Business selected for editing:", business);
+    console.log("Business images:", images);
+
+  } catch (error) {
+
+    console.error("Edit business error:", error);
+
+    alert(error.message || "Unable to load this business.");
+
+  }
+
+}
 async function loadBusinessCategories() {
   const select = $("businessCategory");
   if (!select) return;
