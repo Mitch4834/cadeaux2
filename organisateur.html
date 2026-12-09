@@ -3001,9 +3001,31 @@ async function loadMyBusinesses() {
 </span>
 
 <div class="my-business-actions">
+  ${
+    business.Statut !== "Suspendu"
+      ? `
+        <button
+          type="button"
+          class="btn-edit-business"
+          onclick="editMyBusiness('${escapeHTML(business.ID)}')"
+        >
+          Edit
+        </button>
 
-        </div>
-      `;
+        <a
+          href="gestion-entreprise.html?provider=${encodeURIComponent(business.ID)}"
+          class="btn-manage-business"
+        >
+          Manage Business
+        </a>
+      `
+      : `
+        <span class="business-readonly">
+          Read only
+        </span>
+      `
+  }
+</div>
 
     }).join("");
 
