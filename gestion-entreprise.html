@@ -458,7 +458,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbztPLd3svSIa1lrjD5sN5y-mLvlxeLujKMaGpndAAoQjS5cPJHdRyfkjDTZhLpML4Pz/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyEQ9EVDDJmAlv4i4xNXRzIsk2n2m7slRb9eLjR3cANbATqlHff6e9zaqZdxO-la_dp/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -502,6 +502,27 @@ async function listingApi(params) {
   }
 
   return data;
+}
+  /* =====================================================
+   HTML SECURITY
+===================================================== */
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+
+    return entities[char];
+
+  });
+
 }
   /* =====================================================
    LOAD AUTHENTICATED PROVIDER
@@ -845,11 +866,11 @@ function renderDashboard() {
     </div>
 
     <div class="welcome-panel">
-      <h2>Welcome, ${currentProvider.name}!</h2>
+      <h2>Welcome, ${escapeHTML(currentProvider.name)}!</h2>
       <p>
         Manage your business, services and customer requests
         from one convenient place.
-        Your category: ${categoryName}.
+        Your category: ${escapeHTML(categoryName)}.
       </p>
     </div>
 
@@ -1025,7 +1046,7 @@ async function logout() {
 
     await auth.signOut();
 
-    window.location.href = "organisateur.html";
+    window.location.href = "conexion.html";
 
   } catch (error) {
 
