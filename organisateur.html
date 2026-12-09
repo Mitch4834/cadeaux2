@@ -1433,6 +1433,68 @@ button{font-family:inherit}
   }
 }
 
+.my-business-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.my-business-actions button,
+.my-business-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+/* Edit button */
+.btn-edit-business {
+  color: #712A90;
+  background: #F1E8F6;
+  border: 1px solid #D8B4E2;
+}
+
+.btn-edit-business:hover {
+  background: #E7D5F0;
+  transform: translateY(-2px);
+}
+
+/* Manage Business button */
+.btn-manage-business {
+  color: #FFFFFF;
+  background: #712A90;
+  border: 1px solid #712A90;
+}
+
+.btn-manage-business:hover {
+  background: #5B2074;
+  border-color: #5B2074;
+  transform: translateY(-2px);
+}
+
+/* Read only label */
+.business-readonly {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 9px;
+  color: #777777;
+  background: #F1F1F1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 </style>
 </head>
 
