@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Party & Gift - Écran de cuisine</title>
+<title>Party & Gift - Kitchen Display</title>
 
 <style>
 :root{
@@ -159,7 +158,6 @@ select{
   box-shadow:0 2px 9px rgba(53,33,61,.06)
 }
 
-/* EN-TÊTES VIOLETS */
 .column-header{
   padding:16px;
   display:flex;
@@ -190,7 +188,6 @@ select{
   color:var(--purple)
 }
 
-/* BANDE DE COULEUR DES STATUTS */
 .pending .column-header{border-top:4px solid var(--gray)}
 .preparing .column-header{border-top:4px solid var(--yellow)}
 .ready .column-header{border-top:4px solid var(--green)}
@@ -202,7 +199,6 @@ select{
   gap:12px
 }
 
-/* CARTES BLANCHES */
 .order-card{
   background:#FFFFFF;
   color:var(--text);
@@ -212,7 +208,6 @@ select{
   box-shadow:0 2px 7px rgba(53,33,61,.07)
 }
 
-/* URGENCE ET RETARD */
 .order-card.urgent{
   border:2px solid var(--red);
   animation:urgentFlash .85s infinite
@@ -410,18 +405,18 @@ body.fullscreen .order-list{
   <div class="brand">
     <div class="logo">🍳</div>
     <div>
-      <h1>ÉCRAN DE CUISINE</h1>
-      <small>Party & Gift · Gestion des commandes</small>
+      <h1>KITCHEN DISPLAY</h1>
+      <small>Party & Gift · Order Management</small>
     </div>
   </div>
 
   <div class="header-right">
     <button class="control-btn" id="soundBtn" onclick="toggleSound()">
-      🔊 Son activé
+      🔊 Sound On
     </button>
 
     <button class="control-btn" onclick="toggleFullscreen()">
-      ⛶ Plein écran
+      ⛶ Full Screen
     </button>
 
     <div class="clock" id="clock">00:00:00</div>
@@ -431,35 +426,35 @@ body.fullscreen .order-list{
 <section class="toolbar">
   <div class="stats">
     <div class="stat">
-      <span>En attente</span>
+      <span>Pending</span>
       <strong id="pendingCount">0</strong>
     </div>
 
     <div class="stat">
-      <span>En préparation</span>
+      <span>In Preparation</span>
       <strong id="preparingCount">0</strong>
     </div>
 
     <div class="stat">
-      <span>Prêtes</span>
+      <span>Ready</span>
       <strong id="readyCount">0</strong>
     </div>
 
     <div class="stat">
-      <span>Total actif</span>
+      <span>Total Active</span>
       <strong id="totalCount">0</strong>
     </div>
   </div>
 
   <select id="stationFilter" onchange="renderBoard()">
-    <option value="all">Tous les postes</option>
-    <option value="cuisine">Cuisine principale</option>
-    <option value="boissons">Boissons</option>
-    <option value="patisserie">Pâtisserie</option>
+    <option value="all">All Stations</option>
+    <option value="cuisine">Main Kitchen</option>
+    <option value="boissons">Drinks</option>
+    <option value="patisserie">Pastry</option>
   </select>
 
   <button class="control-btn" onclick="simulateNewOrder()">
-    ＋ Nouvelle commande test
+    ＋ New Test Order
   </button>
 </section>
 
@@ -475,7 +470,7 @@ body.fullscreen .order-list{
 
   <section class="column preparing">
     <div class="column-header">
-      <h2>🟡 EN PRÉPARATION</h2>
+      <h2>🟡 IN PREPARATION</h2>
       <span class="count" id="preparingBadge">0</span>
     </div>
     <div class="order-list" id="preparingList"></div>
@@ -483,7 +478,7 @@ body.fullscreen .order-list{
 
   <section class="column ready">
     <div class="column-header">
-      <h2>🟢 PRÊT</h2>
+      <h2>🟢 READY</h2>
       <span class="count" id="readyBadge">0</span>
     </div>
     <div class="order-list" id="readyList"></div>
@@ -492,7 +487,7 @@ body.fullscreen .order-list{
 </main>
 
 <div class="footer">
-  Démonstrateur d'écran de cuisine · Les commandes restent affichées jusqu'à leur archivage manuel.
+  Kitchen Display Demonstration · Orders remain visible until manually archived.
 </div>
 
 <script>
@@ -502,75 +497,75 @@ let nextOrderNumber = 1049;
 const orders = [
   {
     id:1048,
-    customer:"Jean",
-    type:"À emporter",
+    customer:"John",
+    type:"Takeaway",
     table:"",
     station:"cuisine",
     status:"preparing",
     receivedAt:Date.now()-13*60000,
     dueAt:Date.now()-2*60000,
     items:[
-      {qty:2,name:"Burger au poulet",detail:"Sans mayonnaise"},
-      {qty:1,name:"Frites",detail:"Bien croustillantes"},
-      {qty:2,name:"Jus naturel",detail:"Sans glace"}
+      {qty:2,name:"Chicken Burger",detail:"No mayonnaise"},
+      {qty:1,name:"French Fries",detail:"Extra crispy"},
+      {qty:2,name:"Fresh Juice",detail:"No ice"}
     ],
-    note:"Attention : sans mayonnaise.",
+    note:"Attention: no mayonnaise.",
     urgent:true
   },
   {
     id:1046,
-    customer:"Marie",
-    type:"Sur place",
+    customer:"Mary",
+    type:"Dine-in",
     table:"Table 06",
     station:"cuisine",
     status:"pending",
     receivedAt:Date.now()-9*60000,
     dueAt:Date.now()+3*60000,
     items:[
-      {qty:1,name:"Poulet grillé",detail:"Sauce à part"},
-      {qty:2,name:"Riz collé",detail:""},
-      {qty:1,name:"Salade",detail:"Vinaigrette séparée"}
+      {qty:1,name:"Grilled Chicken",detail:"Sauce on the side"},
+      {qty:2,name:"Rice and Beans",detail:""},
+      {qty:1,name:"Salad",detail:"Dressing on the side"}
     ],
-    note:"Servir tous les plats ensemble.",
+    note:"Serve all dishes together.",
     urgent:false
   },
   {
     id:1047,
     customer:"David",
-    type:"Livraison",
+    type:"Delivery",
     table:"",
     station:"cuisine",
     status:"pending",
     receivedAt:Date.now()-6*60000,
     dueAt:Date.now()+8*60000,
     items:[
-      {qty:2,name:"Pâtes crémeuses",detail:""},
-      {qty:1,name:"Poisson grillé",detail:"Peu épicé"},
-      {qty:1,name:"Eau",detail:"50 cl"}
+      {qty:2,name:"Creamy Pasta",detail:""},
+      {qty:1,name:"Grilled Fish",detail:"Mildly spiced"},
+      {qty:1,name:"Water",detail:"500 ml"}
     ],
-    note:"Appeler le livreur quand la commande est prête.",
+    note:"Call the delivery driver when the order is ready.",
     urgent:false
   },
   {
     id:1045,
     customer:"Sonia",
-    type:"À emporter",
+    type:"Takeaway",
     table:"",
     station:"cuisine",
     status:"ready",
     receivedAt:Date.now()-18*60000,
     dueAt:Date.now()-7*60000,
     items:[
-      {qty:1,name:"Pizza végétarienne",detail:""},
-      {qty:1,name:"Jus de mangue",detail:""}
+      {qty:1,name:"Vegetarian Pizza",detail:""},
+      {qty:1,name:"Mango Juice",detail:""}
     ],
-    note:"Commande prête. En attente de retrait.",
+    note:"Order ready. Waiting for pickup.",
     urgent:false
   }
 ];
 
 function formatTime(date){
-  return new Date(date).toLocaleTimeString("fr-FR",{
+  return new Date(date).toLocaleTimeString("en-US",{
     hour:"2-digit",
     minute:"2-digit"
   });
@@ -593,8 +588,8 @@ function getPriority(order){
 }
 
 function getPriorityLabel(priority){
-  if(priority==="urgent") return "URGENT";
-  if(priority==="warning") return "À SURVEILLER";
+  if(priority==="urgent") return "OVERDUE";
+  if(priority==="warning") return "WARNING";
   return "NORMAL";
 }
 
@@ -608,17 +603,17 @@ function getRemainingText(order){
   const diff=Math.floor((order.dueAt-Date.now())/60000);
 
   if(diff<0){
-    return `En retard de ${Math.abs(diff)} min`;
+    return `Overdue by ${Math.abs(diff)} min`;
   }
 
-  return `Délai : ${diff} min`;
+  return `Time left: ${diff} min`;
 }
 
 function getStationLabel(station){
   const labels={
-    cuisine:"Cuisine principale",
-    boissons:"Boissons",
-    patisserie:"Pâtisserie"
+    cuisine:"Main Kitchen",
+    boissons:"Drinks",
+    patisserie:"Pastry"
   };
 
   return labels[station]||station;
@@ -633,21 +628,21 @@ function renderOrder(order){
     action=`
       <button class="action-btn start-btn"
         onclick="changeStatus(${order.id},'preparing')">
-        ▶ Commencer préparation
+        ▶ Start Preparing
       </button>
     `;
   }else if(order.status==="preparing"){
     action=`
       <button class="action-btn ready-btn"
         onclick="changeStatus(${order.id},'ready')">
-        ✓ Marquer prête
+        ✓ Mark as Ready
       </button>
     `;
   }else{
     action=`
       <button class="action-btn archive-btn"
         onclick="archiveOrder(${order.id})">
-        Archiver la commande
+        Archive Order
       </button>
     `;
   }
@@ -686,13 +681,13 @@ function renderOrder(order){
 
       <div class="order-meta">
         <span class="timer">
-          ⏱ ${elapsedMinutes(order.receivedAt)} min écoulées
+          ⏱ ${elapsedMinutes(order.receivedAt)} min elapsed
         </span>
         <span>${getRemainingText(order)}</span>
       </div>
 
       <div class="order-meta">
-        <span>Poste : ${getStationLabel(order.station)}</span>
+        <span>Station: ${getStationLabel(order.station)}</span>
       </div>
 
       <div class="items">
@@ -701,7 +696,7 @@ function renderOrder(order){
 
       ${order.note?`
         <div class="note">
-          📝 <strong>Instruction :</strong><br>
+          📝 <strong>Instructions:</strong><br>
           ${order.note}
         </div>
       `:""}
@@ -746,7 +741,7 @@ function renderBoard(){
 
     element.innerHTML=list.length
       ?list.map(renderOrder).join("")
-      :`<div class="empty">Aucune commande dans cette colonne.</div>`;
+      :`<div class="empty">No orders in this column.</div>`;
 
     document.getElementById(status+"Count").textContent=list.length;
     document.getElementById(status+"Badge").textContent=list.length;
@@ -775,7 +770,7 @@ function archiveOrder(id){
   if(index===-1)return;
 
   const confirmed=confirm(
-    `Archiver définitivement la commande #${id} de cet écran ?`
+    `Archive order #${id} permanently from this screen?`
   );
 
   if(!confirmed)return;
@@ -790,34 +785,34 @@ function simulateNewOrder(){
 
   const examples=[
     {
-      customer:"Client test",
-      type:"Sur place",
+      customer:"Test Customer",
+      type:"Dine-in",
       station:"cuisine",
       items:[
-        {qty:1,name:"Burger classique",detail:""},
-        {qty:1,name:"Frites",detail:""}
+        {qty:1,name:"Classic Burger",detail:""},
+        {qty:1,name:"French Fries",detail:""}
       ],
-      note:"Nouvelle commande de démonstration."
+      note:"New demonstration order."
     },
     {
-      customer:"Client test",
-      type:"À emporter",
+      customer:"Test Customer",
+      type:"Takeaway",
       station:"boissons",
       items:[
-        {qty:2,name:"Jus de mangue",detail:"Sans glace"},
-        {qty:1,name:"Eau",detail:"50 cl"}
+        {qty:2,name:"Mango Juice",detail:"No ice"},
+        {qty:1,name:"Water",detail:"500 ml"}
       ],
-      note:"Préparer les boissons ensemble."
+      note:"Prepare all drinks together."
     },
     {
-      customer:"Client test",
-      type:"Sur place",
+      customer:"Test Customer",
+      type:"Dine-in",
       station:"patisserie",
       items:[
-        {qty:1,name:"Gâteau au chocolat",detail:""},
-        {qty:2,name:"Tartelette",detail:""}
+        {qty:1,name:"Chocolate Cake",detail:""},
+        {qty:2,name:"Fruit Tart",detail:""}
       ],
-      note:"Nouvelle commande test."
+      note:"New test order."
     }
   ];
 
@@ -914,7 +909,7 @@ function toggleSound(){
   soundEnabled=!soundEnabled;
 
   document.getElementById("soundBtn").textContent=
-    soundEnabled?"🔊 Son activé":"🔇 Son désactivé";
+    soundEnabled?"🔊 Sound On":"🔇 Sound Off";
 
   if(soundEnabled){
     unlockAudio();
@@ -936,7 +931,7 @@ function toggleFullscreen(){
 
 function updateClock(){
   document.getElementById("clock").textContent=
-    new Date().toLocaleTimeString("fr-FR");
+    new Date().toLocaleTimeString("en-US");
 }
 
 setInterval(()=>{
@@ -959,3 +954,4 @@ updateContinuousAlert();
 
 </body>
 </html>
+
