@@ -3002,26 +3002,6 @@ async function loadMyBusinesses() {
 
 <div class="my-business-actions">
 
-  ${
-    business.Statut !== "Suspendu"
-      ? `
-        <button
-          type="button"
-          class="btn-edit-business"
-          onclick="editMyBusiness('${escapeHTML(business.ID)}')"
-        >
-          Edit
-        </button>
-      `
-      : `
-        <span class="business-readonly">
-          Read only
-        </span>
-      `
-  }
-
-</div>
-
         </div>
       `;
 
