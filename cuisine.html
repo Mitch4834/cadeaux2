@@ -8,297 +8,398 @@
 <title>Party & Gift - Écran de cuisine</title>
 
 <style>
-:root {
-  --bg: #24152D;
-  --panel: #35213D;
-  --card: #493052;
-  --border: #684B70;
-  --text: #FAF7FC;
-  --muted: #D2C1D8;
-  --green: #D6B77A;
-  --yellow: #E9C46A;
-  --red: #F07878;
-  --blue: #B995D2;
-  --purple: #712A90;
-  --light-purple: #F1E8F6;
+:root{
+  --bg:#FAF7FC;
+  --panel:#FFFFFF;
+  --card:#FFFFFF;
+  --border:#E5DCEB;
+  --text:#35213D;
+  --muted:#75677D;
+  --green:#2E9D62;
+  --yellow:#E9B949;
+  --red:#D9363E;
+  --purple:#712A90;
+  --light-purple:#F1E8F6;
+  --gray:#8B8790;
 }
 
-* { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif
 }
 
-button, select { font: inherit; }
+button,select{font:inherit}
 
-.topbar {
-  min-height: 76px;
-  padding: 14px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  flex-wrap: wrap;
-  background: var(--panel);
-  border-bottom: 2px solid var(--green);
+.topbar{
+  min-height:76px;
+  padding:14px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+  background:var(--purple);
+  border-bottom:3px solid #D6B77A;
+  color:#fff
 }
 
-.brand { display: flex; align-items: center; gap: 12px; }
+.brand{display:flex;align-items:center;gap:12px}
 
-.logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--green);
-  color: #35213D;
-  display: grid;
-  place-items: center;
-  font-size: 23px;
+.logo{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:#fff;
+  color:var(--purple);
+  display:grid;
+  place-items:center;
+  font-size:23px
 }
 
-.brand h1 { font-size: 21px; margin: 0; }
-.brand small { color: var(--muted); display: block; margin-top: 4px; }
+.brand h1{font-size:21px;margin:0}
 
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+.brand small{
+  color:#F1E8F6;
+  display:block;
+  margin-top:4px
 }
 
-.clock {
-  font-size: 22px;
-  font-weight: bold;
-  min-width: 90px;
-  text-align: right;
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap
 }
 
-.control-btn {
-  border: 1px solid #80658A;
-  background: var(--card);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 10px 13px;
-  cursor: pointer;
+.clock{
+  font-size:22px;
+  font-weight:bold;
+  min-width:90px;
+  text-align:right
 }
 
-.control-btn:hover { background: var(--purple); }
-
-.toolbar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 13px 22px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+.control-btn{
+  border:1px solid #A77DB8;
+  background:#5E2677;
+  color:#fff;
+  border-radius:8px;
+  padding:10px 13px;
+  cursor:pointer
 }
 
-.stats { display: flex; gap: 10px; flex: 1; flex-wrap: wrap; }
+.control-btn:hover{background:#5A1F72}
 
-.stat {
-  min-width: 115px;
-  padding: 9px 13px;
-  border-radius: 9px;
-  background: var(--card);
-  border: 1px solid var(--border);
+.toolbar{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:13px 22px;
+  background:#fff;
+  border-bottom:1px solid var(--border)
 }
 
-.stat span {
-  color: var(--muted);
-  font-size: 11px;
-  display: block;
-  text-transform: uppercase;
+.stats{
+  display:flex;
+  gap:10px;
+  flex:1;
+  flex-wrap:wrap
 }
 
-.stat strong { display: block; font-size: 23px; margin-top: 4px; }
-
-select {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid #80658A;
-  padding: 10px;
-  border-radius: 8px;
+.stat{
+  min-width:115px;
+  padding:9px 13px;
+  border-radius:9px;
+  background:#fff;
+  border:1px solid var(--border)
 }
 
-.board {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding: 16px;
-  align-items: start;
+.stat span{
+  color:var(--muted);
+  font-size:11px;
+  display:block;
+  text-transform:uppercase
 }
 
-.column {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  min-width: 0;
-  min-height: 70vh;
-  overflow: hidden;
+.stat strong{
+  display:block;
+  font-size:23px;
+  margin-top:4px;
+  color:var(--text)
 }
 
-.column-header {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  background: var(--panel);
-  z-index: 2;
+select{
+  background:#fff;
+  color:var(--text);
+  border:1px solid #D6C8DE;
+  padding:10px;
+  border-radius:8px
 }
 
-.column-header h2 { font-size: 16px; margin: 0; letter-spacing: .5px; }
-
-.column-header .count {
-  min-width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: bold;
-  background: var(--purple);
-  color: #fff;
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  padding:16px;
+  align-items:start
 }
 
-.pending .column-header { border-top: 4px solid var(--yellow); }
-.preparing .column-header { border-top: 4px solid var(--blue); }
-.ready .column-header { border-top: 4px solid var(--green); }
-
-.order-list {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.column{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  min-width:0;
+  min-height:70vh;
+  overflow:hidden;
+  box-shadow:0 2px 9px rgba(53,33,61,.06)
 }
 
-.order-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
+/* EN-TÊTES VIOLETS */
+.column-header{
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  background:#712A90;
+  color:#fff;
+  z-index:2
 }
 
-.order-card.urgent { border: 2px solid var(--red); }
-.order-card.warning { border: 2px solid var(--yellow); }
-
-.order-top {
-  padding: 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--border);
+.column-header h2{
+  font-size:16px;
+  margin:0;
+  letter-spacing:.5px
 }
 
-.order-number { font-size: 21px; font-weight: bold; color: #fff; }
-.order-customer { color: var(--muted); font-size: 13px; margin-top: 4px; }
-
-.priority {
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: bold;
-  text-transform: uppercase;
-  white-space: nowrap;
+.column-header .count{
+  min-width:30px;
+  height:30px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+  background:#fff;
+  color:var(--purple)
 }
 
-.priority.normal { color: var(--light-purple); background: var(--purple); }
-.priority.warning { color: #35213D; background: var(--yellow); }
-.priority.urgent { color: #fff; background: #B83B52; }
+/* BANDE DE COULEUR DES STATUTS */
+.pending .column-header{border-top:4px solid var(--gray)}
+.preparing .column-header{border-top:4px solid var(--yellow)}
+.ready .column-header{border-top:4px solid var(--green)}
 
-.order-meta {
-  padding: 9px 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: 12px;
+.order-list{
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:12px
 }
 
-.timer { font-weight: bold; color: #fff; }
-.items { padding: 10px 12px; }
-
-.item {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px dashed #80658A;
-  font-size: 14px;
+/* CARTES BLANCHES */
+.order-card{
+  background:#FFFFFF;
+  color:var(--text);
+  border:1px solid #E5DCEB;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 2px 7px rgba(53,33,61,.07)
 }
 
-.item:last-child { border-bottom: 0; }
-.item strong { color: #fff; min-width: 24px; }
-.item-detail { color: var(--muted); font-size: 12px; margin-top: 4px; }
-
-.note {
-  margin: 0 12px 12px;
-  padding: 10px;
-  background: #59452F;
-  border-left: 3px solid var(--green);
-  border-radius: 5px;
-  font-size: 12px;
-  color: #FFF0D0;
+/* URGENCE ET RETARD */
+.order-card.urgent{
+  border:2px solid var(--red);
+  animation:urgentFlash .85s infinite
 }
 
-.order-actions { padding: 0 12px 12px; display: flex; gap: 8px; }
-
-.action-btn {
-  flex: 1;
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 8px;
-  font-weight: bold;
-  cursor: pointer;
-  color: #35213D;
-  font-size: 12px;
+.order-card.warning{
+  border:2px solid var(--yellow)
 }
 
-.start-btn { background: var(--blue); }
-.ready-btn { background: var(--green); }
-.archive-btn { background: var(--light-purple); }
-.action-btn:hover { filter: brightness(1.12); }
-
-.empty {
-  padding: 35px 12px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
+@keyframes urgentFlash{
+  0%,100%{
+    background:#fff;
+    box-shadow:0 0 0 0 rgba(217,54,62,.15)
+  }
+  50%{
+    background:#FFF0F0;
+    box-shadow:0 0 0 5px rgba(217,54,62,.18)
+  }
 }
 
-.footer {
-  padding: 12px 20px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
+.order-top{
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:flex-start;
+  border-bottom:1px solid var(--border)
 }
 
-body.fullscreen .board { min-height: calc(100vh - 155px); }
-body.fullscreen .column { min-height: calc(100vh - 175px); }
-
-body.fullscreen .order-list {
-  max-height: calc(100vh - 240px);
-  overflow-y: auto;
+.order-number{
+  font-size:21px;
+  font-weight:bold;
+  color:var(--purple)
 }
 
-@media (max-width: 1000px) {
-  .board { grid-template-columns: 1fr; }
-  .column { min-height: auto; }
-  .order-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.order-customer{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:4px
 }
 
-@media (max-width: 600px) {
-  .order-list { grid-template-columns: 1fr; }
-  .topbar, .toolbar { padding: 12px; }
-  .board { padding: 10px; }
+.priority{
+  padding:5px 8px;
+  border-radius:6px;
+  font-size:10px;
+  font-weight:bold;
+  text-transform:uppercase;
+  white-space:nowrap
+}
+
+.priority.normal{
+  color:#fff;
+  background:var(--gray)
+}
+
+.priority.warning{
+  color:#35213D;
+  background:var(--yellow)
+}
+
+.priority.urgent{
+  color:#fff;
+  background:var(--red);
+  animation:urgentBadge .65s infinite alternate
+}
+
+@keyframes urgentBadge{
+  from{opacity:1}
+  to{opacity:.35}
+}
+
+.order-meta{
+  padding:9px 12px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:12px
+}
+
+.timer{
+  font-weight:bold;
+  color:var(--text)
+}
+
+.items{padding:10px 12px}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  border-bottom:1px dashed #E5DCEB;
+  font-size:14px
+}
+
+.item:last-child{border-bottom:0}
+
+.item strong{
+  color:var(--purple);
+  min-width:24px
+}
+
+.item-detail{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:4px
+}
+
+.note{
+  margin:0 12px 12px;
+  padding:10px;
+  background:#F1E8F6;
+  border-left:3px solid #D6B77A;
+  border-radius:5px;
+  font-size:12px;
+  color:#35213D
+}
+
+.order-actions{
+  padding:0 12px 12px;
+  display:flex;
+  gap:8px
+}
+
+.action-btn{
+  flex:1;
+  border:0;
+  border-radius:7px;
+  padding:11px 8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#35213D;
+  font-size:12px
+}
+
+.start-btn{background:#E9B949}
+.ready-btn{background:#BFE8D0}
+.archive-btn{background:#F1E8F6}
+
+.action-btn:hover{filter:brightness(1.04)}
+
+.empty{
+  padding:35px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px
+}
+
+.footer{
+  padding:12px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px
+}
+
+body.alert-active .topbar{
+  box-shadow:inset 0 -4px 0 var(--red)
+}
+
+body.fullscreen .board{
+  min-height:calc(100vh - 155px)
+}
+
+body.fullscreen .column{
+  min-height:calc(100vh - 175px)
+}
+
+body.fullscreen .order-list{
+  max-height:calc(100vh - 240px);
+  overflow-y:auto
+}
+
+@media(max-width:1000px){
+  .board{grid-template-columns:1fr}
+  .column{min-height:auto}
+  .order-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+
+@media(max-width:600px){
+  .order-list{grid-template-columns:1fr}
+  .topbar,.toolbar{padding:12px}
+  .board{padding:10px}
 }
 </style>
 </head>
@@ -318,9 +419,11 @@ body.fullscreen .order-list {
     <button class="control-btn" id="soundBtn" onclick="toggleSound()">
       🔊 Son activé
     </button>
+
     <button class="control-btn" onclick="toggleFullscreen()">
       ⛶ Plein écran
     </button>
+
     <div class="clock" id="clock">00:00:00</div>
   </div>
 </header>
@@ -331,14 +434,17 @@ body.fullscreen .order-list {
       <span>En attente</span>
       <strong id="pendingCount">0</strong>
     </div>
+
     <div class="stat">
       <span>En préparation</span>
       <strong id="preparingCount">0</strong>
     </div>
+
     <div class="stat">
       <span>Prêtes</span>
       <strong id="readyCount">0</strong>
     </div>
+
     <div class="stat">
       <span>Total actif</span>
       <strong id="totalCount">0</strong>
@@ -361,7 +467,7 @@ body.fullscreen .order-list {
 
   <section class="column pending">
     <div class="column-header">
-      <h2>🟡 PENDING</h2>
+      <h2>⚪ PENDING</h2>
       <span class="count" id="pendingBadge">0</span>
     </div>
     <div class="order-list" id="pendingList"></div>
@@ -369,7 +475,7 @@ body.fullscreen .order-list {
 
   <section class="column preparing">
     <div class="column-header">
-      <h2>🔵 EN PRÉPARATION</h2>
+      <h2>🟡 EN PRÉPARATION</h2>
       <span class="count" id="preparingBadge">0</span>
     </div>
     <div class="order-list" id="preparingList"></div>
@@ -395,153 +501,150 @@ let nextOrderNumber = 1049;
 
 const orders = [
   {
-    id: 1048,
-    customer: "Jean",
-    type: "À emporter",
-    table: "",
-    station: "cuisine",
-    status: "preparing",
-    receivedAt: Date.now() - 13 * 60000,
-    dueAt: Date.now() - 2 * 60000,
-    items: [
-      { qty: 2, name: "Burger au poulet", detail: "Sans mayonnaise" },
-      { qty: 1, name: "Frites", detail: "Bien croustillantes" },
-      { qty: 2, name: "Jus naturel", detail: "Sans glace" }
+    id:1048,
+    customer:"Jean",
+    type:"À emporter",
+    table:"",
+    station:"cuisine",
+    status:"preparing",
+    receivedAt:Date.now()-13*60000,
+    dueAt:Date.now()-2*60000,
+    items:[
+      {qty:2,name:"Burger au poulet",detail:"Sans mayonnaise"},
+      {qty:1,name:"Frites",detail:"Bien croustillantes"},
+      {qty:2,name:"Jus naturel",detail:"Sans glace"}
     ],
-    note: "Attention : sans mayonnaise.",
-    urgent: true
+    note:"Attention : sans mayonnaise.",
+    urgent:true
   },
   {
-    id: 1046,
-    customer: "Marie",
-    type: "Sur place",
-    table: "Table 06",
-    station: "cuisine",
-    status: "pending",
-    receivedAt: Date.now() - 9 * 60000,
-    dueAt: Date.now() + 3 * 60000,
-    items: [
-      { qty: 1, name: "Poulet grillé", detail: "Sauce à part" },
-      { qty: 2, name: "Riz collé", detail: "" },
-      { qty: 1, name: "Salade", detail: "Vinaigrette séparée" }
+    id:1046,
+    customer:"Marie",
+    type:"Sur place",
+    table:"Table 06",
+    station:"cuisine",
+    status:"pending",
+    receivedAt:Date.now()-9*60000,
+    dueAt:Date.now()+3*60000,
+    items:[
+      {qty:1,name:"Poulet grillé",detail:"Sauce à part"},
+      {qty:2,name:"Riz collé",detail:""},
+      {qty:1,name:"Salade",detail:"Vinaigrette séparée"}
     ],
-    note: "Servir tous les plats ensemble.",
-    urgent: false
+    note:"Servir tous les plats ensemble.",
+    urgent:false
   },
   {
-    id: 1047,
-    customer: "David",
-    type: "Livraison",
-    table: "",
-    station: "cuisine",
-    status: "pending",
-    receivedAt: Date.now() - 6 * 60000,
-    dueAt: Date.now() + 8 * 60000,
-    items: [
-      { qty: 2, name: "Pâtes crémeuses", detail: "" },
-      { qty: 1, name: "Poisson grillé", detail: "Peu épicé" },
-      { qty: 1, name: "Eau", detail: "50 cl" }
+    id:1047,
+    customer:"David",
+    type:"Livraison",
+    table:"",
+    station:"cuisine",
+    status:"pending",
+    receivedAt:Date.now()-6*60000,
+    dueAt:Date.now()+8*60000,
+    items:[
+      {qty:2,name:"Pâtes crémeuses",detail:""},
+      {qty:1,name:"Poisson grillé",detail:"Peu épicé"},
+      {qty:1,name:"Eau",detail:"50 cl"}
     ],
-    note: "Appeler le livreur quand la commande est prête.",
-    urgent: false
+    note:"Appeler le livreur quand la commande est prête.",
+    urgent:false
   },
   {
-    id: 1045,
-    customer: "Sonia",
-    type: "À emporter",
-    table: "",
-    station: "cuisine",
-    status: "ready",
-    receivedAt: Date.now() - 18 * 60000,
-    dueAt: Date.now() - 7 * 60000,
-    items: [
-      { qty: 1, name: "Pizza végétarienne", detail: "" },
-      { qty: 1, name: "Jus de mangue", detail: "" }
+    id:1045,
+    customer:"Sonia",
+    type:"À emporter",
+    table:"",
+    station:"cuisine",
+    status:"ready",
+    receivedAt:Date.now()-18*60000,
+    dueAt:Date.now()-7*60000,
+    items:[
+      {qty:1,name:"Pizza végétarienne",detail:""},
+      {qty:1,name:"Jus de mangue",detail:""}
     ],
-    note: "Commande prête. En attente de retrait.",
-    urgent: false
+    note:"Commande prête. En attente de retrait.",
+    urgent:false
   }
 ];
 
-function formatTime(date) {
-  return new Date(date).toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit"
+function formatTime(date){
+  return new Date(date).toLocaleTimeString("fr-FR",{
+    hour:"2-digit",
+    minute:"2-digit"
   });
 }
 
-function elapsedMinutes(timestamp) {
-  return Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+function elapsedMinutes(timestamp){
+  return Math.max(0,Math.floor((Date.now()-timestamp)/60000));
 }
 
-function getPriority(order) {
-  const remaining = order.dueAt - Date.now();
-  const waiting = elapsedMinutes(order.receivedAt);
+function getPriority(order){
+  if(order.status==="ready") return "normal";
 
-  if (order.urgent || remaining < 0) {
-    return "urgent";
-  }
+  const remaining=order.dueAt-Date.now();
+  const waiting=elapsedMinutes(order.receivedAt);
 
-  if (remaining <= 3 * 60000 || waiting >= 10) {
-    return "warning";
-  }
+  if(order.urgent||remaining<0) return "urgent";
+  if(remaining<=3*60000||waiting>=10) return "warning";
 
   return "normal";
 }
 
-function getPriorityLabel(priority) {
-  if (priority === "urgent") return "URGENT";
-  if (priority === "warning") return "À SURVEILLER";
+function getPriorityLabel(priority){
+  if(priority==="urgent") return "URGENT";
+  if(priority==="warning") return "À SURVEILLER";
   return "NORMAL";
 }
 
-function getOrderClass(priority) {
-  if (priority === "urgent") return "urgent";
-  if (priority === "warning") return "warning";
+function getOrderClass(priority){
+  if(priority==="urgent") return "urgent";
+  if(priority==="warning") return "warning";
   return "";
 }
 
-function getRemainingText(order) {
-  const diff = Math.floor((order.dueAt - Date.now()) / 60000);
+function getRemainingText(order){
+  const diff=Math.floor((order.dueAt-Date.now())/60000);
 
-  if (diff < 0) {
+  if(diff<0){
     return `En retard de ${Math.abs(diff)} min`;
   }
 
   return `Délai : ${diff} min`;
 }
 
-function getStationLabel(station) {
-  const labels = {
-    cuisine: "Cuisine principale",
-    boissons: "Boissons",
-    patisserie: "Pâtisserie"
+function getStationLabel(station){
+  const labels={
+    cuisine:"Cuisine principale",
+    boissons:"Boissons",
+    patisserie:"Pâtisserie"
   };
 
-  return labels[station] || station;
+  return labels[station]||station;
 }
 
-function renderOrder(order) {
-  const priority = getPriority(order);
+function renderOrder(order){
+  const priority=getPriority(order);
 
-  let action = "";
+  let action="";
 
-  if (order.status === "pending") {
-    action = `
+  if(order.status==="pending"){
+    action=`
       <button class="action-btn start-btn"
-        onclick="changeStatus(${order.id}, 'preparing')">
+        onclick="changeStatus(${order.id},'preparing')">
         ▶ Commencer préparation
       </button>
     `;
-  } else if (order.status === "preparing") {
-    action = `
+  }else if(order.status==="preparing"){
+    action=`
       <button class="action-btn ready-btn"
-        onclick="changeStatus(${order.id}, 'ready')">
+        onclick="changeStatus(${order.id},'ready')">
         ✓ Marquer prête
       </button>
     `;
-  } else {
-    action = `
+  }else{
+    action=`
       <button class="action-btn archive-btn"
         onclick="archiveOrder(${order.id})">
         Archiver la commande
@@ -549,11 +652,11 @@ function renderOrder(order) {
     `;
   }
 
-  const itemsHTML = order.items.map(item => `
+  const itemsHTML=order.items.map(item=>`
     <div class="item">
       <div>
         <div>${item.name}</div>
-        ${item.detail ? `<div class="item-detail">${item.detail}</div>` : ""}
+        ${item.detail?`<div class="item-detail">${item.detail}</div>`:""}
       </div>
       <strong>× ${item.qty}</strong>
     </div>
@@ -561,12 +664,13 @@ function renderOrder(order) {
 
   return `
     <article class="order-card ${getOrderClass(priority)}">
+
       <div class="order-top">
         <div>
           <div class="order-number">#${order.id}</div>
           <div class="order-customer">
             ${order.customer}
-            ${order.table ? " · " + order.table : ""}
+            ${order.table?" · "+order.table:""}
           </div>
         </div>
 
@@ -595,203 +699,253 @@ function renderOrder(order) {
         ${itemsHTML}
       </div>
 
-      ${order.note ? `
+      ${order.note?`
         <div class="note">
           📝 <strong>Instruction :</strong><br>
           ${order.note}
         </div>
-      ` : ""}
+      `:""}
 
       <div class="order-actions">
         ${action}
       </div>
+
     </article>
   `;
 }
 
-function renderBoard() {
-  const filter = document.getElementById("stationFilter").value;
+function renderBoard(){
+  const filter=document.getElementById("stationFilter").value;
 
-  const visibleOrders = orders.filter(order =>
-    filter === "all" || order.station === filter
+  const visibleOrders=orders.filter(order=>
+    filter==="all"||order.station===filter
   );
 
-  const statuses = ["pending", "preparing", "ready"];
+  const statuses=["pending","preparing","ready"];
 
-  statuses.forEach(status => {
-    const list = visibleOrders
-      .filter(order => order.status === status)
-      .sort((a, b) => {
-        const pa = getPriority(a);
-        const pb = getPriority(b);
+  statuses.forEach(status=>{
+    const list=visibleOrders
+      .filter(order=>order.status===status)
+      .sort((a,b)=>{
+        const pa=getPriority(a);
+        const pb=getPriority(b);
+        const score={urgent:0,warning:1,normal:2};
 
-        const score = { urgent: 0, warning: 1, normal: 2 };
-
-        if (score[pa] !== score[pb]) {
-          return score[pa] - score[pb];
+        if(score[pa]!==score[pb]){
+          return score[pa]-score[pb];
         }
 
-        return a.receivedAt - b.receivedAt;
+        return a.receivedAt-b.receivedAt;
       });
 
-    const element = document.getElementById(
-      status === "pending" ? "pendingList" :
-      status === "preparing" ? "preparingList" :
+    const element=document.getElementById(
+      status==="pending"?"pendingList":
+      status==="preparing"?"preparingList":
       "readyList"
     );
 
-    element.innerHTML = list.length
-      ? list.map(renderOrder).join("")
-      : `<div class="empty">Aucune commande dans cette colonne.</div>`;
+    element.innerHTML=list.length
+      ?list.map(renderOrder).join("")
+      :`<div class="empty">Aucune commande dans cette colonne.</div>`;
 
-    document.getElementById(status + "Count").textContent = list.length;
-    document.getElementById(status + "Badge").textContent = list.length;
+    document.getElementById(status+"Count").textContent=list.length;
+    document.getElementById(status+"Badge").textContent=list.length;
   });
 
-  document.getElementById("totalCount").textContent = visibleOrders.length;
+  document.getElementById("totalCount").textContent=visibleOrders.length;
 }
 
-function changeStatus(id, newStatus) {
-  const order = orders.find(item => item.id === id);
-  if (!order) return;
+function changeStatus(id,newStatus){
+  const order=orders.find(item=>item.id===id);
+  if(!order)return;
 
-  order.status = newStatus;
-  order.statusChangedAt = Date.now();
+  order.status=newStatus;
+  order.statusChangedAt=Date.now();
 
   renderBoard();
+  updateContinuousAlert();
 
-  if (newStatus === "ready") {
+  if(newStatus==="ready"){
     playBeep(2);
   }
 }
 
-function archiveOrder(id) {
-  const index = orders.findIndex(item => item.id === id);
-  if (index === -1) return;
+function archiveOrder(id){
+  const index=orders.findIndex(item=>item.id===id);
+  if(index===-1)return;
 
-  const confirmed = confirm(
+  const confirmed=confirm(
     `Archiver définitivement la commande #${id} de cet écran ?`
   );
 
-  if (!confirmed) return;
+  if(!confirmed)return;
 
-  orders.splice(index, 1);
+  orders.splice(index,1);
   renderBoard();
+  updateContinuousAlert();
 }
 
-function simulateNewOrder() {
-  const id = nextOrderNumber++;
+function simulateNewOrder(){
+  const id=nextOrderNumber++;
 
-  const examples = [
+  const examples=[
     {
-      customer: "Client test",
-      type: "Sur place",
-      station: "cuisine",
-      items: [
-        { qty: 1, name: "Burger classique", detail: "" },
-        { qty: 1, name: "Frites", detail: "" }
+      customer:"Client test",
+      type:"Sur place",
+      station:"cuisine",
+      items:[
+        {qty:1,name:"Burger classique",detail:""},
+        {qty:1,name:"Frites",detail:""}
       ],
-      note: "Nouvelle commande de démonstration."
+      note:"Nouvelle commande de démonstration."
     },
     {
-      customer: "Client test",
-      type: "À emporter",
-      station: "boissons",
-      items: [
-        { qty: 2, name: "Jus de mangue", detail: "Sans glace" },
-        { qty: 1, name: "Eau", detail: "50 cl" }
+      customer:"Client test",
+      type:"À emporter",
+      station:"boissons",
+      items:[
+        {qty:2,name:"Jus de mangue",detail:"Sans glace"},
+        {qty:1,name:"Eau",detail:"50 cl"}
       ],
-      note: "Préparer les boissons ensemble."
+      note:"Préparer les boissons ensemble."
     },
     {
-      customer: "Client test",
-      type: "Sur place",
-      station: "patisserie",
-      items: [
-        { qty: 1, name: "Gâteau au chocolat", detail: "" },
-        { qty: 2, name: "Tartelette", detail: "" }
+      customer:"Client test",
+      type:"Sur place",
+      station:"patisserie",
+      items:[
+        {qty:1,name:"Gâteau au chocolat",detail:""},
+        {qty:2,name:"Tartelette",detail:""}
       ],
-      note: "Nouvelle commande test."
+      note:"Nouvelle commande test."
     }
   ];
 
-  const example = examples[Math.floor(Math.random() * examples.length)];
+  const example=examples[Math.floor(Math.random()*examples.length)];
 
   orders.push({
     id,
-    customer: example.customer,
-    type: example.type,
-    table: "",
-    station: example.station,
-    status: "pending",
-    receivedAt: Date.now(),
-    dueAt: Date.now() + 12 * 60000,
-    items: example.items,
-    note: example.note,
-    urgent: false
+    customer:example.customer,
+    type:example.type,
+    table:"",
+    station:example.station,
+    status:"pending",
+    receivedAt:Date.now(),
+    dueAt:Date.now()+12*60000,
+    items:example.items,
+    note:example.note,
+    urgent:false
   });
 
   renderBoard();
   playBeep(3);
 }
 
-function playBeep(times = 1) {
-  if (!soundEnabled) return;
+let audioContext=null;
+let alertSoundInterval=null;
 
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
+function getAudioContext(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return null;
 
-    const context = new AudioContext();
+  if(!audioContext)audioContext=new AudioContextClass();
 
-    for (let i = 0; i < times; i++) {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
+  if(audioContext.state==="suspended"){
+    audioContext.resume();
+  }
 
-      oscillator.connect(gain);
-      gain.connect(context.destination);
+  return audioContext;
+}
 
-      oscillator.frequency.value = i % 2 === 0 ? 880 : 660;
-      gain.gain.setValueAtTime(0.15, context.currentTime + i * 0.22);
+function playBeep(times=1){
+  if(!soundEnabled)return;
 
-      oscillator.start(context.currentTime + i * 0.22);
-      oscillator.stop(context.currentTime + i * 0.22 + 0.12);
-    }
-  } catch (error) {
-    console.log("Son non disponible", error);
+  const context=getAudioContext();
+  if(!context)return;
+
+  for(let i=0;i<times;i++){
+    const oscillator=context.createOscillator();
+    const gain=context.createGain();
+    const startAt=context.currentTime+i*0.2;
+
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+
+    oscillator.type="sine";
+    oscillator.frequency.value=i%2===0?880:660;
+
+    gain.gain.setValueAtTime(0.0001,startAt);
+    gain.gain.exponentialRampToValueAtTime(0.18,startAt+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001,startAt+0.16);
+
+    oscillator.start(startAt);
+    oscillator.stop(startAt+0.17);
   }
 }
 
-function toggleSound() {
-  soundEnabled = !soundEnabled;
+function unlockAudio(){
+  if(!soundEnabled)return;
 
-  document.getElementById("soundBtn").textContent =
-    soundEnabled ? "🔊 Son activé" : "🔇 Son désactivé";
-
-  if (soundEnabled) playBeep(1);
+  getAudioContext();
+  updateContinuousAlert();
 }
 
-function toggleFullscreen() {
-  if (!document.fullscreenElement) {
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+
+function updateContinuousAlert(){
+  const hasUrgentOrder=orders.some(order=>
+    order.status!=="ready"&&getPriority(order)==="urgent"
+  );
+
+  document.body.classList.toggle("alert-active",hasUrgentOrder);
+
+  if(hasUrgentOrder&&soundEnabled){
+    if(!alertSoundInterval){
+      playBeep(2);
+      alertSoundInterval=setInterval(()=>playBeep(2),1600);
+    }
+  }else if(alertSoundInterval){
+    clearInterval(alertSoundInterval);
+    alertSoundInterval=null;
+  }
+}
+
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+
+  document.getElementById("soundBtn").textContent=
+    soundEnabled?"🔊 Son activé":"🔇 Son désactivé";
+
+  if(soundEnabled){
+    unlockAudio();
+    playBeep(1);
+  }else{
+    updateContinuousAlert();
+  }
+}
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
     document.documentElement.requestFullscreen?.();
     document.body.classList.add("fullscreen");
-  } else {
+  }else{
     document.exitFullscreen?.();
     document.body.classList.remove("fullscreen");
   }
 }
 
-function updateClock() {
-  document.getElementById("clock").textContent =
+function updateClock(){
+  document.getElementById("clock").textContent=
     new Date().toLocaleTimeString("fr-FR");
 }
 
-setInterval(() => {
+setInterval(()=>{
   updateClock();
   renderBoard();
-}, 1000);
+  updateContinuousAlert();
+},1000);
 
-document.addEventListener("fullscreenchange", () => {
+document.addEventListener("fullscreenchange",()=>{
   document.body.classList.toggle(
     "fullscreen",
     Boolean(document.fullscreenElement)
@@ -800,6 +954,7 @@ document.addEventListener("fullscreenchange", () => {
 
 updateClock();
 renderBoard();
+updateContinuousAlert();
 </script>
 
 </body>
