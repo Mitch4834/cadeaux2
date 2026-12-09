@@ -433,7 +433,118 @@ body {
    Demo data to be replaced with the actual information
    of the logged-in provider during integration.
 ===================================================== */
+const paramsURL = new URLSearchParams(window.location.search);
+const currentProviderId = paramsURL.get("provider");
+  /* =====================================================
+   FIREBASE CONFIGURATION
+===================================================== */
 
+const firebaseConfig = {
+  apiKey: "AIzaSyBGdtNBo1j09rRegrjy8YfsiSPNhP6HIGE",
+  authDomain: "feteetcadeau.firebaseapp.com",
+  projectId: "feteetcadeau",
+  storageBucket: "feteetcadeau.firebasestorage.app",
+  messagingSenderId: "494807499217",
+  appId: "1:494807499217:web:6723be8d6dfdaefe76a0f0",
+  measurementId: "G-FVWFL7X82X"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+  /* =====================================================
+   LISTING API
+===================================================== */
+
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbztPLd3svSIa1lrjD5sN5y-mLvlxeLujKMaGpndAAoQjS5cPJHdRyfkjDTZhLpML4Pz/exec";
+  /* =====================================================
+   LISTING API REQUEST
+===================================================== */
+
+async function listingApi(params) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(LISTING_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      ...params,
+      idToken: idToken
+    }),
+    redirect: "follow"
+  });
+
+  const raw = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch (error) {
+    throw new Error("The Listing server response could not be read.");
+  }
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || "Unable to load the business information."
+    );
+  }
+
+  return data;
+}
+  /* =====================================================
+   LOAD AUTHENTICATED PROVIDER
+===================================================== */
+
+async function loadCurrentProvider() {
+
+  if (!currentProviderId) {
+    alert("No business selected. Please return to your organizer dashboard.");
+    window.location.href = "organisateur.html";
+    return;
+  }
+
+  try {
+
+    const result = await listingApi({
+      action: "getMyProviderDetails",
+      id: currentProviderId
+    });
+
+    if (!result.provider) {
+      throw new Error("Business information not found.");
+    }
+
+    currentProvider = {
+      ...result.provider,
+      name: result.provider.Nom_Entreprise,
+      category: result.provider.Categorie
+    };
+
+    initializeSpace();
+
+  } catch (error) {
+
+    console.error("Provider loading error:", error);
+
+    alert(error.message);
+
+    window.location.href = "organisateur.html";
+
+  }
+
+}
 const DEMO_PROVIDER = {
   name: "My Business",
   category: "Catering"
@@ -908,9 +1019,21 @@ function closeSidebar() {
    To be connected to Firebase during integration.
 ===================================================== */
 
-function logout() {
+async function logout() {
 
-  alert("Logout will be connected to your Firebase account.");
+  try {
+
+    await auth.signOut();
+
+    window.location.href = "organisateur.html";
+
+  } catch (error) {
+
+    console.error("Logout error:", error);
+
+    alert("Unable to sign out. Please try again.");
+
+  }
 
 }
 
@@ -919,7 +1042,16 @@ function logout() {
    START APPLICATION
 ===================================================== */
 
-initializeSpace();
+auth.onAuthStateChanged(async (user) => {
+
+  if (!user) {
+    window.location.href = "organisateur.html";
+    return;
+  }
+
+  await loadCurrentProvider();
+
+});
 
 </script>
 
