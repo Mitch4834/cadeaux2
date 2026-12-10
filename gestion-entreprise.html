@@ -111,7 +111,39 @@ body {
   gap: 12px;
   transition: .2s;
 }
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 18px;
+}
 
+.sidebar-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 6px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  opacity: 0.65;
+}
+
+.sidebar-group .menu-item {
+  padding-left: 18px;
+}
+
+.sidebar-group .menu-item:hover {
+  background: #F1E8F6;
+  color: #712A90;
+}
+
+.sidebar-group .menu-item.active {
+  background: #712A90;
+  color: white;
+}
 .menu-item:hover {
   background: var(--light-purple);
   color: var(--purple);
@@ -1371,19 +1403,30 @@ const RESTAURANT_MODULE_GROUPS = [
 ===================================================== */
 
 let enabledRestaurantModules = [
-
   "dashboard",
   "business",
-  "menus",
+  "performance",
+  "products",
+  "categories",
+  "recipes",
+  "production",
+  "inventory",
   "orders",
-  "kitchen",
-  "order-station",
-  "reservations",
-  "tables",
+  "pos",
+  "delivery",
   "customers",
+  "loyalty",
+  "reviews",
+  "notifications",
+  "promotions",
   "staff-management",
-  "payments"
-
+  "permissions",
+  "work-schedules",
+  "payments",
+  "financial",
+  "sales-reports",
+  "stock-reports",
+  "performance-reports"
 ];
 
 
