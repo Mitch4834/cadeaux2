@@ -572,6 +572,30 @@ body {
     padding: 23px;
   }
 }
+  
+.loading-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: moduleSpin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+
+@keyframes moduleSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#saveModulesBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 </style>
 </head>
 
@@ -1627,11 +1651,15 @@ function renderModuleSettings() {
       </div>
 
       <button
-        class="settings-action"
-        onclick="saveRestaurantModules()"
-      >
-        Save Module Selection
-      </button>
+  id="saveModulesBtn"
+  class="settings-action"
+  onclick="saveRestaurantModules()"
+>
+  <span id="saveModulesSpinner" style="display:none;">
+    <span class="loading-spinner"></span>
+  </span>
+  <span id="saveModulesText">Save Module Selection</span>
+</button>
 
       <button
         class="settings-action secondary"
@@ -1692,9 +1720,19 @@ function toggleRestaurantModule(moduleId, enabled) {
 ===================================================== */
 
 
+
 async function saveRestaurantModules() {
 
+  const btn = document.getElementById("saveModulesBtn");
+  const spinner = document.getElementById("saveModulesSpinner");
+  const btnText = document.getElementById("saveModulesText");
+
   try {
+
+    // Activer le chargement
+    btn.disabled = true;
+    spinner.style.display = "inline-block";
+    btnText.textContent = "Saving...";
 
     const result = await listingApi({
       action: "saveProviderModules",
@@ -1702,20 +1740,39 @@ async function saveRestaurantModules() {
       modules: enabledRestaurantModules
     });
 
+    // Actualiser immédiatement le menu
+    renderMenu();
+
+    // Revenir au Dashboard
+    showPage("dashboard", "Dashboard");
+
     alert(
       result.message ||
-      "Modules enregistrés avec succès."
+      "Modules saved successfully."
     );
 
   } catch (error) {
 
     console.error("Module saving error:", error);
-
     alert(error.message);
+
+  } finally {
+
+    // Restaurer le bouton si la page est toujours affichée
+    const currentBtn = document.getElementById("saveModulesBtn");
+
+    if (currentBtn) {
+      currentBtn.disabled = false;
+
+      document.getElementById("saveModulesSpinner").style.display = "none";
+      document.getElementById("saveModulesText").textContent =
+        "Save Module Selection";
+    }
 
   }
 
 }
+
 
 
 
