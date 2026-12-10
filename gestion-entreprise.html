@@ -908,6 +908,31 @@ const EXTRA_MENU = [
 let currentProvider = DEMO_PROVIDER;
 
 
+/* =====================================================
+   INITIALIZE BUSINESS WORKSPACE
+===================================================== */
+
+function initializeSpace() {
+
+  const providerName = document.getElementById("providerName");
+  const providerCategory = document.getElementById("providerCategory");
+
+  if (providerName) {
+    providerName.textContent = currentProvider.name || "My Business";
+  }
+
+  if (providerCategory) {
+    providerCategory.textContent =
+      CATEGORY_NAMES[currentProvider.category] ||
+      currentProvider.category ||
+      "";
+  }
+
+  renderMenu();
+
+  showPage("dashboard", "Dashboard");
+}
+
 function renderMenu() {
 
   const menuContainer = document.getElementById("sidebarMenu");
