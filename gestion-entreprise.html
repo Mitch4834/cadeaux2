@@ -952,6 +952,66 @@ function initializeSpace() {
 
 
 /* =====================================================
+   PAGE NAVIGATION
+===================================================== */
+
+function showPage(pageId, pageTitle) {
+
+  const mainContent = document.getElementById("mainContent");
+  const topbarTitle = document.getElementById("topbarTitle");
+
+  if (!mainContent) {
+    console.error("Main content container not found.");
+    return;
+  }
+
+  if (topbarTitle) {
+    topbarTitle.textContent = pageTitle;
+  }
+
+  document.querySelectorAll(".menu-item").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  const activeItem = document.getElementById("menu-" + pageId);
+
+  if (activeItem) {
+    activeItem.classList.add("active");
+  }
+
+  if (pageId === "dashboard") {
+    mainContent.innerHTML = renderDashboard();
+  } else {
+    mainContent.innerHTML = renderModule(pageId, pageTitle);
+  }
+
+  if (typeof closeSidebar === "function") {
+    closeSidebar();
+  }
+}
+
+
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+function renderDashboard() {
+
+  return `
+    <div class="page-heading">
+      <h1>Welcome to ${escapeHTML(currentProvider.name || "My Business")}</h1>
+      <p>Manage your business activities from one place.</p>
+    </div>
+
+    <div class="panel">
+      <div class="big-icon">📊</div>
+      <h2>Business Dashboard</h2>
+      <p>Your business management workspace is ready.</p>
+      <p><strong>Dashboard under development</strong></p>
+    </div>
+  `;
+}
+/* =====================================================
    DYNAMIC MENU DISPLAY
 ===================================================== */
 
