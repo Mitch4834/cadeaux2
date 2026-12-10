@@ -737,7 +737,7 @@ const CATEGORY_NAMES = {
   "Photography & Video": "Photography & Video",
   "Decoration & Flowers": "Decoration & Flowers",
   "Catering": "Catering",
-  "Cakes & Bakery": "Cakes & Bakery",
+ "Bakeries and Cakes": "Bakeries and Cakes",
   "Music & DJs": "Music & DJs",
   "Beauty & Makeup": "Beauty & Makeup",
   "Event Planning": "Event Planning",
@@ -809,7 +809,7 @@ const CATEGORY_MENUS = {
     {id:"gallery",label:"Photo Gallery",icon:"🖼️"}
   ],
 
-  "Cakes & Bakery": [
+ "Bakeries and Cakes": [
     {id:"creations",label:"My Creations",icon:"🎂"},
     {id:"catalog",label:"Product Catalog",icon:"📚"},
     {id:"orders",label:"Orders",icon:"🛒"},
@@ -907,7 +907,9 @@ const EXTRA_MENU = [
 
 let currentProvider = DEMO_PROVIDER;
 
+
 function renderMenu() {
+
   const menuContainer = document.getElementById("sidebarMenu");
 
   if (!menuContainer) {
@@ -915,6 +917,49 @@ function renderMenu() {
     return;
   }
 
+  // Special menu for Bakeries and Cakes
+  if (currentProvider?.category === "Bakeries and Cakes") {
+
+    let html = "";
+
+    RESTAURANT_MODULE_GROUPS.forEach(group => {
+
+      const visibleModules = group.modules.filter(module =>
+        enabledRestaurantModules.includes(module.id)
+      );
+
+      if (visibleModules.length === 0) return;
+
+      html += `
+        <div class="sidebar-group">
+
+          <div class="sidebar-group-title">
+            <span>${group.icon}</span>
+            <span>${group.name}</span>
+          </div>
+
+          ${visibleModules.map(module => `
+            <button
+              class="menu-item"
+              id="menu-${module.id}"
+              onclick="showPage('${module.id}','${module.name.replace(/'/g, "\\'")}')"
+            >
+              <span class="menu-icon">${module.icon}</span>
+              <span>${module.name}</span>
+            </button>
+          `).join("")}
+
+        </div>
+      `;
+
+    });
+
+    menuContainer.innerHTML = html;
+
+    return;
+  }
+
+  // Standard menu for other provider categories
   const category = currentProvider?.category || "";
   const categoryItems = CATEGORY_MENUS[category] || [];
 
@@ -927,27 +972,13 @@ function renderMenu() {
   menuContainer.innerHTML = allItems.map(item => `
     <button
       class="menu-item"
-      onclick="showPage('${item.id}', '${item.label.replace(/'/g, "\\'")}')"
       id="menu-${item.id}"
+      onclick="showPage('${item.id}', '${item.label.replace(/'/g, "\\'")}')"
     >
       <span class="menu-icon">${item.icon}</span>
       <span>${item.label}</span>
     </button>
   `).join("");
-}
-
-function initializeSpace() {
-
-  document.getElementById("providerName").textContent =
-    currentProvider.name;
-
-  document.getElementById("providerCategory").textContent =
-    CATEGORY_NAMES[currentProvider.category] ||
-    currentProvider.category;
-
-  renderMenu();
-
-  showPage("dashboard", "Dashboard");
 }
 
 
