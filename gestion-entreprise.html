@@ -670,7 +670,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyEQ9EVDDJmAlv4i4xNXRzIsk2n2m7slRb9eLjR3cANbATqlHff6e9zaqZdxO-la_dp/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyoThLLvr31Orj7fAjDPiZvVWEpV513PcKPSFZP4kAf2_vh0ad8BCjGqDgTMJuo6iw/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -759,13 +759,31 @@ async function loadCurrentProvider() {
       throw new Error("Business information not found.");
     }
 
-    currentProvider = {
-      ...result.provider,
-      name: result.provider.Nom_Entreprise,
-      category: result.provider.Categorie
-    };
+    
+currentProvider = {
+  ...result.provider,
+  name: result.provider.Nom_Entreprise,
+  category: result.provider.Categorie
+};
 
-    initializeSpace();
+// Load saved modules
+if (result.provider.Modules_Actifs) {
+
+  enabledRestaurantModules =
+    result.provider.Modules_Actifs
+      .split(",")
+      .map(module => module.trim())
+      .filter(Boolean);
+
+  // Dashboard must always remain enabled
+  if (!enabledRestaurantModules.includes("dashboard")) {
+    enabledRestaurantModules.unshift("dashboard");
+  }
+
+}
+
+initializeSpace();
+
 
   } catch (error) {
 
@@ -1222,17 +1240,22 @@ function renderModule(pageId, pageTitle) {
 }
 
 
+
+
+
 /* =====================================================
-   RESTAURANT SETTINGS PAGE
+   BUSINESS SETTINGS PAGE
 ===================================================== */
 
 function renderSettings() {
 
+  const businessName = currentProvider?.name || "My Business";
+
   return `
 
     <div class="page-heading">
-      <h1>Restaurant Settings</h1>
-      <p>Manage your restaurant configuration and administration.</p>
+      <h1>Business Settings</h1>
+      <p>Manage the configuration and administration of ${escapeHTML(businessName)}.</p>
     </div>
 
     <div class="settings-section">
@@ -1240,7 +1263,7 @@ function renderSettings() {
       <h2 class="settings-section-title">Business Configuration</h2>
 
       <p class="settings-section-description">
-        Configure your restaurant information and professional account.
+        Configure your business information and professional account.
       </p>
 
       <div class="settings-grid">
@@ -1263,7 +1286,7 @@ function renderSettings() {
             <div class="settings-card-icon">🧩</div>
             <div>
               <h3>Module Management</h3>
-              <p>Add, activate, deactivate and organize your modules.</p>
+              <p>Activate, deactivate and organize your workspace modules.</p>
             </div>
           </div>
           <button class="settings-action" onclick="openSettingsSection('modules')">
@@ -1316,19 +1339,22 @@ function renderSettings() {
 
     <div class="settings-notice">
       <strong>Important:</strong>
-      Only the restaurant owner will be able to manage modules
-      and change the main business configuration.
+      Access to business configuration and module management
+      should be restricted to authorized administrators.
     </div>
 
   `;
 }
 
 
+
+
+
+
+
 /* =====================================================
-   SETTINGS NAVIGATION
+   OPEN SETTINGS SECTION
 ===================================================== */
-
-
 
 function openSettingsSection(section) {
 
@@ -1343,34 +1369,54 @@ function openSettingsSection(section) {
   }
 
   const sections = {
-    staff: "Staff & Permissions",
-    notifications: "Notifications",
-    security: "Account & Security"
+    staff: {
+      title: "Staff & Permissions",
+      description: "Manage employees, roles and business access."
+    },
+    notifications: {
+      title: "Notifications",
+      description: "Configure your business notification preferences."
+    },
+    security: {
+      title: "Account & Security",
+      description: "Manage account access and security settings."
+    }
   };
 
-  const title = sections[section];
+  const selectedSection = sections[section];
 
-  if (!title) return;
+  if (!selectedSection) return;
 
   document.getElementById("mainContent").innerHTML = `
+
     <div class="page-heading">
-      <h1>${title}</h1>
-      <p>Configure your restaurant settings.</p>
+      <h1>${selectedSection.title}</h1>
+      <p>${selectedSection.description}</p>
     </div>
 
     <div class="panel module-placeholder">
+
       <div class="big-icon">⚙️</div>
-      <h2>${title}</h2>
-      <p>This settings section will be developed in the next steps.</p>
-      <button class="settings-action"
-        onclick="showPage('settings','Settings')">
+
+      <h2>${selectedSection.title}</h2>
+
+      <p>This settings section is under development.</p>
+
+      <button
+        class="settings-action"
+        onclick="showPage('settings','Settings')"
+      >
         ← Back to Settings
       </button>
+
     </div>
+
   `;
 
-  document.getElementById("topbarTitle").textContent = title;
+  document.getElementById("topbarTitle").textContent =
+    selectedSection.title;
 }
+
 
 
 /* =====================================================
@@ -1607,7 +1653,18 @@ function renderModuleSettings() {
    TOGGLE RESTAURANT MODULE
 ===================================================== */
 
+
+/* =====================================================
+   TOGGLE BUSINESS MODULE
+===================================================== */
+
 function toggleRestaurantModule(moduleId, enabled) {
+
+  if (moduleId === "dashboard") {
+    alert("The Dashboard module cannot be disabled.");
+    renderModuleSettings();
+    return;
+  }
 
   if (enabled) {
 
@@ -1622,21 +1679,44 @@ function toggleRestaurantModule(moduleId, enabled) {
 
   }
 
+  renderModuleSettings();
 }
+
+
+
+
 
 
 /* =====================================================
-   SAVE MODULE SELECTION
+   SAVE BUSINESS MODULES
 ===================================================== */
 
-function saveRestaurantModules() {
 
-  alert(
-    "Your module selection has been updated temporarily.\\n\\n" +
-    "Database integration will be added in the next step."
-  );
+async function saveRestaurantModules() {
+
+  try {
+
+    const result = await listingApi({
+      action: "saveProviderModules",
+      id: currentProviderId,
+      modules: enabledRestaurantModules
+    });
+
+    alert(
+      result.message ||
+      "Modules enregistrés avec succès."
+    );
+
+  } catch (error) {
+
+    console.error("Module saving error:", error);
+
+    alert(error.message);
+
+  }
 
 }
+
 
 
 
