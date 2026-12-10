@@ -452,9 +452,9 @@ googleButton.addEventListener("click", async () => {
   try {
     googleButton.disabled = true;
 
-    if (auth.currentUser) {
-      await auth.signOut();
-    }
+    googleProvider.setCustomParameters({
+      prompt: "select_account"
+    });
 
     await auth.signInWithPopup(googleProvider);
 
@@ -496,15 +496,16 @@ acceptButton.addEventListener("click", async () => {
         result.message || "Unable to accept the ownership invitation."
       );
     }
+statusMessage.className = "status success";
+statusMessage.textContent =
+  "Congratulations! You are now the owner of " +
+  (result.providerName || invitationData.name) +
+  ". Redirecting to your dashboard...";
 
-    statusMessage.className = "status info";
-    statusMessage.textContent =
-      "Congratulations! You are now the owner of " +
-      (result.providerName || invitationData.name) + ".";
+acceptButton.textContent = "Ownership Accepted";
+googleButton.disabled = true;
 
-    acceptButton.textContent = "Ownership Accepted";
-
-    googleButton.disabled = true;
+window.location.href = "organisateur.html";
 
   } catch (error) {
     statusMessage.className = "status error";
