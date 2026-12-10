@@ -1232,6 +1232,60 @@ async function approveProviderAdmin(id) {
   }
 
 }
+  
+/* =====================================================
+   TRANSFÉRER UN PRESTATAIRE À SON PROPRIÉTAIRE
+===================================================== */
+
+async function sendProviderTransfer(providerId) {
+
+  const emailInvitation = prompt(
+    "Entre l'adresse e-mail du futur propriétaire :"
+  );
+
+  if (emailInvitation === null) return;
+
+  const email = emailInvitation.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert("Veuillez saisir une adresse e-mail valide.");
+    return;
+  }
+
+  if (!confirm(
+    "Envoyer une invitation de transfert à " + email + " ?"
+  )) {
+    return;
+  }
+
+  try {
+
+    const result = await providerApiRequest(
+      "sendProviderInvitation",
+      {
+        id: providerId,
+        emailInvitation: email
+      }
+    );
+
+    alert(
+      result.message ||
+      "L'invitation de transfert a été envoyée avec succès."
+    );
+
+    await loadProviders();
+
+  } catch (error) {
+
+    alert(
+      error.message ||
+      "Impossible d'envoyer l'invitation de transfert."
+    );
+
+  }
+
+}
+
   /* =====================================================
    SUSPENDRE OU REFUSER UN PRESTATAIRE
 ===================================================== */
@@ -1368,6 +1422,26 @@ function renderProviders() {
 
     let actions = "";
 
+let transferAction = "";
+
+if (
+  String(item.Type_Gestion || "").trim().toUpperCase() ===
+  "ADMIN_TEMPORAIRE"
+) {
+
+  transferAction = `
+    <div class="actions">
+      <button
+        class="master-button"
+        onclick="sendProviderTransfer('${id}')"
+      >
+        Transférer au propriétaire
+      </button>
+    </div>
+  `;
+
+}
+
     if (normalizedStatus === "en attente") {
 
       actions = `
@@ -1435,6 +1509,7 @@ function renderProviders() {
         </div>
 
         ${actions}
+${transferAction}
 
       </article>
     `;
