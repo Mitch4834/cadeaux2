@@ -988,14 +988,20 @@ function renderMenu() {
       if (visibleModules.length === 0) return;
 
       html += `
-        <div class="sidebar-group">
+      <div class="sidebar-group">
 
-          <div class="sidebar-group-title">
-            <span>${group.icon}</span>
-            <span>${group.name}</span>
-          </div>
+  <button
+    type="button"
+    class="sidebar-group-title"
+    onclick="toggleMenuGroup('${group.id}')"
+  >
+    <span>${group.icon}</span>
+    <span>${group.name}</span>
+    <span class="group-arrow">▼</span>
+  </button>
 
-          ${visibleModules.map(module => `
+  <div class="sidebar-group-content" id="group-${group.id}">
+    ${visibleModules.map(module => `
             <button
               class="menu-item"
               id="menu-${module.id}"
@@ -1004,9 +1010,10 @@ function renderMenu() {
               <span class="menu-icon">${module.icon}</span>
               <span>${module.name}</span>
             </button>
-          `).join("")}
+            `).join("")}
+  </div>
 
-        </div>
+</div>
       `;
 
     });
