@@ -1107,11 +1107,21 @@ function renderSettings() {
    SETTINGS NAVIGATION
 ===================================================== */
 
+
+
 function openSettingsSection(section) {
 
+  if (section === "general") {
+    renderGeneralSettings();
+    return;
+  }
+
+  if (section === "modules") {
+    renderModuleSettings();
+    return;
+  }
+
   const sections = {
-    general: "General Settings",
-    modules: "Module Management",
     staff: "Staff & Permissions",
     notifications: "Notifications",
     security: "Account & Security"
@@ -1121,9 +1131,7 @@ function openSettingsSection(section) {
 
   if (!title) return;
 
-  const content = document.getElementById("mainContent");
-
-  content.innerHTML = `
+  document.getElementById("mainContent").innerHTML = `
     <div class="page-heading">
       <h1>${title}</h1>
       <p>Configure your restaurant settings.</p>
@@ -1133,15 +1141,405 @@ function openSettingsSection(section) {
       <div class="big-icon">⚙️</div>
       <h2>${title}</h2>
       <p>This settings section will be developed in the next steps.</p>
-      <button class="settings-action" onclick="showPage('settings','Settings')">
+      <button class="settings-action"
+        onclick="showPage('settings','Settings')">
         ← Back to Settings
       </button>
     </div>
   `;
 
   document.getElementById("topbarTitle").textContent = title;
+}
+
+
+/* =====================================================
+   RESTAURANT MODULE CONFIGURATION
+===================================================== */
+
+
+const RESTAURANT_MODULE_GROUPS = [
+  {
+    id: "overview",
+    name: "Bakery Overview",
+    icon: "📊",
+    modules: [
+      {id:"dashboard",name:"Dashboard",icon:"📊"},
+      {id:"business",name:"Bakery Profile",icon:"🏢"},
+      {id:"performance",name:"Performance Overview",icon:"📈"}
+    ]
+  },
+  {
+    id: "operations",
+    name: "Bakery Operations",
+    icon: "🥐",
+    modules: [
+      {id:"products",name:"Products & Cakes",icon:"🎂"},
+      {id:"categories",name:"Product Categories",icon:"📂"},
+      {id:"recipes",name:"Recipes & Ingredients",icon:"📖"},
+      {id:"production",name:"Production Planning",icon:"👨‍🍳"},
+      {id:"inventory",name:"Inventory Management",icon:"📦"},
+      {id:"orders",name:"Orders Management",icon:"🛒"},
+      {id:"pos",name:"Point of Sale",icon:"💳"},
+      {id:"delivery",name:"Delivery Management",icon:"🚚"}
+    ]
+  },
+  {
+    id: "customers",
+    name: "Customer Relations",
+    icon: "👥",
+    modules: [
+      {id:"customers",name:"Customers",icon:"👥"},
+      {id:"loyalty",name:"Loyalty Program",icon:"🎁"},
+      {id:"reviews",name:"Reviews & Ratings",icon:"⭐"},
+      {id:"notifications",name:"Customer Notifications",icon:"🔔"},
+      {id:"promotions",name:"Promotions & Marketing",icon:"📢"}
+    ]
+  },
+  {
+    id: "staff",
+    name: "Staff & Administration",
+    icon: "🧑‍💼",
+    modules: [
+      {id:"staff-management",name:"Staff Management",icon:"👥"},
+      {id:"permissions",name:"Roles & Permissions",icon:"🔐"},
+      {id:"work-schedules",name:"Work Schedules",icon:"📅"}
+    ]
+  },
+  {
+    id: "finance",
+    name: "Finance & Reports",
+    icon: "💰",
+    modules: [
+      {id:"payments",name:"Payments",icon:"💳"},
+      {id:"financial",name:"Financial Management",icon:"💰"},
+      {id:"sales-reports",name:"Sales Reports",icon:"📊"},
+      {id:"stock-reports",name:"Stock Reports",icon:"📦"},
+      {id:"performance-reports",name:"Performance Reports",icon:"📈"}
+    ]
+  }
+];
+
+
+
+/* =====================================================
+   DEFAULT ENABLED MODULES
+===================================================== */
+
+let enabledRestaurantModules = [
+
+  "dashboard",
+  "business",
+  "menus",
+  "orders",
+  "kitchen",
+  "order-station",
+  "reservations",
+  "tables",
+  "customers",
+  "staff-management",
+  "payments"
+
+];
+
+
+/* =====================================================
+   RENDER MODULE MANAGEMENT
+===================================================== */
+
+function renderModuleSettings() {
+
+  document.getElementById("topbarTitle").textContent =
+    "Module Management";
+
+  let html = `
+
+    <div class="page-heading">
+      <h1>Module Management</h1>
+      <p>
+        Customize your restaurant workspace by activating
+        or deactivating the modules you need.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Available Modules</h2>
+      <p>
+        Select the modules you want to display in your restaurant dashboard.
+      </p>
+    </div>
+
+  `;
+
+  RESTAURANT_MODULE_GROUPS.forEach(group => {
+
+    html += `
+
+      <div class="settings-section">
+
+        <h2 class="settings-section-title">
+          ${group.icon} ${group.name}
+        </h2>
+
+        <div class="settings-grid">
+
+    `;
+
+    group.modules.forEach(module => {
+
+      const checked = enabledRestaurantModules.includes(module.id);
+
+      html += `
+
+        <div class="settings-card">
+
+          <div class="settings-card-header">
+
+            <div class="settings-card-icon">
+              ${module.icon}
+            </div>
+
+            <div>
+              <h3>${module.name}</h3>
+              <p>
+                ${checked ? "Module currently active" : "Module currently inactive"}
+              </p>
+            </div>
+
+          </div>
+
+          <label style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-size:13px;
+            cursor:pointer;
+          ">
+
+            <input
+              type="checkbox"
+              ${checked ? "checked" : ""}
+              onchange="toggleRestaurantModule('${module.id}',this.checked)"
+            >
+
+            <span>Enable this module</span>
+
+          </label>
+
+        </div>
+
+      `;
+
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+
+  });
+
+  html += `
+
+    <div class="panel">
+
+      <div class="settings-notice">
+        Module selections are currently temporary.
+        They will be saved to the restaurant database
+        in a later integration step.
+      </div>
+
+      <button
+        class="settings-action"
+        onclick="saveRestaurantModules()"
+      >
+        Save Module Selection
+      </button>
+
+      <button
+        class="settings-action secondary"
+        onclick="showPage('settings','Settings')"
+      >
+        Back to Settings
+      </button>
+
+    </div>
+
+  `;
+
+  document.getElementById("mainContent").innerHTML = html;
 
 }
+
+
+/* =====================================================
+   TOGGLE RESTAURANT MODULE
+===================================================== */
+
+function toggleRestaurantModule(moduleId, enabled) {
+
+  if (enabled) {
+
+    if (!enabledRestaurantModules.includes(moduleId)) {
+      enabledRestaurantModules.push(moduleId);
+    }
+
+  } else {
+
+    enabledRestaurantModules =
+      enabledRestaurantModules.filter(id => id !== moduleId);
+
+  }
+
+}
+
+
+/* =====================================================
+   SAVE MODULE SELECTION
+===================================================== */
+
+function saveRestaurantModules() {
+
+  alert(
+    "Your module selection has been updated temporarily.\\n\\n" +
+    "Database integration will be added in the next step."
+  );
+
+}
+
+
+
+/* =====================================================
+   GENERAL BUSINESS SETTINGS
+===================================================== */
+
+function renderGeneralSettings() {
+
+  const provider = currentProvider || {};
+
+  document.getElementById("topbarTitle").textContent =
+    "General Settings";
+
+  document.getElementById("mainContent").innerHTML = `
+
+    <div class="page-heading">
+      <h1>General Settings</h1>
+      <p>Manage your restaurant's basic information.</p>
+    </div>
+
+    <div class="panel">
+
+      <form class="settings-form" id="generalSettingsForm">
+
+        <div class="settings-field">
+          <label for="settingBusinessName">Business Name</label>
+          <input
+            id="settingBusinessName"
+            type="text"
+            value="${escapeHTML(provider.name || "")}"
+            required
+          >
+        </div>
+
+        <div class="settings-field">
+          <label for="settingCategory">Business Category</label>
+          <input
+            id="settingCategory"
+            type="text"
+            value="${escapeHTML(provider.category || "")}"
+            readonly
+          >
+        </div>
+
+        <div class="settings-field">
+          <label for="settingPhone">Phone Number</label>
+          <input
+            id="settingPhone"
+            type="tel"
+            value="${escapeHTML(provider.Telephone || provider.Tel || "")}"
+          >
+        </div>
+
+        <div class="settings-field">
+          <label for="settingEmail">Email Address</label>
+          <input
+            id="settingEmail"
+            type="email"
+            value="${escapeHTML(provider.Email || provider.Courriel || "")}"
+          >
+        </div>
+
+        <div class="settings-field full">
+          <label for="settingAddress">Business Address</label>
+          <input
+            id="settingAddress"
+            type="text"
+            value="${escapeHTML(provider.Adresse || provider.Address || "")}"
+          >
+        </div>
+
+        <div class="settings-field full">
+          <label for="settingDescription">Business Description</label>
+          <textarea
+            id="settingDescription"
+            rows="4"
+          >${escapeHTML(provider.Description || "")}</textarea>
+        </div>
+
+        <div class="settings-field full">
+          <div class="settings-notice">
+            Changes are not saved yet. Database integration will be added
+            in the next development step.
+          </div>
+        </div>
+
+        <div class="settings-field full">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button"
+              class="settings-action"
+              onclick="previewGeneralSettings()">
+              Preview Changes
+            </button>
+
+            <button type="button"
+              class="settings-action secondary"
+              onclick="showPage('settings','Settings')">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+
+  `;
+}
+
+
+/* =====================================================
+   PREVIEW GENERAL SETTINGS
+===================================================== */
+
+function previewGeneralSettings() {
+
+  const name = document.getElementById("settingBusinessName").value.trim();
+
+  const phone = document.getElementById("settingPhone").value.trim();
+
+  if (!name) {
+    alert("Please enter your business name.");
+    return;
+  }
+
+  alert(
+    "Preview ready!\\n\\n" +
+    "Business Name: " + name + "\\n" +
+    "Phone: " + phone + "\\n\\n" +
+    "Database saving will be connected in the next step."
+  );
+
+}
+
 
 /* =====================================================
    MOBILE MENU
