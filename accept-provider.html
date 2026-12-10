@@ -347,11 +347,11 @@
   measurementId: "G-FVWFL7X82X"
 };
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
+const ownershipApp = firebase.apps.find(
+  app => app.name === "ownershipClaim"
+) || firebase.initializeApp(firebaseConfig, "ownershipClaim");
 
-const auth = firebase.auth();
+const auth = ownershipApp.auth();
     const PROVIDER_API_URL = "https://script.google.com/macros/s/AKfycbwFYSLNkiP3SpQQbTFnknxHRy12ZnYRNOHChuWPriTdXS3a4IvFb6sb2feVDqzB_CM/exec";
     const invitationToken = new URLSearchParams(window.location.search).get("token");
 
