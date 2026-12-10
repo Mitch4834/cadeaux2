@@ -907,6 +907,35 @@ const EXTRA_MENU = [
 
 let currentProvider = DEMO_PROVIDER;
 
+function renderMenu() {
+  const menuContainer = document.getElementById("sidebarMenu");
+
+  if (!menuContainer) {
+    console.error("Sidebar menu container not found.");
+    return;
+  }
+
+  const category = currentProvider?.category || "";
+  const categoryItems = CATEGORY_MENUS[category] || [];
+
+  const allItems = [
+    ...COMMON_MENU,
+    ...categoryItems,
+    ...EXTRA_MENU
+  ];
+
+  menuContainer.innerHTML = allItems.map(item => `
+    <button
+      class="menu-item"
+      onclick="showPage('${item.id}', '${item.label.replace(/'/g, "\\'")}')"
+      id="menu-${item.id}"
+    >
+      <span class="menu-icon">${item.icon}</span>
+      <span>${item.label}</span>
+    </button>
+  `).join("");
+}
+
 function initializeSpace() {
 
   document.getElementById("providerName").textContent =
