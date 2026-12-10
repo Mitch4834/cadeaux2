@@ -130,7 +130,34 @@ body {
   letter-spacing: 0.6px;
   opacity: 0.65;
 }
+.sidebar-group-title {
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
 
+.sidebar-group-content {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 8px;
+}
+
+.sidebar-group-content.open {
+  display: flex;
+}
+
+.group-arrow {
+  margin-left: auto;
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-group.expanded .group-arrow {
+  transform: rotate(180deg);
+}
 .sidebar-group .menu-item {
   padding-left: 18px;
 }
@@ -1044,7 +1071,17 @@ function renderMenu() {
     </button>
   `).join("");
 }
+function toggleMenuGroup(groupId) {
 
+  const content = document.getElementById("group-" + groupId);
+  const group = content?.closest(".sidebar-group");
+
+  if (!content || !group) return;
+
+  const isOpen = content.classList.toggle("open");
+
+  group.classList.toggle("expanded", isOpen);
+}
 
 /* =====================================================
    PAGE NAVIGATION
