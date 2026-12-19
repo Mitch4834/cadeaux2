@@ -1399,82 +1399,107 @@ function renderModule(pageId, pageTitle) {
 }
 
 
+
 function renderKitchenDisplay() {
-  setTimeout(updateKitchenClock, 0);
+  setTimeout(() => {
+    updateKitchenClock();
+  }, 0);
 
   return `
     <div class="kitchen-display">
 
-      <div class="kitchen-header">
-        <div>
-          <h2>Kitchen Display</h2>
-          <p>Real-time order management</p>
+      <header class="kds-topbar">
+        <div class="kds-brand">
+          <div class="kds-logo">🍳</div>
+          <div>
+            <h1>KITCHEN DISPLAY</h1>
+            <small>Party & Gift · Order Management</small>
+          </div>
         </div>
 
-        <div class="kitchen-header-actions">
-          <span id="kitchenClock">--:--:--</span>
-
-          <button type="button" id="kitchenSoundToggle">
-            Sound Off
+        <div class="kds-header-right">
+          <button class="kds-control-btn" id="kdsSoundBtn">
+            🔊 Sound On
           </button>
 
-          <button type="button" onclick="toggleKitchenFullscreen()">
-            Full Screen
+          <button class="kds-control-btn"
+            onclick="toggleKitchenFullscreen()">
+            ⛶ Full Screen
           </button>
+
+          <div class="kds-clock" id="kitchenClock">
+            00:00:00
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div class="kitchen-station-filter">
-        <label for="kitchenStationFilter">Station:</label>
+      <section class="kds-toolbar">
+
+        <div class="kds-stats">
+
+          <div class="kds-stat">
+            <span>Pending</span>
+            <strong id="kitchenPending">0</strong>
+          </div>
+
+          <div class="kds-stat">
+            <span>In Preparation</span>
+            <strong id="kitchenPreparing">0</strong>
+          </div>
+
+          <div class="kds-stat">
+            <span>Ready</span>
+            <strong id="kitchenReady">0</strong>
+          </div>
+
+          <div class="kds-stat">
+            <span>Total Active</span>
+            <strong id="kitchenTotal">0</strong>
+          </div>
+
+        </div>
 
         <select id="kitchenStationFilter">
           <option value="all">All Stations</option>
-          <option value="main-kitchen">Main Kitchen</option>
-          <option value="drinks">Drinks</option>
-          <option value="pastry">Pastry</option>
+          <option value="cuisine">Main Kitchen</option>
+          <option value="boissons">Drinks</option>
+          <option value="patisserie">Pastry</option>
         </select>
-      </div>
 
-      <div class="kitchen-stats">
-        <div class="kitchen-stat">
-          <span>Pending</span>
-          <strong id="kitchenPending">0</strong>
-        </div>
+      </section>
 
-        <div class="kitchen-stat">
-          <span>Preparing</span>
-          <strong id="kitchenPreparing">0</strong>
-        </div>
+      <main class="kds-board">
 
-        <div class="kitchen-stat">
-          <span>Ready</span>
-          <strong id="kitchenReady">0</strong>
-        </div>
-
-        <div class="kitchen-stat">
-          <span>Total Active</span>
-          <strong id="kitchenTotal">0</strong>
-        </div>
-      </div>
-
-      <div class="kitchen-board">
-
-        <section class="kitchen-column">
-          <h3>Pending Orders</h3>
-          <div id="kitchenPendingOrders"></div>
+        <section class="kds-column pending">
+          <div class="kds-column-header">
+            <h2>⚪ PENDING</h2>
+            <span class="count" id="kitchenPendingBadge">0</span>
+          </div>
+          <div class="kds-order-list" id="kitchenPendingOrders"></div>
         </section>
 
-        <section class="kitchen-column">
-          <h3>In Preparation</h3>
-          <div id="kitchenPreparingOrders"></div>
+        <section class="kds-column preparing">
+          <div class="kds-column-header">
+            <h2>🟡 IN PREPARATION</h2>
+            <span class="count" id="kitchenPreparingBadge">0</span>
+          </div>
+          <div class="kds-order-list" id="kitchenPreparingOrders"></div>
         </section>
 
-        <section class="kitchen-column">
-          <h3>Ready Orders</h3>
-          <div id="kitchenReadyOrders"></div>
+        <section class="kds-column ready">
+          <div class="kds-column-header">
+            <h2>🟢 READY</h2>
+            <span class="count" id="kitchenReadyBadge">0</span>
+          </div>
+          <div class="kds-order-list" id="kitchenReadyOrders"></div>
         </section>
 
+      </main>
+
+      <div class="kds-footer">
+        Kitchen Display · Party & Gift
       </div>
+
     </div>
   `;
 }
