@@ -1398,43 +1398,61 @@ function renderModule(pageId, pageTitle) {
     `;
 }
 
+
 function renderKitchenDisplay() {
   setTimeout(updateKitchenClock, 0);
+
   return `
     <div class="kitchen-display">
 
       <div class="kitchen-header">
         <div>
           <h2>Kitchen Display</h2>
-          <p>Suivi des commandes en cuisine</p>
+          <p>Real-time order management</p>
         </div>
 
         <div class="kitchen-header-actions">
           <span id="kitchenClock">--:--:--</span>
+
+          <button type="button" id="kitchenSoundToggle">
+            Sound Off
+          </button>
+
           <button type="button" onclick="toggleKitchenFullscreen()">
-            Plein écran
+            Full Screen
           </button>
         </div>
       </div>
 
+      <div class="kitchen-station-filter">
+        <label for="kitchenStationFilter">Station:</label>
+
+        <select id="kitchenStationFilter">
+          <option value="all">All Stations</option>
+          <option value="main-kitchen">Main Kitchen</option>
+          <option value="drinks">Drinks</option>
+          <option value="pastry">Pastry</option>
+        </select>
+      </div>
+
       <div class="kitchen-stats">
         <div class="kitchen-stat">
-          <span>En attente</span>
+          <span>Pending</span>
           <strong id="kitchenPending">0</strong>
         </div>
 
         <div class="kitchen-stat">
-          <span>En préparation</span>
+          <span>Preparing</span>
           <strong id="kitchenPreparing">0</strong>
         </div>
 
         <div class="kitchen-stat">
-          <span>Prêtes</span>
+          <span>Ready</span>
           <strong id="kitchenReady">0</strong>
         </div>
 
         <div class="kitchen-stat">
-          <span>Total actif</span>
+          <span>Total Active</span>
           <strong id="kitchenTotal">0</strong>
         </div>
       </div>
@@ -1442,26 +1460,25 @@ function renderKitchenDisplay() {
       <div class="kitchen-board">
 
         <section class="kitchen-column">
-          <h3>À préparer</h3>
+          <h3>Pending Orders</h3>
           <div id="kitchenPendingOrders"></div>
         </section>
 
         <section class="kitchen-column">
-          <h3>En préparation</h3>
+          <h3>In Preparation</h3>
           <div id="kitchenPreparingOrders"></div>
         </section>
 
         <section class="kitchen-column">
-          <h3>Prêtes</h3>
+          <h3>Ready Orders</h3>
           <div id="kitchenReadyOrders"></div>
         </section>
 
       </div>
     </div>
   `;
-    
 }
-  
+
 function updateKitchenClock() {
   const clock = document.getElementById("kitchenClock");
 
