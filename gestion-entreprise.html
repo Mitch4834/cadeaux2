@@ -596,6 +596,137 @@ body {
   cursor: not-allowed;
 }
 
+/* =========================================
+   KITCHEN DISPLAY
+========================================= */
+
+.kitchen-display {
+  background: #FAF7FC;
+  color: #35213D;
+  padding: 20px;
+  border-radius: 14px;
+  min-height: 75vh;
+}
+
+.kitchen-display .kitchen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.kitchen-display .kitchen-header h2 {
+  margin: 0;
+  color: #712A90;
+  font-size: 25px;
+}
+
+.kitchen-display .kitchen-header p {
+  margin: 6px 0 0;
+  color: #75677B;
+}
+
+.kitchen-display .kitchen-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kitchen-display #kitchenClock {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.kitchen-display button {
+  background: #712A90;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.kitchen-display .kitchen-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kitchen-display .kitchen-stat {
+  background: white;
+  border: 1px solid #E8DDEC;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(53, 33, 61, 0.05);
+}
+
+.kitchen-display .kitchen-stat span {
+  color: #75677B;
+  font-size: 13px;
+}
+
+.kitchen-display .kitchen-stat strong {
+  color: #712A90;
+  font-size: 28px;
+}
+
+.kitchen-display .kitchen-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.kitchen-display .kitchen-column {
+  background: #F1E8F6;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 350px;
+}
+
+.kitchen-display .kitchen-column h3 {
+  color: #712A90;
+  font-size: 16px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #D6B77A;
+}
+
+@media (max-width: 900px) {
+  .kitchen-display .kitchen-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kitchen-display .kitchen-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .kitchen-display {
+    padding: 12px;
+  }
+
+  .kitchen-display .kitchen-stats {
+    gap: 8px;
+  }
+
+  .kitchen-display .kitchen-stat {
+    padding: 12px;
+  }
+
+  .kitchen-display .kitchen-stat strong {
+    font-size: 23px;
+  }
+}
+
 </style>
 </head>
 
@@ -1191,7 +1322,9 @@ function renderDashboard() {
 
 
 function renderModule(pageId, pageTitle) {
-
+  if (pageId === "kitchen-display") {
+    return renderKitchenDisplay();
+  }
   if (pageId === "settings") {
     return renderSettings();
   }
@@ -1262,8 +1395,147 @@ function renderModule(pageId, pageTitle) {
         to your provider dashboard.
       </p>
     </div>
+    `;
+}
+
+function renderKitchenDisplay() {
+  setTimeout(updateKitchenClock, 0);
+  return `
+    <div class="kitchen-display">
+
+      <div class="kitchen-header">
+        <div>
+          <h2>Kitchen Display</h2>
+          <p>Suivi des commandes en cuisine</p>
+        </div>
+
+        <div class="kitchen-header-actions">
+          <span id="kitchenClock">--:--:--</span>
+          <button type="button" onclick="toggleKitchenFullscreen()">
+            Plein écran
+          </button>
+        </div>
+      </div>
+
+      <div class="kitchen-stats">
+        <div class="kitchen-stat">
+          <span>En attente</span>
+          <strong id="kitchenPending">0</strong>
+        </div>
+
+        <div class="kitchen-stat">
+          <span>En préparation</span>
+          <strong id="kitchenPreparing">0</strong>
+        </div>
+
+        <div class="kitchen-stat">
+          <span>Prêtes</span>
+          <strong id="kitchenReady">0</strong>
+        </div>
+
+        <div class="kitchen-stat">
+          <span>Total actif</span>
+          <strong id="kitchenTotal">0</strong>
+        </div>
+      </div>
+
+      <div class="kitchen-board">
+
+        <section class="kitchen-column">
+          <h3>À préparer</h3>
+          <div id="kitchenPendingOrders"></div>
+        </section>
+
+        <section class="kitchen-column">
+          <h3>En préparation</h3>
+          <div id="kitchenPreparingOrders"></div>
+        </section>
+
+        <section class="kitchen-column">
+          <h3>Prêtes</h3>
+          <div id="kitchenReadyOrders"></div>
+        </section>
+
+      </div>
+    </div>
+  `;
+    
+}
+  
+function updateKitchenClock() {
+  const clock = document.getElementById("kitchenClock");
+
+  if (clock) {
+    clock.textContent = new Date().toLocaleTimeString("fr-FR");
+  }
+
+  if (window.kitchenClockInterval) {
+    clearTimeout(window.kitchenClockInterval);
+  }
+
+  window.kitchenClockInterval = setTimeout(updateKitchenClock, 1000);
+}
+
+function toggleKitchenFullscreen() {
+  const display = document.querySelector(".kitchen-display");
+
+  if (!display) return;
+
+  if (!document.fullscreenElement) {
+    display.requestFullscreen().catch(error => {
+      console.error("Impossible d'activer le plein écran :", error);
+    });
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+function renderKitchenOrderCard(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+
+  return `
+    <article class="kitchen-order-card">
+
+      <div class="kitchen-order-header">
+        <strong>${escapeKitchenHTML(order.orderNumber || "Commande")}</strong>
+        <span>${escapeKitchenHTML(order.time || "")}</span>
+      </div>
+
+      <div class="kitchen-order-customer">
+        ${escapeKitchenHTML(order.customerName || "Client")}
+      </div>
+
+      <div class="kitchen-order-items">
+        ${items.map(item => `
+          <div class="kitchen-order-item">
+            <span>${escapeKitchenHTML(item.name || "Article")}</span>
+            <strong>× ${Number(item.quantity) || 1}</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      ${order.notes ? `
+        <div class="kitchen-order-notes">
+          <strong>Note :</strong>
+          ${escapeKitchenHTML(order.notes)}
+        </div>
+      ` : ""}
+
+    </article>
   `;
 }
+
+function escapeKitchenHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+
 
 
 
