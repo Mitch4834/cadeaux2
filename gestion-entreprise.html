@@ -915,7 +915,206 @@ body {
   background: #F1E8F6;
   color: #712A90;
 }
+/* =====================================================
+   ORDER MANAGEMENT
+===================================================== */
 
+.order-management {
+  width: 100%;
+  min-height: 100%;
+  padding: 10px;
+  background: #FAF7FC;
+  color: #35213D;
+  box-sizing: border-box;
+}
+
+.order-management .page-heading {
+  margin-bottom: 24px;
+}
+
+.order-management .page-heading h1 {
+  color: #712A90;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.order-management .page-heading p {
+  color: #786B7D;
+  margin: 0;
+}
+
+/* STATISTICS */
+
+.om-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.om-stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E9DDED;
+  border-left: 4px solid #712A90;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(53, 33, 61, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.om-stat-card span {
+  color: #786B7D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.om-stat-card strong {
+  color: #712A90;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+/* MAIN PANEL */
+
+.om-panel {
+  background: #FFFFFF;
+  border: 1px solid #E9DDED;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(53, 33, 61, 0.05);
+}
+
+/* TOOLBAR */
+
+.om-toolbar {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #EEE5F1;
+  background: #FFFFFF;
+}
+
+.om-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.om-tab {
+  border: 1px solid #E5D8EA;
+  background: #FFFFFF;
+  color: #62546A;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.om-tab:hover {
+  background: #F1E8F6;
+  color: #712A90;
+}
+
+.om-tab.active {
+  background: #712A90;
+  border-color: #712A90;
+  color: #FFFFFF;
+}
+
+#omSearch {
+  width: 260px;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #E5D8EA;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  color: #35213D;
+  background: #FFFFFF;
+}
+
+#omSearch:focus {
+  border-color: #712A90;
+  box-shadow: 0 0 0 3px rgba(113, 42, 144, 0.1);
+}
+
+/* ORDERS CONTAINER */
+
+#omOrdersContainer {
+  padding: 20px;
+  min-height: 220px;
+}
+
+.om-loading {
+  padding: 50px 20px;
+  text-align: center;
+  color: #786B7D;
+  font-size: 14px;
+}
+
+/* MODAL CONTAINER */
+
+#omOrderModal:empty {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .om-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .order-management {
+    padding: 5px;
+  }
+
+  .om-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .om-stat-card {
+    padding: 14px;
+  }
+
+  .om-stat-card strong {
+    font-size: 24px;
+  }
+
+  .om-toolbar {
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .om-tabs {
+    width: 100%;
+  }
+
+  .om-tab {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+  }
+
+  #omSearch {
+    width: 100%;
+  }
+
+  #omOrdersContainer {
+    padding: 12px;
+  }
+}
 </style>
 </head>
 
@@ -1511,9 +1710,15 @@ function renderDashboard() {
 
 
 function renderModule(pageId, pageTitle) {
+
+  if (pageId === "orders") {
+    return renderOrderManagement();
+  }
+
   if (pageId === "kitchen-display") {
     return renderKitchenDisplay();
   }
+
   if (pageId === "settings") {
     return renderSettings();
   }
@@ -1586,7 +1791,97 @@ function renderModule(pageId, pageTitle) {
     </div>
     `;
 }
+/* =====================================================
+   ORDER MANAGEMENT
+===================================================== */
 
+function renderOrderManagement() {
+  return `
+    <div class="order-management">
+
+      <div class="page-heading">
+        <h1>Order Management</h1>
+        <p>Manage customer orders and personalized requests.</p>
+      </div>
+
+      <section class="om-stats">
+
+        <div class="om-stat-card">
+          <span>All Orders</span>
+          <strong id="omTotalOrders">0</strong>
+        </div>
+
+        <div class="om-stat-card">
+          <span>Pending</span>
+          <strong id="omPendingOrders">0</strong>
+        </div>
+
+        <div class="om-stat-card">
+          <span>In Preparation</span>
+          <strong id="omPreparingOrders">0</strong>
+        </div>
+
+        <div class="om-stat-card">
+          <span>Custom Requests</span>
+          <strong id="omCustomRequests">0</strong>
+        </div>
+
+      </section>
+
+      <section class="om-panel">
+
+        <div class="om-toolbar">
+
+          <div class="om-tabs">
+            <button class="om-tab active"
+              data-om-filter="all"
+              onclick="filterOrderManagement('all')">
+              All Orders
+            </button>
+
+            <button class="om-tab"
+              data-om-filter="catalogue"
+              onclick="filterOrderManagement('catalogue')">
+              Catalogue Orders
+            </button>
+
+            <button class="om-tab"
+              data-om-filter="custom"
+              onclick="filterOrderManagement('custom')">
+              Custom Requests
+            </button>
+
+            <button class="om-tab"
+              data-om-filter="completed"
+              onclick="filterOrderManagement('completed')">
+              Completed
+            </button>
+          </div>
+
+          <input
+            type="search"
+            id="omSearch"
+            placeholder="Search orders or customers..."
+            oninput="searchOrderManagement(this.value)"
+          >
+
+        </div>
+
+        <div id="omOrdersContainer">
+
+          <div class="om-loading">
+            Loading orders...
+          </div>
+
+        </div>
+
+      </section>
+
+      <div id="omOrderModal"></div>
+
+    </div>
+  `;
+}
 
 
 function renderKitchenDisplay() {
