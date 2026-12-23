@@ -2064,7 +2064,7 @@ async function loadOrderManagement() {
     }
   }
 }
-  /* =====================================================
+ /* =====================================================
    AFFICHAGE DES COMMANDES
 ===================================================== */
 
@@ -2088,22 +2088,28 @@ function renderOrderManagementList() {
 
   let html = "";
 
+  // COMMANDES DU CATALOGUE
   orderManagementOrders.forEach(order => {
 
     html += `
-      <div class="om-order-card">
+      <div
+        class="om-order-card"
+        data-order-type="catalogue"
+        data-order-status="${escapeKitchenHTML(order.Statut || "")}"
+      >
 
         <div class="om-order-header">
           <strong>
-            ${escapeKitchenHTML(order.ID_Commande)}
+            ${escapeKitchenHTML(order.ID_Commande || "—")}
           </strong>
 
           <span>
-            ${escapeKitchenHTML(order.Statut)}
+            ${escapeKitchenHTML(order.Statut || "—")}
           </span>
         </div>
 
         <div class="om-order-info">
+
           <p>
             <strong>Customer:</strong>
             ${escapeKitchenHTML(order.Nom_Client || "—")}
@@ -2124,10 +2130,12 @@ function renderOrderManagementList() {
             <strong>Payment:</strong>
             ${escapeKitchenHTML(order.Statut_Paiement || "—")}
           </p>
+
         </div>
 
         <div class="om-order-articles">
           <strong>Articles:</strong>
+
           <ul>
             ${(order.articles || []).map(article => `
               <li>
@@ -2136,6 +2144,74 @@ function renderOrderManagementList() {
               </li>
             `).join("")}
           </ul>
+        </div>
+
+      </div>
+    `;
+  });
+
+
+  // DEMANDES PERSONNALISÉES
+  orderManagementRequests.forEach(request => {
+
+    html += `
+      <div
+        class="om-order-card"
+        data-order-type="custom"
+        data-order-status="${escapeKitchenHTML(request.quoteStatus || "")}"
+      >
+
+        <div class="om-order-header">
+          <strong>
+            ${escapeKitchenHTML(request.requestId || "Custom Request")}
+          </strong>
+
+          <span>
+            ${escapeKitchenHTML(request.quoteStatus || "Pending")}
+          </span>
+        </div>
+
+        <div class="om-order-info">
+
+          <p>
+            <strong>Customer:</strong>
+            ${escapeKitchenHTML(request.clientName || "—")}
+          </p>
+
+          <p>
+            <strong>Product:</strong>
+            ${escapeKitchenHTML(request.productName || "—")}
+          </p>
+
+          <p>
+            <strong>Desired date:</strong>
+            ${escapeKitchenHTML(request.desiredDate || "—")}
+          </p>
+
+          <p>
+            <strong>Desired time:</strong>
+            ${escapeKitchenHTML(request.desiredTime || "—")}
+          </p>
+
+          <p>
+            <strong>Estimated price:</strong>
+            ${escapeKitchenHTML(request.estimatedPrice || 0)}
+            ${escapeKitchenHTML(request.currency || "")}
+          </p>
+
+          <p>
+            <strong>Proposed price:</strong>
+            ${escapeKitchenHTML(request.proposedPrice || "—")}
+          </p>
+
+        </div>
+
+        <div class="om-order-articles">
+          <strong>Personalization:</strong>
+
+          <p>
+            ${escapeKitchenHTML(request.inscription || "No inscription")}
+          </p>
         </div>
 
       </div>
