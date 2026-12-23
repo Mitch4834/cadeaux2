@@ -2065,7 +2065,6 @@ async function loadOrderManagement() {
   }
 }
   let orderManagementSearch = "";
-let currentOrderManagementFilter = "all";
  /* =====================================================
    AFFICHAGE DES COMMANDES
 ===================================================== */
@@ -2090,8 +2089,34 @@ function renderOrderManagementList() {
 
   let html = "";
 
+const search = orderManagementSearch;
+
+const filteredOrders = orderManagementOrders.filter(order => {
+
+  const status = String(order.Statut || "").toLowerCase();
+
+  const matchesSearch =
+    String(order.ID_Commande || "").toLowerCase().includes(search) ||
+    String(order.Nom_Client || "").toLowerCase().includes(search);
+
+ const orderType = String(order.Type_Commande || "").toLowerCase();
+
+const matchesFilter =
+  currentOrderManagementFilter === "all" ||
+  (
+    currentOrderManagementFilter === "catalogue" &&
+    orderType === "catalogue"
+  ) ||
+  (
+    currentOrderManagementFilter === "completed" &&
+    status === "livree"
+  );
+
+  return matchesSearch && matchesFilter;
+});
+
   // COMMANDES DU CATALOGUE
-  orderManagementOrders.forEach(order => {
+  filteredOrders.forEach(order => {
 
     html += `
       <div
@@ -2219,7 +2244,78 @@ function renderOrderManagementList() {
       </div>
     `;
   });
+if (
+  currentOrderManagementFilter === "all" ||
+  currentOrderManagementFilter === "custom"
+) {
 
+  orderManagementRequests.forEach(request => {
+const alreadyConverted = orderManagementOrders.some(order =>
+  String(order.ID_Demande_Personnalisee || "").trim() ===
+  String(request.requestId || "").trim()
+);
+
+if (alreadyConverted) {
+  return;
+}
+    const searchText = [
+      request.requestId,
+      request.clientName,
+      request.productName
+    ].join(" ").toLowerCase();
+
+    if (
+      orderManagementSearch &&
+      !searchText.includes(orderManagementSearch)
+    ) {
+      return;
+    }
+
+    html += `
+      <div class="om-order-card">
+
+        <div class="om-order-header">
+          <strong>
+            ${escapeKitchenHTML(request.requestId || "Custom Request")}
+          </strong>
+
+          <span>
+            ${escapeKitchenHTML(request.quoteStatus || "Pending")}
+          </span>
+        </div>
+
+        <div class="om-order-info">
+
+          <p><strong>Customer:</strong>
+            ${escapeKitchenHTML(request.clientName || "—")}
+          </p>
+
+          <p><strong>Product:</strong>
+            ${escapeKitchenHTML(request.productName || "—")}
+          </p>
+
+          <p><strong>Desired date:</strong>
+            ${escapeKitchenHTML(request.desiredDate || "—")}
+          </p>
+
+          <p><strong>Estimated price:</strong>
+            ${escapeKitchenHTML(request.estimatedPrice || 0)}
+            ${escapeKitchenHTML(request.currency || "")}
+          </p>
+
+        </div>
+
+      </div>
+    `;
+  });
+}
+  if (!html.trim()) {
+  html = `
+    <div class="om-loading">
+      No orders or custom requests match your search or filter.
+    </div>
+  `;
+}
   container.innerHTML = html;
 }
   /* =====================================================
@@ -2247,6 +2343,8 @@ function filterOrderManagement(filter) {
 ===================================================== */
 
 function searchOrderManagement(value) {
+
+  orderManagementSearch = String(value || "").trim().toLowerCase();
 
   renderOrderManagementList();
 }
