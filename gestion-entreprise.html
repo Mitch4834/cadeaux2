@@ -1883,7 +1883,104 @@ function renderOrderManagement() {
   `;
 }
 
+async function validateCustomOrder(requestId) {
+  if (!requestId) {
+    alert("Demande personnalisée non spécifiée.");
+    return;
+  }
 
+  const confirmed = confirm(
+    "Voulez-vous convertir cette demande acceptée en commande ?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const result = await listingApi({
+      action: "validateCustomRequest",
+      providerId: currentProviderId,
+      requestId: requestId
+    });
+
+    alert(result.message || "Commande créée avec succès.");
+
+    // Actualiser la liste des commandes.
+    await loadOrderManagement();
+
+  } catch (error) {
+    console.error("Erreur de validation :", error);
+    alert(error.message || "Impossible de créer la commande.");
+  }
+}
+  /* =====================================================
+   CHARGEMENT DES COMMANDES
+===================================================== */
+
+let orderManagementOrders = [];
+let orderManagementRequests = [];
+
+async function loadOrderManagement() {
+  const container = document.getElementById("omOrdersContainer");
+
+  if (container) {
+    container.innerHTML =
+      '<div class="om-loading">Loading orders...</div>';
+  }
+
+  try {
+    const [ordersResult, requestsResult] = await Promise.all([
+      listingApi({
+        action: "getMyOrders",
+        providerId: currentProviderId
+      }),
+
+      listingApi({
+        action: "getMyCustomRequests",
+        providerId: currentProviderId
+      })
+    ]);
+
+    orderManagementOrders = ordersResult.orders || [];
+    orderManagementRequests = requestsResult.requests || [];
+
+    const totalElement = document.getElementById("omTotalOrders");
+    const pendingElement = document.getElementById("omPendingOrders");
+    const preparingElement = document.getElementById("omPreparingOrders");
+    const customElement = document.getElementById("omCustomRequests");
+
+    if (totalElement) {
+      totalElement.textContent = orderManagementOrders.length;
+    }
+
+    if (pendingElement) {
+      pendingElement.textContent = orderManagementOrders.filter(
+        order => ["En_attente", "Confirmee"].includes(order.Statut)
+      ).length;
+    }
+
+    if (preparingElement) {
+      preparingElement.textContent = orderManagementOrders.filter(
+        order => order.Statut === "En_preparation"
+      ).length;
+    }
+
+    if (customElement) {
+      customElement.textContent = orderManagementRequests.length;
+    }
+
+    renderOrderManagementList();
+
+  } catch (error) {
+    console.error("Erreur de chargement des commandes :", error);
+
+    if (container) {
+      container.innerHTML =
+        '<div class="om-loading">Unable to load orders: ' +
+        escapeKitchenHTML(error.message) +
+        '</div>';
+    }
+  }
+}
 function renderKitchenDisplay() {
   setTimeout(() => {
     updateKitchenClock();
@@ -2466,9 +2563,7 @@ function renderModuleSettings() {
 }
 
 
-/* =====================================================
-   TOGGLE RESTAURANT MODULE
-===================================================== */
+
 
 
 /* =====================================================
