@@ -1797,6 +1797,9 @@ function renderModule(pageId, pageTitle) {
   if (pageId === "orders") {
     return renderOrderManagement();
   }
+  if (pageId === "products") {
+  return renderProductManagement();
+}
 
   if (pageId === "kitchen-display") {
     return renderKitchenDisplay();
@@ -2728,7 +2731,7 @@ const RESTAURANT_MODULE_GROUPS = [
     name: "Bakery Operations",
     icon: "🥐",
     modules: [
-      {id:"products",name:"Products & Cakes",icon:"🎂"},
+      {id:"products",name:"Product Management",icon:"📦"}
       {id:"categories",name:"Product Categories",icon:"📂"},
       {id:"recipes",name:"Recipes & Ingredients",icon:"📖"},
       {id:"production",name:"Production Planning",icon:"👨‍🍳"},
