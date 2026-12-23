@@ -1115,6 +1115,86 @@ body {
     padding: 12px;
   }
 }
+  /* =====================================================
+   ORDER MANAGEMENT - ORDER CARDS
+===================================================== */
+
+.om-order-card {
+  background: #fff;
+  border: 1px solid #eadff0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(53, 33, 61, 0.05);
+}
+
+.om-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #f0e8f3;
+}
+
+.om-order-header strong {
+  color: #35213D;
+  font-size: 16px;
+}
+
+.om-order-header span {
+  background: #F1E8F6;
+  color: #712A90;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.om-order-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.om-order-info p {
+  margin: 0;
+  color: #62576a;
+  font-size: 14px;
+}
+
+.om-order-info p strong {
+  color: #35213D;
+}
+
+.om-order-articles {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f0e8f3;
+  color: #35213D;
+  font-size: 14px;
+}
+
+.om-order-articles ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #62576a;
+}
+
+.om-order-articles li {
+  margin-bottom: 5px;
+}
+
+@media (max-width: 600px) {
+  .om-order-info {
+    grid-template-columns: 1fr;
+  }
+
+  .om-order-card {
+    padding: 15px;
+  }
+}
 </style>
 </head>
 
@@ -1213,7 +1293,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbzh6nIRnt_0DbloiJZYH3p9rSGR0p6MUNgLzjHrcqsvkTRa6SF5VwLgUPNqfZxT6ovT/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbwzZYdlR3xLrgiuwKfwXZ08Rubn17978hlmEd0zJIYXbpAJzlsagfwxlrW49OhZS7U7/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -1677,6 +1757,9 @@ function showPage(pageId, pageTitle) {
   } else {
     mainContent.innerHTML = renderModule(pageId, pageTitle);
   }
+    if (pageId === "orders") {
+    loadOrderManagement();
+  }
 
   if (typeof closeSidebar === "function") {
     closeSidebar();
@@ -1980,6 +2063,86 @@ async function loadOrderManagement() {
         '</div>';
     }
   }
+}
+  /* =====================================================
+   AFFICHAGE DES COMMANDES
+===================================================== */
+
+function renderOrderManagementList() {
+
+  const container = document.getElementById("omOrdersContainer");
+
+  if (!container) return;
+
+  if (
+    orderManagementOrders.length === 0 &&
+    orderManagementRequests.length === 0
+  ) {
+    container.innerHTML = `
+      <div class="om-loading">
+        No orders or custom requests found.
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+
+  orderManagementOrders.forEach(order => {
+
+    html += `
+      <div class="om-order-card">
+
+        <div class="om-order-header">
+          <strong>
+            ${escapeKitchenHTML(order.ID_Commande)}
+          </strong>
+
+          <span>
+            ${escapeKitchenHTML(order.Statut)}
+          </span>
+        </div>
+
+        <div class="om-order-info">
+          <p>
+            <strong>Customer:</strong>
+            ${escapeKitchenHTML(order.Nom_Client || "—")}
+          </p>
+
+          <p>
+            <strong>Desired date:</strong>
+            ${escapeKitchenHTML(order.Date_Souhaitee || "—")}
+          </p>
+
+          <p>
+            <strong>Total:</strong>
+            ${escapeKitchenHTML(order.Montant_Total || 0)}
+            ${escapeKitchenHTML(order.Devise || "")}
+          </p>
+
+          <p>
+            <strong>Payment:</strong>
+            ${escapeKitchenHTML(order.Statut_Paiement || "—")}
+          </p>
+        </div>
+
+        <div class="om-order-articles">
+          <strong>Articles:</strong>
+          <ul>
+            ${(order.articles || []).map(article => `
+              <li>
+                ${escapeKitchenHTML(article.Nom_Produit || "Product")}
+                × ${escapeKitchenHTML(article.Quantite || 0)}
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
 }
 function renderKitchenDisplay() {
   setTimeout(() => {
