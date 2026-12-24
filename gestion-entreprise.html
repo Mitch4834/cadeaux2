@@ -1195,6 +1195,140 @@ body {
     padding: 15px;
   }
 }
+  /* =====================================================
+   PRODUCT MANAGEMENT MODAL
+===================================================== */
+
+.pm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.pm-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.pm-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.pm-modal-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #333333;
+}
+
+.pm-modal-header button {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
+  color: #666666;
+}
+
+#pmProductForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#pmProductForm label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444444;
+  margin-top: 8px;
+}
+
+#pmProductForm input,
+#pmProductForm textarea,
+#pmProductForm select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+#pmProductForm input:focus,
+#pmProductForm textarea:focus,
+#pmProductForm select:focus {
+  border-color: #729c12;
+  box-shadow: 0 0 0 2px rgba(114, 156, 18, 0.12);
+}
+
+#pmProductForm textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#pmProductForm p {
+  font-weight: 700;
+  color: #333333;
+  margin: 18px 0 5px;
+}
+
+.pm-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pm-form-actions button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pm-form-actions button[type="button"] {
+  background: #eeeeee;
+  color: #333333;
+}
+
+.pm-form-actions button[type="submit"] {
+  background: #729c12;
+  color: #ffffff;
+}
+
+.pm-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .pm-modal {
+    padding: 18px;
+  }
+
+  .pm-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .pm-form-actions button {
+    width: 100%;
+  }
+}
 </style>
 </head>
 
@@ -1794,11 +1928,12 @@ function renderDashboard() {
 
 function renderModule(pageId, pageTitle) {
 
-  if (pageId === "orders") {
-    return renderOrderManagement();
-  }
-  if (pageId === "products") {
-  return renderProductManagement();
+if (pageId === "orders") {
+  loadOrderManagement();
+}
+
+if (pageId === "products") {
+  loadProductManagement();
 }
 
   if (pageId === "kitchen-display") {
@@ -1968,7 +2103,247 @@ function renderOrderManagement() {
     </div>
   `;
 }
+/* =====================================================
+   PRODUCT MANAGEMENT
+===================================================== */
 
+function renderProductManagement() {
+  return `
+    <div class="product-management">
+
+      <div class="page-heading">
+        <h1>Product Management</h1>
+        <p>Manage your products, prices and availability.</p>
+      </div>
+
+      <section class="pm-stats">
+
+        <div class="pm-stat-card">
+          <span>Total Products</span>
+          <strong id="pmTotalProducts">0</strong>
+        </div>
+
+        <div class="pm-stat-card">
+          <span>Active Products</span>
+          <strong id="pmActiveProducts">0</strong>
+        </div>
+
+        <div class="pm-stat-card">
+          <span>Inactive Products</span>
+          <strong id="pmInactiveProducts">0</strong>
+        </div>
+
+      </section>
+
+      <section class="pm-panel">
+
+        <div class="pm-toolbar">
+
+          <input
+            type="search"
+            id="pmSearch"
+            placeholder="Search products..."
+            oninput="searchProductManagement(this.value)"
+          >
+
+          <button
+            type="button"
+            class="pm-add-button"
+            onclick="openProductForm()">
+            + Add Product
+          </button>
+
+        </div>
+
+        <div id="pmProductsContainer">
+          <div class="pm-loading">
+            Loading products...
+          </div>
+        </div>
+
+      </section>
+
+      <div id="pmProductModal" class="pm-modal-overlay" style="display:none;">
+
+  <div class="pm-modal">
+
+    <div class="pm-modal-header">
+      <h2>Add New Product</h2>
+
+      <button type="button" onclick="closeProductForm()">
+        &times;
+      </button>
+    </div>
+
+    <div id="pmProductFormContainer"></div>
+
+  </div>
+
+</div>
+  `;
+}
+  /* =====================================================
+   OUVRIR LE FORMULAIRE D'AJOUT DE PRODUIT
+===================================================== */
+
+function openProductForm() {
+
+  const modal = document.getElementById("pmProductModal");
+  const formContainer = document.getElementById("pmProductFormContainer");
+
+  if (!modal || !formContainer) return;
+
+  formContainer.innerHTML = `
+    <form id="pmProductForm" onsubmit="saveNewProduct(event)">
+
+      <p>Product information</p>
+
+      <label>Product Name *</label>
+      <input type="text" id="pmProductName" required>
+
+      <label>Category *</label>
+      <input type="text" id="pmProductCategory" required>
+
+      <label>Description</label>
+      <textarea id="pmProductDescription"></textarea>
+
+      <label>Price *</label>
+      <input type="number" id="pmProductPrice" min="0" step="0.01" required>
+
+      <label>Currency *</label>
+      <input type="text" id="pmProductCurrency" placeholder="HTG, USD..." required>
+
+      <label>Availability</label>
+      <select id="pmProductAvailability">
+        <option value="Disponible">Available</option>
+        <option value="Indisponible">Unavailable</option>
+      </select>
+
+      <label>Preparation Time (minutes)</label>
+      <input type="number" id="pmProductPreparationTime" min="0" value="0">
+
+      <p>Product Photos (HTTPS links)</p>
+
+      <label>Photo 1</label>
+      <input type="url" id="pmProductPhoto1" placeholder="https://...">
+
+      <label>Photo 2</label>
+      <input type="url" id="pmProductPhoto2" placeholder="https://...">
+
+      <label>Photo 3</label>
+      <input type="url" id="pmProductPhoto3" placeholder="https://...">
+
+      <label>Photo 4</label>
+      <input type="url" id="pmProductPhoto4" placeholder="https://...">
+
+      <label>Photo 5</label>
+      <input type="url" id="pmProductPhoto5" placeholder="https://...">
+
+      <div class="pm-form-actions">
+        <button type="button" onclick="closeProductForm()">
+          Cancel
+        </button>
+
+        <button type="submit">
+          Save Product
+        </button>
+      </div>
+
+    </form>
+  `;
+
+  modal.style.display = "flex";
+}
+  /* =====================================================
+   FERMER LE FORMULAIRE PRODUIT
+===================================================== */
+
+function closeProductForm() {
+
+  const modal = document.getElementById("pmProductModal");
+
+  if (!modal) return;
+
+  modal.style.display = "none";
+}
+  /* =====================================================
+   ENREGISTRER UN NOUVEAU PRODUIT
+===================================================== */
+
+async function saveNewProduct(event) {
+
+  event.preventDefault();
+
+  const form = document.getElementById("pmProductForm");
+
+  if (!form) return;
+
+  const submitButton = form.querySelector(
+    'button[type="submit"]'
+  );
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving...";
+  }
+
+  try {
+
+    const result = await listingApi({
+
+      action: "saveProduct",
+
+      providerId: currentProviderId,
+
+      name: document.getElementById("pmProductName").value.trim(),
+
+      category: document.getElementById("pmProductCategory").value.trim(),
+
+      description: document.getElementById("pmProductDescription").value.trim(),
+
+      price: document.getElementById("pmProductPrice").value,
+
+      currency: document.getElementById("pmProductCurrency").value.trim(),
+
+      availability: document.getElementById("pmProductAvailability").value,
+
+      preparationTime: document.getElementById("pmProductPreparationTime").value,
+
+      photo1: document.getElementById("pmProductPhoto1").value.trim(),
+
+      photo2: document.getElementById("pmProductPhoto2").value.trim(),
+
+      photo3: document.getElementById("pmProductPhoto3").value.trim(),
+
+      photo4: document.getElementById("pmProductPhoto4").value.trim(),
+
+      photo5: document.getElementById("pmProductPhoto5").value.trim()
+
+    });
+
+    alert(result.message || "Product saved successfully.");
+
+    closeProductForm();
+
+    productManagementSearch = "";
+
+    await loadProductManagement();
+
+  } catch (error) {
+
+    console.error("Product saving error:", error);
+
+    alert(error.message || "Unable to save product.");
+
+  } finally {
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Save Product";
+    }
+
+  }
+}
 async function validateCustomOrder(requestId) {
   if (!requestId) {
     alert("Demande personnalisée non spécifiée.");
@@ -2068,6 +2443,161 @@ async function loadOrderManagement() {
   }
 }
   let orderManagementSearch = "";
+  let productManagementProducts = [];
+let productManagementSearch = "";
+  /* =====================================================
+   CHARGER LES PRODUITS DU PRESTATAIRE
+===================================================== */
+
+async function loadProductManagement() {
+
+  const container = document.getElementById("pmProductsContainer");
+
+  if (container) {
+    container.innerHTML =
+      '<div class="pm-loading">Loading products...</div>';
+  }
+
+  try {
+
+    const result = await listingApi({
+      action: "getMyProducts",
+      providerId: currentProviderId
+    });
+
+    productManagementProducts = result.products || [];
+
+    const totalElement = document.getElementById("pmTotalProducts");
+    const activeElement = document.getElementById("pmActiveProducts");
+    const inactiveElement = document.getElementById("pmInactiveProducts");
+
+    if (totalElement) {
+      totalElement.textContent = productManagementProducts.length;
+    }
+
+    if (activeElement) {
+      activeElement.textContent = productManagementProducts.filter(
+        product => String(product.Statut || "").toLowerCase() === "actif"
+      ).length;
+    }
+
+    if (inactiveElement) {
+      inactiveElement.textContent = productManagementProducts.filter(
+        product => String(product.Statut || "").toLowerCase() === "inactif"
+      ).length;
+    }
+
+    renderProductManagementList();
+
+  } catch (error) {
+
+    console.error("Erreur de chargement des produits :", error);
+
+    if (container) {
+      container.innerHTML =
+        '<div class="pm-loading">Unable to load products: ' +
+        escapeKitchenHTML(error.message) +
+        '</div>';
+    }
+  }
+}
+  function searchProductManagement(value) {
+
+  productManagementSearch = String(value || "").trim().toLowerCase();
+
+  renderProductManagementList();
+}
+  /* =====================================================
+   AFFICHER LES PRODUITS DU CATALOGUE
+===================================================== */
+
+function renderProductManagementList() {
+
+  const container = document.getElementById("pmProductsContainer");
+
+  if (!container) return;
+
+  const search = productManagementSearch;
+
+  const filteredProducts = productManagementProducts.filter(product => {
+
+    const searchText = [
+      product.ID_Produit,
+      product.Nom_Produit,
+      product.Categorie
+    ].join(" ").toLowerCase();
+
+    return searchText.includes(search);
+  });
+
+  if (filteredProducts.length === 0) {
+
+    container.innerHTML = `
+      <div class="pm-loading">
+        No products found.
+      </div>
+    `;
+
+    return;
+  }
+
+  let html = "";
+
+  filteredProducts.forEach(product => {
+
+    const photo = product.Photo_1 || "";
+
+    const status = String(product.Statut || "").toLowerCase();
+
+    html += `
+      <div class="pm-product-card">
+
+        <div class="pm-product-image">
+          ${
+            photo
+              ? `<img src="${escapeKitchenHTML(photo)}" alt="${escapeKitchenHTML(product.Nom_Produit || "Product")}" loading="lazy">`
+              : `<div class="pm-no-image">📦</div>`
+          }
+        </div>
+
+        <div class="pm-product-info">
+
+          <div class="pm-product-header">
+            <h3>${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}</h3>
+
+            <span class="pm-status ${status === "actif" ? "active" : "inactive"}">
+              ${escapeKitchenHTML(product.Statut || "Inconnu")}
+            </span>
+          </div>
+
+          <p class="pm-category">
+            ${escapeKitchenHTML(product.Categorie || "Uncategorized")}
+          </p>
+
+          <p class="pm-price">
+            ${escapeKitchenHTML(product.Prix || 0)}
+            ${escapeKitchenHTML(product.Devise || "")}
+          </p>
+
+          <p class="pm-availability">
+            Availability:
+            ${escapeKitchenHTML(product.Disponibilite || "—")}
+          </p>
+
+          <p class="pm-preparation">
+            Preparation time:
+            ${escapeKitchenHTML(product.Delai_Preparation || 0)}
+            min
+          </p>
+
+        </div>
+
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
  /* =====================================================
    AFFICHAGE DES COMMANDES
 ===================================================== */
