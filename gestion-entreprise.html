@@ -1926,15 +1926,16 @@ function renderDashboard() {
 ===================================================== */
 
 
+
 function renderModule(pageId, pageTitle) {
 
-if (pageId === "orders") {
-  loadOrderManagement();
-}
+  if (pageId === "orders") {
+    return renderOrderManagement();
+  }
 
-if (pageId === "products") {
-  loadProductManagement();
-}
+  if (pageId === "products") {
+    return renderProductManagement();
+  }
 
   if (pageId === "kitchen-display") {
     return renderKitchenDisplay();
