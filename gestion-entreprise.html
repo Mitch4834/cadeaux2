@@ -1196,6 +1196,258 @@ body {
   }
 }
   /* =====================================================
+   PRODUCT MANAGEMENT
+===================================================== */
+
+.product-management {
+  width: 100%;
+  min-height: 100%;
+  padding: 10px;
+  color: #35213D;
+}
+
+.product-management .page-heading h1 {
+  color: #712A90;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.product-management .page-heading p {
+  color: #786B7D;
+}
+
+/* STATISTICS */
+
+.pm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pm-stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E9DDED;
+  border-left: 4px solid #712A90;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(53,33,61,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pm-stat-card span {
+  color: #786B7D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pm-stat-card strong {
+  color: #712A90;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+/* MAIN PANEL */
+
+.pm-panel {
+  background: #FFFFFF;
+  border: 1px solid #E9DDED;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(53,33,61,0.05);
+}
+
+/* TOOLBAR */
+
+.pm-toolbar {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #EEE5F1;
+}
+
+#pmSearch {
+  width: 280px;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #E5D8EA;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+}
+
+#pmSearch:focus {
+  border-color: #712A90;
+}
+
+.pm-add-button {
+  background: #712A90;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pm-add-button:hover {
+  background: #55206D;
+}
+
+/* PRODUCTS LIST */
+
+#pmProductsContainer {
+  padding: 20px;
+  min-height: 220px;
+}
+
+.pm-loading {
+  padding: 40px 20px;
+  text-align: center;
+  color: #786B7D;
+  font-size: 14px;
+}
+
+.pm-product-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  border: 1px solid #EEE5F1;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.pm-product-image {
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #F1E8F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pm-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-no-image {
+  font-size: 35px;
+}
+
+.pm-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pm-product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pm-product-header h3 {
+  font-size: 16px;
+  color: #35213D;
+}
+
+.pm-status {
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pm-status.active {
+  background: #E4F5EA;
+  color: #23834A;
+}
+
+.pm-status.inactive {
+  background: #FCE8E8;
+  color: #C0392B;
+}
+
+.pm-category,
+.pm-price,
+.pm-availability,
+.pm-preparation {
+  margin: 5px 0;
+  color: #786B7D;
+  font-size: 13px;
+}
+
+.pm-price {
+  color: #712A90;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .pm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .product-management {
+    padding: 5px;
+  }
+
+  .pm-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pm-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #pmSearch {
+    width: 100%;
+  }
+
+  .pm-add-button {
+    width: 100%;
+  }
+
+  #pmProductsContainer {
+    padding: 12px;
+  }
+
+  .pm-product-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pm-product-image {
+    width: 100%;
+    height: 180px;
+  }
+
+  .pm-product-info {
+    width: 100%;
+  }
+}
+  /* =====================================================
    PRODUCT MANAGEMENT MODAL
 ===================================================== */
 
