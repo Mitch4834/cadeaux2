@@ -999,7 +999,45 @@ body {
   border-bottom: 1px solid #EEE5F1;
   background: #FFFFFF;
 }
+.om-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
+.om-create-button {
+  background: #712A90;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.om-create-button:hover {
+  background: #55206D;
+}
+
+@media (max-width: 600px) {
+  .om-toolbar-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .om-toolbar-actions #omSearch {
+    width: 100%;
+  }
+
+  .om-create-button {
+    width: 100%;
+  }
+}
 .om-tabs {
   display: flex;
   align-items: center;
@@ -1063,9 +1101,78 @@ body {
 
 /* MODAL CONTAINER */
 
+
+/* MODAL CONTAINER */
+
 #omOrderModal:empty {
   display: none;
 }
+
+.om-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(53, 33, 61, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.om-modal {
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.om-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #EEE5F1;
+}
+
+.om-modal-header h2 {
+  margin: 0;
+  color: #35213D;
+  font-size: 20px;
+}
+
+.om-modal-header button {
+  border: none;
+  background: transparent;
+  color: #786B7D;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.om-modal-body {
+  padding: 24px;
+}
+
+@media (max-width: 600px) {
+  .om-modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .om-modal {
+    max-height: 95vh;
+  }
+
+  .om-modal-header,
+  .om-modal-body {
+    padding: 16px;
+  }
+}
+
 
 /* RESPONSIVE */
 
@@ -1679,7 +1786,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbwMg7uBQ7lq-Om5NSqTMSq-StgR29-SiUqJHV7L_DVOlSOkdCSQa8XH0I-OIi_bTtTb/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbyUkQJqEWIFt2aVdj0hw8XKIc1DdWnFnScEKaTZ98ku8UDN6FFbMe8oHcN9QOFhSFw_/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -2182,8 +2289,11 @@ function renderDashboard() {
 function renderModule(pageId, pageTitle) {
 
   if (pageId === "orders") {
-    return renderOrderManagement();
-  }
+  Promise.all([
+    loadProductManagement(),
+    loadOrderManagement()
+  ]);
+}
 
   if (pageId === "products") {
     return renderProductManagement();
@@ -2332,12 +2442,24 @@ function renderOrderManagement() {
             </button>
           </div>
 
-          <input
-            type="search"
-            id="omSearch"
-            placeholder="Search orders or customers..."
-            oninput="searchOrderManagement(this.value)"
-          >
+         <div class="om-toolbar-actions">
+
+  <input
+    type="search"
+    id="omSearch"
+    placeholder="Search orders or customers..."
+    oninput="searchOrderManagement(this.value)"
+  >
+
+  <button
+    type="button"
+    class="om-create-button"
+    onclick="openCreateOrderForm()"
+  >
+    + Create Order
+  </button>
+
+</div>
 
         </div>
 
@@ -2435,6 +2557,273 @@ function renderProductManagement() {
 </div>
   `;
 }
+ 
+async function openCreateOrderForm() {
+  const modal = document.getElementById("omOrderModal");
+
+  if (!modal) return;
+const productsLoaded = await loadProductManagement();
+
+if (!productsLoaded) {
+  alert("Unable to load products. Please try again.");
+  return;
+}
+  const availableProducts = productManagementProducts.filter(product =>
+    String(product.Statut || "").toLowerCase() === "actif" &&
+    String(product.Disponibilite || "").toLowerCase() === "disponible"
+  );
+
+  let productOptions = `
+    <option value="">Select a product</option>
+  `;
+
+  availableProducts.forEach(product => {
+
+    productOptions += `
+      <option value="${escapeKitchenHTML(product.ID_Produit || "")}">
+        ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
+        — ${escapeKitchenHTML(product.Prix || 0)}
+        ${escapeKitchenHTML(product.Devise || "")}
+      </option>
+    `;
+
+  });
+
+  modal.innerHTML = `
+    <div class="om-modal-overlay" onclick="closeCreateOrderForm(event)">
+
+      <div class="om-modal" onclick="event.stopPropagation()">
+
+        <div class="om-modal-header">
+          <h2>Create New Order</h2>
+
+          <button type="button" onclick="closeCreateOrderForm()">
+            &times;
+          </button>
+        </div>
+
+        <div class="om-modal-body">
+
+          <form id="omCreateOrderForm"
+            onsubmit="event.preventDefault(); submitManagerOrder();">
+
+            <h3>Customer Information</h3>
+
+            <label>Customer Name *</label>
+            <input
+              type="text"
+              id="omClientName"
+              required
+              placeholder="Enter customer name"
+            >
+
+            <label>Phone Number *</label>
+            <input
+              type="tel"
+              id="omClientPhone"
+              required
+              placeholder="Enter phone number"
+            >
+
+            <label>Email Address</label>
+            <input
+              type="email"
+              id="omClientEmail"
+              placeholder="Enter email address"
+            >
+
+            <h3>Order Details</h3>
+
+            <label>Product *</label>
+
+            <select id="omOrderProduct" required>
+              ${productOptions}
+            </select>
+
+            ${
+              availableProducts.length === 0
+                ? `<p>No active and available products found.</p>`
+                : ``
+            }
+
+            <label>Quantity *</label>
+            <input
+              type="number"
+              id="omOrderQuantity"
+              min="1"
+              step="1"
+              value="1"
+              required
+            >
+
+            <label>Desired Date</label>
+            <input
+              type="date"
+              id="omDesiredDate"
+            >
+
+            <label>Desired Time</label>
+            <input
+              type="time"
+              id="omDesiredTime"
+            >
+
+            <label>Delivery Address</label>
+            <textarea
+              id="omDeliveryAddress"
+              rows="2"
+              placeholder="Enter delivery address"
+            ></textarea>
+
+            <label>Order Notes</label>
+            <textarea
+              id="omOrderNotes"
+              rows="3"
+              placeholder="Additional information..."
+            ></textarea>
+
+            <button
+              type="submit"
+              class="om-create-button"
+              ${availableProducts.length === 0 ? "disabled" : ""}
+            >
+              Create Order
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </div>
+  `;
+
+}
+
+function closeCreateOrderForm(event) {
+
+  if (
+    event &&
+    event.target &&
+    !event.target.classList.contains("om-modal-overlay")
+  ) {
+    return;
+  }
+
+  const modal = document.getElementById("omOrderModal");
+
+  if (modal) {
+    modal.innerHTML = "";
+  }
+
+}
+  
+/* =====================================================
+   SUBMIT MANAGER ORDER
+===================================================== */
+
+async function submitManagerOrder() {
+
+  const form = document.getElementById("omCreateOrderForm");
+
+  if (!form) return;
+
+  const submitButton = form.querySelector(
+    'button[type="submit"]'
+  );
+
+  const clientName = document.getElementById("omClientName").value.trim();
+  const clientPhone = document.getElementById("omClientPhone").value.trim();
+  const clientEmail = document.getElementById("omClientEmail").value.trim();
+
+  const productId = document.getElementById("omOrderProduct").value;
+  const quantity = Number(document.getElementById("omOrderQuantity").value);
+
+  const desiredDate = document.getElementById("omDesiredDate").value;
+  const desiredTime = document.getElementById("omDesiredTime").value;
+
+  const deliveryAddress = document.getElementById("omDeliveryAddress").value.trim();
+  const notes = document.getElementById("omOrderNotes").value.trim();
+
+  if (!clientName || !clientPhone || !productId) {
+    alert("Please complete all required fields.");
+    return;
+  }
+
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    alert("Please enter a valid quantity.");
+    return;
+  }
+
+  const selectedProduct = productManagementProducts.find(product =>
+    String(product.ID_Produit) === productId &&
+    String(product.Statut || "").toLowerCase() === "actif" &&
+    String(product.Disponibilite || "").toLowerCase() === "disponible"
+  );
+
+  if (!selectedProduct) {
+    alert("This product is no longer available.");
+    return;
+  }
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating order...";
+  }
+
+  try {
+
+    const result = await listingApi({
+
+      action: "createManagerOrder",
+
+      providerId: currentProviderId,
+
+      clientName: clientName,
+      clientPhone: clientPhone,
+      clientEmail: clientEmail,
+
+      items: [
+        {
+          productId: productId,
+          quantity: quantity,
+          notes: ""
+        }
+      ],
+
+      desiredDate: desiredDate,
+      desiredTime: desiredTime,
+
+      deliveryAddress: deliveryAddress,
+      notes: notes
+
+    });
+
+    alert(result.message || "Order created successfully.");
+
+    closeCreateOrderForm();
+
+    await loadOrderManagement();
+
+  } catch (error) {
+
+    console.error("Manager order creation error:", error);
+
+    alert(error.message || "Unable to create order.");
+
+  } finally {
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Create Order";
+    }
+
+  }
+
+}
+
+
   /* =====================================================
    OUVRIR LE FORMULAIRE D'AJOUT DE PRODUIT
 ===================================================== */
@@ -2741,7 +3130,7 @@ async function loadProductManagement() {
     }
 
     renderProductManagementList();
-
+ return true;
   } catch (error) {
 
     console.error("Erreur de chargement des produits :", error);
@@ -2751,7 +3140,9 @@ async function loadProductManagement() {
         '<div class="pm-loading">Unable to load products: ' +
         escapeKitchenHTML(error.message) +
         '</div>';
+      
     }
+    return false;
   }
 }
   function searchProductManagement(value) {
@@ -2760,6 +3151,7 @@ async function loadProductManagement() {
 
   renderProductManagementList();
 }
+ 
   /* =====================================================
    AFFICHER LES PRODUITS DU CATALOGUE
 ===================================================== */
