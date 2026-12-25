@@ -2288,11 +2288,8 @@ function renderDashboard() {
 
 function renderModule(pageId, pageTitle) {
 
-  if (pageId === "orders") {
-  Promise.all([
-    loadProductManagement(),
-    loadOrderManagement()
-  ]);
+if (pageId === "orders") {
+  return renderOrderManagement();
 }
 
   if (pageId === "products") {
