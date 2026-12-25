@@ -1924,7 +1924,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycby7PT8vo14ZuLEo25i1uaXbQoXBh0LTs2C8dv8rFCAs61SCsdKf3dlMZOBw_4TqCtAx/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycby8d7FnQVfvfdAi5AOwHUuLueMIxFDlL71_Fei-5s4qyzwUy4PpNVXZVkhAAdhDizir/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -2769,9 +2769,23 @@ if (!productsLoaded) {
 
             <h3>Order Details</h3>
 
+<label>Order Type *</label>
+
+<select id="omOrderType" onchange="
+  toggleManagerOrderType();
+  updateManagerOrderFinancialSummary();
+">
+  <option value="catalogue">Catalogue Order</option>
+  <option value="custom">Custom Order</option>
+</select>
+<div id="omCatalogueFields">
             <label>Product *</label>
 
-            <select id="omOrderProduct" required>
+            <select
+  id="omOrderProduct"
+  required
+  onchange="updateManagerOrderFinancialSummary()"
+>
               ${productOptions}
             </select>
 
@@ -2782,15 +2796,96 @@ if (!productsLoaded) {
             }
 
             <label>Quantity *</label>
-            <input
-              type="number"
-              id="omOrderQuantity"
-              min="1"
-              step="1"
-              value="1"
-              required
-            >
+           <input
+  type="number"
+  id="omOrderQuantity"
+  min="1"
+  step="1"
+  value="1"
+  required
+  oninput="updateManagerOrderFinancialSummary()"
+>
+            <label>Amount Already Received</label>
+<input
+  type="number"
+  id="omCataloguePaid"
+  min="0"
+  step="0.01"
+  value="0"
+  oninput="updateManagerOrderFinancialSummary()"
+>
+</div>
+<div id="omCustomFields" style="display:none;">
 
+  <h3>Custom Product Details</h3>
+
+  <label>Product Description *</label>
+  <input type="text" id="omCustomDescription"
+    placeholder="Example: Custom birthday cake">
+
+  <label>Size</label>
+  <input type="text" id="omCustomSize" placeholder="Example: 10 inches">
+
+  <label>Shape</label>
+  <input type="text" id="omCustomShape" placeholder="Round, square...">
+
+  <label>Number of Tiers</label>
+  <input type="number" id="omCustomTiers" min="1" value="1">
+
+  <label>Number of Layers</label>
+  <input type="number" id="omCustomLayers" min="1" value="1">
+
+  <label>Filling</label>
+  <input type="text" id="omCustomFilling">
+
+  <label>Cake Color</label>
+  <input type="text" id="omCustomCakeColor">
+
+  <label>Decoration Colors</label>
+  <input type="text" id="omCustomDecorationColors">
+
+  <label>Text Color</label>
+  <input type="text" id="omCustomTextColor">
+
+  <label>Inscription</label>
+  <input type="text" id="omCustomInscription">
+
+  <label>Agreed Price *</label>
+  <input type="number" id="omCustomPrice" min="0.01" step="0.01">
+
+  <label>Currency *</label>
+  <input type="text" id="omCustomCurrency" placeholder="HTG, USD...">
+
+  <label>Deposit Requested</label>
+  <input type="number" id="omCustomDeposit" min="0" step="0.01" value="0">
+
+  <label>Amount Already Paid</label>
+  <input type="number" id="omCustomPaid" min="0" step="0.01" value="0">
+
+  <label>Baker Notes</label>
+  <textarea id="omCustomBakerNotes" rows="3"></textarea>
+
+</div>
+<div id="omOrderFinancialSummary">
+
+  <h3>Payment Summary</h3>
+
+  <p>
+    Total:
+    <strong id="omCalculatedTotal">0.00</strong>
+  </p>
+
+  <p>
+    Amount Received:
+    <strong id="omCalculatedPaid">0.00</strong>
+  </p>
+
+  <p>
+    Remaining Balance:
+    <strong id="omCalculatedBalance">0.00</strong>
+  </p>
+
+</div>
             <label>Desired Date</label>
             <input
               type="date"
@@ -2818,12 +2913,13 @@ if (!productsLoaded) {
             ></textarea>
 
             <button
-              type="submit"
-              class="om-create-button"
-              ${availableProducts.length === 0 ? "disabled" : ""}
-            >
-              Create Order
-            </button>
+  type="submit"
+  class="om-create-button"
+  id="omCreateOrderButton"
+  ${availableProducts.length === 0 ? "disabled" : ""}
+>
+  Create Order
+</button>
 
           </form>
 
@@ -2835,7 +2931,58 @@ if (!productsLoaded) {
   `;
 
 }
+  toggleManagerOrderType();
+  updateManagerOrderFinancialSummary();
+function toggleManagerOrderType() {
 
+  const orderType = document.getElementById("omOrderType")?.value;
+
+  const catalogueFields = document.getElementById("omCatalogueFields");
+  const customFields = document.getElementById("omCustomFields");
+
+  const product = document.getElementById("omOrderProduct");
+  const quantity = document.getElementById("omOrderQuantity");
+
+  const description = document.getElementById("omCustomDescription");
+  const price = document.getElementById("omCustomPrice");
+  const currency = document.getElementById("omCustomCurrency");
+
+  const isCustom = orderType === "custom";
+
+  if (catalogueFields) {
+    catalogueFields.style.display = isCustom ? "none" : "block";
+  }
+
+  if (customFields) {
+    customFields.style.display = isCustom ? "block" : "none";
+  }
+
+  if (product) {
+    product.required = !isCustom;
+  }
+
+  if (quantity) {
+    quantity.required = !isCustom;
+  }
+
+  if (description) {
+    description.required = isCustom;
+  }
+
+  if (price) {
+    price.required = isCustom;
+  }
+
+  if (currency) {
+    currency.required = isCustom;
+  }
+    const submitButton = document.getElementById("omCreateOrderButton");
+
+  if (submitButton) {
+    submitButton.disabled =
+      !isCustom && (!product || product.options.length <= 1);
+  }
+}
 function closeCreateOrderForm(event) {
 
   if (
@@ -2853,27 +3000,72 @@ function closeCreateOrderForm(event) {
   }
 
 }
-  
+  function updateManagerOrderFinancialSummary() {
+
+  const orderType = document.getElementById("omOrderType")?.value;
+  const isCustom = orderType === "custom";
+
+  let total = 0;
+  let paid = 0;
+
+  if (isCustom) {
+
+    total = Number(
+      document.getElementById("omCustomPrice")?.value || 0
+    );
+
+    paid = Number(
+      document.getElementById("omCustomPaid")?.value || 0
+    );
+
+  } else {
+
+    const productId = document.getElementById("omOrderProduct")?.value;
+    const quantity = Number(
+      document.getElementById("omOrderQuantity")?.value || 0
+    );
+
+    const product = productManagementProducts.find(item =>
+      String(item.ID_Produit) === String(productId)
+    );
+
+    const unitPrice = Number(product?.Prix || 0);
+
+    total = unitPrice * quantity;
+
+    paid = Number(
+      document.getElementById("omCataloguePaid")?.value || 0
+    );
+  }
+
+  const balance = Math.max(0, total - paid);
+
+  const totalElement = document.getElementById("omCalculatedTotal");
+  const paidElement = document.getElementById("omCalculatedPaid");
+  const balanceElement = document.getElementById("omCalculatedBalance");
+
+  if (totalElement) totalElement.textContent = total.toFixed(2);
+  if (paidElement) paidElement.textContent = paid.toFixed(2);
+  if (balanceElement) balanceElement.textContent = balance.toFixed(2);
+}
 /* =====================================================
    SUBMIT MANAGER ORDER
 ===================================================== */
 
+
 async function submitManagerOrder() {
 
   const form = document.getElementById("omCreateOrderForm");
-
   if (!form) return;
 
-  const submitButton = form.querySelector(
-    'button[type="submit"]'
-  );
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  const orderType = document.getElementById("omOrderType").value;
+  const isCustom = orderType === "custom";
 
   const clientName = document.getElementById("omClientName").value.trim();
   const clientPhone = document.getElementById("omClientPhone").value.trim();
   const clientEmail = document.getElementById("omClientEmail").value.trim();
-
-  const productId = document.getElementById("omOrderProduct").value;
-  const quantity = Number(document.getElementById("omOrderQuantity").value);
 
   const desiredDate = document.getElementById("omDesiredDate").value;
   const desiredTime = document.getElementById("omDesiredTime").value;
@@ -2881,25 +3073,121 @@ async function submitManagerOrder() {
   const deliveryAddress = document.getElementById("omDeliveryAddress").value.trim();
   const notes = document.getElementById("omOrderNotes").value.trim();
 
-  if (!clientName || !clientPhone || !productId) {
-    alert("Please complete all required fields.");
+  if (!clientName || !clientPhone) {
+    alert("Please enter the customer's name and phone number.");
     return;
   }
 
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    alert("Please enter a valid quantity.");
-    return;
-  }
+  let payload = {};
 
-  const selectedProduct = productManagementProducts.find(product =>
-    String(product.ID_Produit) === productId &&
-    String(product.Statut || "").toLowerCase() === "actif" &&
-    String(product.Disponibilite || "").toLowerCase() === "disponible"
-  );
+  if (isCustom) {
 
-  if (!selectedProduct) {
-    alert("This product is no longer available.");
-    return;
+    const description = document.getElementById("omCustomDescription").value.trim();
+    const size = document.getElementById("omCustomSize").value.trim();
+    const shape = document.getElementById("omCustomShape").value.trim();
+    const tiers = Number(document.getElementById("omCustomTiers").value);
+    const layers = Number(document.getElementById("omCustomLayers").value);
+    const filling = document.getElementById("omCustomFilling").value.trim();
+    const cakeColor = document.getElementById("omCustomCakeColor").value.trim();
+    const decorationColors = document.getElementById("omCustomDecorationColors").value.trim();
+    const textColor = document.getElementById("omCustomTextColor").value.trim();
+    const inscription = document.getElementById("omCustomInscription").value.trim();
+    const agreedPrice = Number(document.getElementById("omCustomPrice").value);
+    const currency = document.getElementById("omCustomCurrency").value.trim();
+    const depositRequested = Number(document.getElementById("omCustomDeposit").value || 0);
+    const amountPaid = Number(document.getElementById("omCustomPaid").value || 0);
+    const bakerNotes = document.getElementById("omCustomBakerNotes").value.trim();
+
+    if (!description || !Number.isFinite(agreedPrice) ||
+        agreedPrice <= 0 || !currency) {
+      alert("Please complete the custom product description, price and currency.");
+      return;
+    }
+
+    if (
+      !Number.isFinite(depositRequested) ||
+      depositRequested < 0 ||
+      depositRequested > agreedPrice ||
+      !Number.isFinite(amountPaid) ||
+      amountPaid < 0 ||
+      amountPaid > agreedPrice
+    ) {
+      alert("Please check the deposit and amount paid.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(tiers) || tiers < 1 ||
+      !Number.isInteger(layers) || layers < 1
+    ) {
+      alert("Please enter valid numbers of tiers and layers.");
+      return;
+    }
+
+    payload = {
+      action: "createManagerCustomOrder",
+      providerId: currentProviderId,
+      clientName,
+      clientPhone,
+      clientEmail,
+      description,
+      size,
+      shape,
+      tiers,
+      layers,
+      filling,
+      cakeColor,
+      decorationColors,
+      textColor,
+      inscription,
+      agreedPrice,
+      currency,
+      depositRequested,
+      amountPaid,
+      bakerNotes,
+      desiredDate,
+      desiredTime,
+      deliveryAddress,
+      notes
+    };
+
+  } else {
+
+    const productId = document.getElementById("omOrderProduct").value;
+    const quantity = Number(document.getElementById("omOrderQuantity").value);
+
+    if (!productId || !Number.isInteger(quantity) || quantity <= 0) {
+      alert("Please select a valid product and quantity.");
+      return;
+    }
+
+    const selectedProduct = productManagementProducts.find(product =>
+      String(product.ID_Produit) === productId &&
+      String(product.Statut || "").toLowerCase() === "actif" &&
+      String(product.Disponibilite || "").toLowerCase() === "disponible"
+    );
+
+    if (!selectedProduct) {
+      alert("This product is no longer available.");
+      return;
+    }
+
+    payload = {
+      action: "createManagerOrder",
+      providerId: currentProviderId,
+      clientName,
+      clientPhone,
+      clientEmail,
+      items: [{
+        productId,
+        quantity,
+        notes: ""
+      }],
+      desiredDate,
+      desiredTime,
+      deliveryAddress,
+      notes
+    };
   }
 
   if (submitButton) {
@@ -2909,31 +3197,7 @@ async function submitManagerOrder() {
 
   try {
 
-    const result = await listingApi({
-
-      action: "createManagerOrder",
-
-      providerId: currentProviderId,
-
-      clientName: clientName,
-      clientPhone: clientPhone,
-      clientEmail: clientEmail,
-
-      items: [
-        {
-          productId: productId,
-          quantity: quantity,
-          notes: ""
-        }
-      ],
-
-      desiredDate: desiredDate,
-      desiredTime: desiredTime,
-
-      deliveryAddress: deliveryAddress,
-      notes: notes
-
-    });
+    const result = await listingApi(payload);
 
     alert(result.message || "Order created successfully.");
 
@@ -2955,9 +3219,8 @@ async function submitManagerOrder() {
     }
 
   }
-
 }
-       
+
 /* =====================================================
    CHANGE ORDER STATUS
 ===================================================== */
@@ -3764,11 +4027,19 @@ const filteredOrders = orderManagementOrders.filter(order => {
 
  const orderType = String(order.Type_Commande || "").toLowerCase();
 
+const isCustomOrder =
+  String(order.ID_Demande_Personnalisee || "").trim() !== "";
+
 const matchesFilter =
   currentOrderManagementFilter === "all" ||
   (
     currentOrderManagementFilter === "catalogue" &&
+    !isCustomOrder &&
     orderType === "catalogue"
+  ) ||
+  (
+    currentOrderManagementFilter === "custom" &&
+    isCustomOrder
   ) ||
   (
     currentOrderManagementFilter === "completed" &&
@@ -3829,7 +4100,7 @@ function getOrderActionButtons(order) {
     html += `
       <div
         class="om-order-card"
-        data-order-type="catalogue"
+        data-order-type="${String(order.ID_Demande_Personnalisee || "").trim() ? "custom" : "catalogue"}"
         data-order-status="${escapeKitchenHTML(order.Statut || "")}"
       >
 
@@ -3880,8 +4151,6 @@ function getOrderActionButtons(order) {
             `).join("")}
           </ul>
         </div>
-
-          </div>
 
         <div class="om-order-actions">
   ${getOrderActionButtons(order)}
