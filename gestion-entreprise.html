@@ -3025,9 +3025,13 @@ function closeCreateOrderForm(event) {
       document.getElementById("omOrderQuantity")?.value || 0
     );
 
-    const product = productManagementProducts.find(item =>
-      String(item.ID_Produit) === String(productId)
-    );
+    const products = typeof productManagementProducts !== "undefined"
+  ? productManagementProducts
+  : [];
+
+const product = products.find(item =>
+  String(item.ID_Produit) === String(productId)
+);
 
     const unitPrice = Number(product?.Prix || 0);
 
