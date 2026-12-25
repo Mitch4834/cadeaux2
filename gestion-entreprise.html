@@ -1284,7 +1284,31 @@ body {
   .om-order-actions {
     flex-direction: column;
   }
+.om-reference-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
 
+.om-reference-photos a {
+  display: block;
+  border: 1px solid #E9DDED;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.om-reference-photos img {
+  display: block;
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  transition: transform .2s ease;
+}
+
+.om-reference-photos img:hover {
+  transform: scale(1.05);
+}
   .om-order-actions button {
     width: 100%;
   }
@@ -3015,10 +3039,106 @@ async function changeOrderStatus(orderId, newStatus) {
               ${escapeKitchenHTML(request.clientName || "—")}
             </p>
 
-            <p>
-              <strong>Product:</strong>
-              ${escapeKitchenHTML(request.productName || "—")}
-            </p>
+           <p>
+  <strong>Product:</strong>
+  ${escapeKitchenHTML(request.productName || "—")}
+</p>
+
+<hr>
+
+<h3>Customization Details</h3>
+
+<p><strong>Size:</strong>
+  ${escapeKitchenHTML(request.size || "—")}
+</p>
+
+<p><strong>Shape:</strong>
+  ${escapeKitchenHTML(request.shape || "—")}
+</p>
+
+<p><strong>Number of tiers:</strong>
+  ${escapeKitchenHTML(request.tiers || "—")}
+</p>
+
+<p><strong>Number of layers:</strong>
+  ${escapeKitchenHTML(request.layers || "—")}
+</p>
+
+<p><strong>Filling:</strong>
+  ${escapeKitchenHTML(request.filling || "—")}
+</p>
+
+<p><strong>Cake color:</strong>
+  ${escapeKitchenHTML(request.cakeColor || "—")}
+</p>
+
+<p><strong>Decoration colors:</strong>
+  ${escapeKitchenHTML(request.decorationColors || "—")}
+</p>
+
+<p><strong>Text color:</strong>
+  ${escapeKitchenHTML(request.textColor || "—")}
+</p>
+
+<p><strong>Inscription:</strong>
+  ${escapeKitchenHTML(request.inscription || "—")}
+</p>
+<h3>Reference Photos</h3>
+
+<div class="om-reference-photos">
+  ${
+    Array.isArray(request.photos) && request.photos.length > 0
+      ? request.photos.map(photo => {
+          const photoUrl =
+            typeof photo === "string" ? photo : photo.url || photo.photoUrl || "";
+
+          return photoUrl
+            ? `
+              <a href="${escapeKitchenHTML(photoUrl)}"
+                 target="_blank"
+                 rel="noopener noreferrer">
+                <img
+                  src="${escapeKitchenHTML(photoUrl)}"
+                  alt="Customer reference photo"
+                  style="width:110px;height:110px;object-fit:cover;border-radius:8px;margin:5px;">
+              </a>
+            `
+            : "";
+        }).join("")
+      : "<p>No reference photos provided.</p>"
+  }
+</div>
+<h3>Selected Options</h3>
+
+<div>
+  ${
+    Array.isArray(request.selectedOptions) &&
+    request.selectedOptions.length > 0
+      ? request.selectedOptions.map(option => `
+          <p>
+            <strong>${escapeKitchenHTML(option.label || "Option")}:</strong>
+            ${escapeKitchenHTML(option.value || "Selected")}
+            ${
+              Number(option.surcharge || 0) > 0
+                ? ` (+${escapeKitchenHTML(option.surcharge)} surcharge)`
+                : ""
+            }
+          </p>
+        `).join("")
+      : "<p>No additional options selected.</p>"
+  }
+</div>
+<p><strong>Customer notes:</strong>
+  ${escapeKitchenHTML(request.clientNotes || "—")}
+</p>
+
+<p><strong>Desired date:</strong>
+  ${escapeKitchenHTML(request.desiredDate || "—")}
+</p>
+
+<p><strong>Desired time:</strong>
+  ${escapeKitchenHTML(request.desiredTime || "—")}
+</p>
 
             <label>Proposed price</label>
             <input type="number"
@@ -3113,7 +3233,15 @@ async function changeOrderStatus(orderId, newStatus) {
     alert("Enter a valid deposit amount.");
     return;
   }
+if (depositType === "Pourcentage" && depositValue > 100) {
+  alert("Deposit percentage cannot exceed 100%.");
+  return;
+}
 
+if (depositType === "Fixe" && depositValue > proposedPrice) {
+  alert("Deposit cannot exceed the proposed price.");
+  return;
+}
   const submitButton = document.querySelector(
     "#omCustomQuoteForm button[type='submit']"
   );
