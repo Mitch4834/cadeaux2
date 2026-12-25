@@ -2933,7 +2933,7 @@ async function submitManagerOrder() {
   }
 
 }
-
+       
 /* =====================================================
    CHANGE ORDER STATUS
 ===================================================== */
@@ -2974,7 +2974,214 @@ async function changeOrderStatus(orderId, newStatus) {
 
   }
 
-}  /* =====================================================
+} 
+  function openCustomQuoteForm(requestId) {
+
+  const request = orderManagementRequests.find(item =>
+    String(item.requestId) === String(requestId)
+  );
+
+  if (!request) {
+    alert("Custom request not found.");
+    return;
+  }
+
+  const modal = document.getElementById("omOrderModal");
+
+  if (!modal) return;
+
+  modal.innerHTML = `
+    <div class="om-modal-overlay"
+         onclick="closeCreateOrderForm(event)">
+
+      <div class="om-modal"
+           onclick="event.stopPropagation()">
+
+        <div class="om-modal-header">
+          <h2>Send Custom Quote</h2>
+          <button type="button"
+                  onclick="closeCreateOrderForm()">
+            &times;
+          </button>
+        </div>
+
+        <div class="om-modal-body">
+
+          <form id="omCustomQuoteForm"
+                onsubmit="submitCustomQuote(event, '${escapeKitchenHTML(requestId)}')">
+
+            <p>
+              <strong>Customer:</strong>
+              ${escapeKitchenHTML(request.clientName || "—")}
+            </p>
+
+            <p>
+              <strong>Product:</strong>
+              ${escapeKitchenHTML(request.productName || "—")}
+            </p>
+
+            <label>Proposed price</label>
+            <input type="number"
+                   id="omQuotePrice"
+                   min="0.01"
+                   step="0.01"
+                   required>
+
+            <label>Deposit type</label>
+            <select id="omQuoteDepositType"
+                    onchange="updateCustomQuoteDepositField()">
+              <option value="Aucun">No deposit</option>
+              <option value="Fixe">Fixed amount</option>
+              <option value="Pourcentage">Percentage</option>
+            </select>
+
+            <div id="omQuoteDepositContainer"
+                 style="display:none;">
+
+              <label id="omQuoteDepositLabel">
+                Deposit amount
+              </label>
+
+              <input type="number"
+                     id="omQuoteDepositValue"
+                     min="0"
+                     step="0.01"
+                     value="0">
+            </div>
+
+            <button type="submit">
+              Send Quote
+            </button>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  `;
+}
+  function updateCustomQuoteDepositField() {
+
+  const type = document.getElementById("omQuoteDepositType").value;
+
+  const container = document.getElementById("omQuoteDepositContainer");
+  const label = document.getElementById("omQuoteDepositLabel");
+  const input = document.getElementById("omQuoteDepositValue");
+
+  if (type === "Aucun") {
+    container.style.display = "none";
+    input.required = false;
+    input.value = 0;
+    return;
+  }
+
+  container.style.display = "block";
+  input.required = true;
+
+  if (type === "Fixe") {
+    label.textContent = "Deposit amount";
+    input.max = "";
+  }
+
+  if (type === "Pourcentage") {
+    label.textContent = "Deposit percentage (%)";
+    input.max = 100;
+  }
+}
+  async function submitCustomQuote(event, requestId) {
+
+  event.preventDefault();
+
+  const proposedPrice = Number(
+    document.getElementById("omQuotePrice").value
+  );
+
+  const depositType = document.getElementById(
+    "omQuoteDepositType"
+  ).value;
+
+  const depositValue = Number(
+    document.getElementById("omQuoteDepositValue").value || 0
+  );
+
+  if (!Number.isFinite(proposedPrice) || proposedPrice <= 0) {
+    alert("Enter a valid proposed price.");
+    return;
+  }
+
+  if (!Number.isFinite(depositValue) || depositValue < 0) {
+    alert("Enter a valid deposit amount.");
+    return;
+  }
+
+  const submitButton = document.querySelector(
+    "#omCustomQuoteForm button[type='submit']"
+  );
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+  }
+
+  try {
+
+    const result = await listingApi({
+      action: "sendCustomQuote",
+      providerId: currentProviderId,
+      requestId: requestId,
+      proposedPrice: proposedPrice,
+      depositType: depositType,
+      depositValue: depositValue
+    });
+
+    alert(result.message || "Quote sent successfully.");
+
+    closeCreateOrderForm();
+
+    await loadOrderManagement();
+
+  } catch (error) {
+
+    console.error("Custom quote error:", error);
+
+    alert(error.message || "Unable to send quote.");
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Send Quote";
+    }
+  }
+}
+  async function convertCustomRequestToOrder(requestId) {
+
+  const confirmed = confirm(
+    "The customer accepted this quote. Do you want to convert this request into a confirmed order?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const result = await listingApi({
+      action: "validateCustomRequest",
+      providerId: currentProviderId,
+      requestId: requestId
+    });
+
+    alert(result.message || "Custom request converted successfully.");
+
+    await loadOrderManagement();
+
+  } catch (error) {
+
+    console.error("Custom request conversion error:", error);
+
+    alert(error.message || "Unable to convert this request.");
+
+  }
+}
+  
+  /* =====================================================
    OUVRIR LE FORMULAIRE D'AJOUT DE PRODUIT
 ===================================================== */
 
@@ -3618,10 +3825,32 @@ if (alreadyConverted) {
           </p>
 
         </div>
+        <div class="om-order-actions">
 
-      </div>
-    `;
-  });
+          ${
+            ["En_attente", "Devis_envoye"].includes(
+              String(request.quoteStatus || "")
+            )
+            ? `
+              <button
+                type="button"
+                onclick="openCustomQuoteForm('${escapeKitchenHTML(request.requestId)}')">
+                Send / Update Quote
+              </button>
+              ${
+  String(request.quoteStatus || "") === "Accepte" &&
+  String(request.clientResponse || "") === "Accepte"
+  ? `
+    <button
+      type="button"
+      onclick="convertCustomRequestToOrder('${escapeKitchenHTML(request.requestId)}')">
+      Convert to Order
+    </button>
+  `
+  : ""
+
+
+   
 }
   if (!html.trim()) {
   html = `
