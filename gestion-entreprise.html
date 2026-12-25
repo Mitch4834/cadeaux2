@@ -1249,8 +1249,46 @@ body {
   }
 }
 
+/* ORDER ACTION BUTTONS */
 
-/* RESPONSIVE */
+.om-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #F1E8F6;
+}
+
+.om-order-actions button {
+  background: #712A90;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.om-order-actions button:hover {
+  background: #55206D;
+}
+
+.om-order-actions button:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 600px) {
+  .om-order-actions {
+    flex-direction: column;
+  }
+
+  .om-order-actions button {
+    width: 100%;
+  }
+}/* RESPONSIVE */
 
 @media (max-width: 900px) {
   .om-stats {
@@ -2896,8 +2934,47 @@ async function submitManagerOrder() {
 
 }
 
+/* =====================================================
+   CHANGE ORDER STATUS
+===================================================== */
 
-  /* =====================================================
+async function changeOrderStatus(orderId, newStatus) {
+
+  if (!orderId || !newStatus) return;
+
+  const confirmed = confirm(
+    "Are you sure you want to change this order status?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const result = await listingApi({
+
+      action: "updateOrderStatus",
+
+      providerId: currentProviderId,
+
+      orderId: orderId,
+
+      status: newStatus
+
+    });
+
+    alert(result.message || "Order status updated successfully.");
+
+    await loadOrderManagement();
+
+  } catch (error) {
+
+    console.error("Order status update error:", error);
+
+    alert(error.message || "Unable to update order status.");
+
+  }
+
+}  /* =====================================================
    OUVRIR LE FORMULAIRE D'AJOUT DE PRODUIT
 ===================================================== */
 
@@ -3365,7 +3442,52 @@ const matchesFilter =
 
   return matchesSearch && matchesFilter;
 });
+function getOrderActionButtons(order) {
 
+  const status = String(order.Statut || "");
+
+  if (status === "En_attente") {
+    return `
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'Confirmee')">
+        Confirm Order
+      </button>
+
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'Annulee')">
+        Cancel Order
+      </button>
+    `;
+  }
+
+  if (status === "Confirmee") {
+    return `
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'En_preparation')">
+        Start Preparation
+      </button>
+
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'Annulee')">
+        Cancel Order
+      </button>
+    `;
+  }
+
+  if (status === "En_preparation") {
+    return `
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'Prete')">
+        Mark as Ready
+      </button>
+    `;
+  }
+
+  if (status === "Prete") {
+    return `
+      <button onclick="changeOrderStatus('${escapeKitchenHTML(order.ID_Commande)}', 'Livree')">
+        Mark as Delivered
+      </button>
+    `;
+  }
+
+  return "";
+}
   // COMMANDES DU CATALOGUE
   filteredOrders.forEach(order => {
 
@@ -3424,77 +3546,18 @@ const matchesFilter =
           </ul>
         </div>
 
-      </div>
-    `;
-  });
+          </div>
 
-
-  // DEMANDES PERSONNALISÉES
-  orderManagementRequests.forEach(request => {
-
-    html += `
-      <div
-        class="om-order-card"
-        data-order-type="custom"
-        data-order-status="${escapeKitchenHTML(request.quoteStatus || "")}"
-      >
-
-        <div class="om-order-header">
-          <strong>
-            ${escapeKitchenHTML(request.requestId || "Custom Request")}
-          </strong>
-
-          <span>
-            ${escapeKitchenHTML(request.quoteStatus || "Pending")}
-          </span>
-        </div>
-
-        <div class="om-order-info">
-
-          <p>
-            <strong>Customer:</strong>
-            ${escapeKitchenHTML(request.clientName || "—")}
-          </p>
-
-          <p>
-            <strong>Product:</strong>
-            ${escapeKitchenHTML(request.productName || "—")}
-          </p>
-
-          <p>
-            <strong>Desired date:</strong>
-            ${escapeKitchenHTML(request.desiredDate || "—")}
-          </p>
-
-          <p>
-            <strong>Desired time:</strong>
-            ${escapeKitchenHTML(request.desiredTime || "—")}
-          </p>
-
-          <p>
-            <strong>Estimated price:</strong>
-            ${escapeKitchenHTML(request.estimatedPrice || 0)}
-            ${escapeKitchenHTML(request.currency || "")}
-          </p>
-
-          <p>
-            <strong>Proposed price:</strong>
-            ${escapeKitchenHTML(request.proposedPrice || "—")}
-          </p>
-
-        </div>
-
-        <div class="om-order-articles">
-          <strong>Personalization:</strong>
-
-          <p>
-            ${escapeKitchenHTML(request.inscription || "No inscription")}
-          </p>
-        </div>
+        <div class="om-order-actions">
+  ${getOrderActionButtons(order)}
+</div>
 
       </div>
     `;
   });
+
+
+  
 if (
   currentOrderManagementFilter === "all" ||
   currentOrderManagementFilter === "custom"
