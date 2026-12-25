@@ -3965,29 +3965,38 @@ if (alreadyConverted) {
                 onclick="openCustomQuoteForm('${escapeKitchenHTML(request.requestId)}')">
                 Send / Update Quote
               </button>
-              ${
-  String(request.quoteStatus || "") === "Accepte" &&
-  String(request.clientResponse || "") === "Accepte"
-  ? `
-    <button
-      type="button"
-      onclick="convertCustomRequestToOrder('${escapeKitchenHTML(request.requestId)}')">
-      Convert to Order
-    </button>
-  `
-  : ""
+            `
+            : ""
+          }
 
+          ${
+            String(request.quoteStatus || "") === "Accepte" &&
+            String(request.clientResponse || "") === "Accepte"
+            ? `
+              <button
+                type="button"
+                onclick="convertCustomRequestToOrder('${escapeKitchenHTML(request.requestId)}')">
+                Convert to Order
+              </button>
+            `
+            : ""
+          }
 
-   
+        </div>
+      </div>
+    `;
+  });
 }
-  if (!html.trim()) {
+
+if (!html.trim()) {
   html = `
     <div class="om-loading">
       No orders or custom requests match your search or filter.
     </div>
   `;
 }
-  container.innerHTML = html;
+
+container.innerHTML = html;
 }
   /* =====================================================
    FILTRAGE DES COMMANDES
