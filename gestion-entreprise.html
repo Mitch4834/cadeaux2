@@ -2746,17 +2746,6 @@ availableProducts.forEach(product => {
   `;
 });
 
-  availableProducts.forEach(product => {
-
-    productOptions += `
-      <option value="${escapeKitchenHTML(product.ID_Produit || "")}">
-        ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
-        — ${escapeKitchenHTML(product.Prix || 0)}
-        ${escapeKitchenHTML(product.Devise || "")}
-      </option>
-    `;
-
-  });
 
   modal.innerHTML = `
     <div class="om-modal-overlay" onclick="closeCreateOrderForm(event)">
