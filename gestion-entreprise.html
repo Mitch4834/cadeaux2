@@ -2708,9 +2708,43 @@ if (!productsLoaded) {
     String(product.Disponibilite || "").toLowerCase() === "disponible"
   );
 
-  let productOptions = `
-    <option value="">Select a product</option>
+  let productCards = "";
+
+availableProducts.forEach(product => {
+
+  const photo = product.Photo_1 || "";
+  const productId = String(product.ID_Produit || "");
+  const productName = product.Nom_Produit || "Unnamed product";
+  const price = Number(product.Prix || 0);
+  const currency = product.Devise || "";
+
+  productCards += `
+    <div class="om-product-choice"
+         data-product-id="${escapeKitchenHTML(productId)}"
+         onclick="selectManagerOrderProduct('${escapeKitchenHTML(productId)}')">
+
+      <div class="om-product-choice-image">
+        ${
+          photo
+            ? `<img src="${escapeKitchenHTML(photo)}"
+                   alt="${escapeKitchenHTML(productName)}">`
+            : `<div class="om-product-no-image">📦</div>`
+        }
+      </div>
+
+      <div class="om-product-choice-info">
+        <h3>${escapeKitchenHTML(productName)}</h3>
+
+        <p class="om-product-choice-price">
+          ${escapeKitchenHTML(price)} ${escapeKitchenHTML(currency)}
+        </p>
+
+        <span>Select this product</span>
+      </div>
+
+    </div>
   `;
+});
 
   availableProducts.forEach(product => {
 
@@ -2779,15 +2813,21 @@ if (!productsLoaded) {
   <option value="custom">Custom Order</option>
 </select>
 <div id="omCatalogueFields">
-            <label>Product *</label>
+           <label>Select a Base Product *</label>
 
-            <select
+<div id="omOrderProductGallery" class="om-product-gallery">
+  ${productCards}
+</div>
+
+<input
+  type="hidden"
   id="omOrderProduct"
   required
-  onchange="updateManagerOrderFinancialSummary()"
 >
-              ${productOptions}
-            </select>
+
+<div id="omSelectedProductInfo" class="om-selected-product-info">
+  No product selected.
+</div>
 
             ${
               availableProducts.length === 0
@@ -2932,8 +2972,46 @@ if (!productsLoaded) {
  toggleManagerOrderType();
   updateManagerOrderFinancialSummary();
 }
- 
-function toggleManagerOrderType() {
+ function selectManagerOrderProduct(productId) {
+
+  const product = productManagementProducts.find(item =>
+    String(item.ID_Produit) === String(productId)
+  );
+
+  if (!product) {
+    alert("Product not found.");
+    return;
+  }
+
+  const productInput = document.getElementById("omOrderProduct");
+  const selectedInfo = document.getElementById("omSelectedProductInfo");
+
+  if (productInput) {
+    productInput.value = productId;
+  }
+
+  if (selectedInfo) {
+    selectedInfo.innerHTML = `
+      <strong>Selected Product:</strong>
+      ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
+      <br>
+      <strong>Base Price:</strong>
+      ${escapeKitchenHTML(product.Prix || 0)}
+      ${escapeKitchenHTML(product.Devise || "")}
+    `;
+  }
+
+  document.querySelectorAll(".om-product-choice").forEach(card => {
+    card.classList.toggle(
+      "selected",
+      card.dataset.productId === String(productId)
+    );
+  });
+
+  toggleManagerOrderType();
+updateManagerOrderFinancialSummary();
+}
+  function toggleManagerOrderType() {
 
   const orderType = document.getElementById("omOrderType")?.value;
 
@@ -2957,30 +3035,20 @@ function toggleManagerOrderType() {
     customFields.style.display = isCustom ? "block" : "none";
   }
 
-  if (product) {
-    product.required = !isCustom;
-  }
+  if (product) product.required = true;
 
-  if (quantity) {
-    quantity.required = !isCustom;
-  }
+  if (quantity) quantity.required = !isCustom;
 
-  if (description) {
-    description.required = isCustom;
-  }
+  if (description) description.required = isCustom;
 
-  if (price) {
-    price.required = isCustom;
-  }
+  if (price) price.required = isCustom;
 
-  if (currency) {
-    currency.required = isCustom;
-  }
-    const submitButton = document.getElementById("omCreateOrderButton");
+  if (currency) currency.required = isCustom;
+
+  const submitButton = document.getElementById("omCreateOrderButton");
 
   if (submitButton) {
-    submitButton.disabled =
-      !isCustom && (!product || product.options.length <= 1);
+    submitButton.disabled = !product || !product.value;
   }
 }
 function closeCreateOrderForm(event) {
@@ -3005,41 +3073,42 @@ function closeCreateOrderForm(event) {
   const orderType = document.getElementById("omOrderType")?.value;
   const isCustom = orderType === "custom";
 
+  const productId = document.getElementById("omOrderProduct")?.value;
+
+  const product = productManagementProducts.find(item =>
+    String(item.ID_Produit) === String(productId)
+  );
+
+  const basePrice = Number(product?.Prix || 0);
+
   let total = 0;
   let paid = 0;
+  let currency = product?.Devise || "";
 
   if (isCustom) {
 
-    total = Number(
-      document.getElementById("omCustomPrice")?.value || 0
-    );
+    const customPriceInput = document.getElementById("omCustomPrice");
 
-    paid = Number(
-      document.getElementById("omCustomPaid")?.value || 0
-    );
+    if (customPriceInput && !customPriceInput.dataset.baseInitialized) {
+      customPriceInput.value = basePrice || "";
+      customPriceInput.dataset.baseInitialized = "true";
+    }
+
+    total = Number(customPriceInput?.value || 0);
+    paid = Number(document.getElementById("omCustomPaid")?.value || 0);
+
+    const customCurrency = document.getElementById("omCustomCurrency");
+
+    if (customCurrency && !customCurrency.value) {
+      customCurrency.value = currency;
+    }
 
   } else {
 
-    const productId = document.getElementById("omOrderProduct")?.value;
-    const quantity = Number(
-      document.getElementById("omOrderQuantity")?.value || 0
-    );
+    const quantity = Number(document.getElementById("omOrderQuantity")?.value || 0);
 
-    const products = typeof productManagementProducts !== "undefined"
-  ? productManagementProducts
-  : [];
-
-const product = products.find(item =>
-  String(item.ID_Produit) === String(productId)
-);
-
-    const unitPrice = Number(product?.Prix || 0);
-
-    total = unitPrice * quantity;
-
-    paid = Number(
-      document.getElementById("omCataloguePaid")?.value || 0
-    );
+    total = basePrice * quantity;
+    paid = Number(document.getElementById("omCataloguePaid")?.value || 0);
   }
 
   const balance = Math.max(0, total - paid);
@@ -3048,9 +3117,17 @@ const product = products.find(item =>
   const paidElement = document.getElementById("omCalculatedPaid");
   const balanceElement = document.getElementById("omCalculatedBalance");
 
-  if (totalElement) totalElement.textContent = total.toFixed(2);
-  if (paidElement) paidElement.textContent = paid.toFixed(2);
-  if (balanceElement) balanceElement.textContent = balance.toFixed(2);
+  if (totalElement) {
+    totalElement.textContent = `${total.toFixed(2)} ${currency}`;
+  }
+
+  if (paidElement) {
+    paidElement.textContent = `${paid.toFixed(2)} ${currency}`;
+  }
+
+  if (balanceElement) {
+    balanceElement.textContent = `${balance.toFixed(2)} ${currency}`;
+  }
 }
 /* =====================================================
    SUBMIT MANAGER ORDER
