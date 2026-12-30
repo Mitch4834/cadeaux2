@@ -4573,6 +4573,32 @@ async function changeKitchenStation(stationId) {
   }
 }
 
+/* =====================================================
+   KITCHEN DISPLAY CLOCK
+===================================================== */
+
+function updateKitchenClock() {
+
+  const clock = document.getElementById("kitchenClock");
+
+  if (!clock) return;
+
+  clock.textContent = new Date().toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+
+  if (window.kitchenClockInterval) {
+    clearTimeout(window.kitchenClockInterval);
+  }
+
+  window.kitchenClockInterval = setTimeout(
+    updateKitchenClock,
+    1000
+  );
+}
+
 function toggleKitchenFullscreen() {
   const display = document.querySelector(".kitchen-display");
 
