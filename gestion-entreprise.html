@@ -4991,49 +4991,223 @@ function renderOrderManagementList() {
   }
 
   let html = "";
+  const search = orderManagementSearch;
 
-const search = orderManagementSearch;
+  const filteredOrders = orderManagementOrders.filter(order => {
 
-const filteredOrders = orderManagementOrders.filter(order => {
+    const status = String(order.Statut || "").toLowerCase();
 
-  const status = String(order.Statut || "").toLowerCase();
+    const matchesSearch =
+      String(order.ID_Commande || "").toLowerCase().includes(search) ||
+      String(order.Nom_Client || "").toLowerCase().includes(search);
 
-  const matchesSearch =
-    String(order.ID_Commande || "").toLowerCase().includes(search) ||
-    String(order.Nom_Client || "").toLowerCase().includes(search);
+    const orderType = String(order.Type_Commande || "").toLowerCase();
 
- const orderType = String(order.Type_Commande || "").toLowerCase();
+    const isCustomOrder =
+      String(order.ID_Demande_Personnalisee || "").trim() !== "";
 
-const isCustomOrder =
-  String(order.ID_Demande_Personnalisee || "").trim() !== "";
+    const matchesFilter =
+      currentOrderManagementFilter === "all" ||
+      (
+        currentOrderManagementFilter === "catalogue" &&
+        !isCustomOrder &&
+        orderType === "catalogue"
+      ) ||
+      (
+        currentOrderManagementFilter === "custom" &&
+        isCustomOrder
+      ) ||
+      (
+        currentOrderManagementFilter === "completed" &&
+        status === "livree"
+      );
 
-const matchesFilter =
-  currentOrderManagementFilter === "all" ||
-  (
-    currentOrderManagementFilter === "catalogue" &&
-    !isCustomOrder &&
-    orderType === "catalogue"
-  ) ||
-  (
-    currentOrderManagementFilter === "custom" &&
-    isCustomOrder
-  ) ||
-  (
-    currentOrderManagementFilter === "completed" &&
-    status === "livree"
-  );
+    return matchesSearch && matchesFilter;
+  });
 
-  return matchesSearch && matchesFilter;
-});
-function getOrderActionButtons(order) {
+  // CATALOGUE AND CUSTOM ORDERS
 
-  return `
-    <div class="om-status-readonly">
-      <small>
-        Status changes are only available in Kitchen Display.
-      </small>
-    </div>
-  `;
+  filteredOrders.forEach(order => {
+
+    html += `
+      <div
+        class="om-order-card"
+        data-order-type="${String(order.ID_Demande_Personnalisee || "").trim() ? "custom" : "catalogue"}"
+        data-order-status="${escapeKitchenHTML(order.Statut || "")}"
+      >
+
+        <div class="om-order-header">
+          <strong>
+            ${escapeKitchenHTML(order.ID_Commande || "—")}
+          </strong>
+
+          <span>
+            ${escapeKitchenHTML(order.Statut || "—")}
+          </span>
+        </div>
+
+        <div class="om-order-info">
+
+          <p>
+            <strong>Customer:</strong>
+            ${escapeKitchenHTML(order.Nom_Client || "—")}
+          </p>
+
+          <p>
+            <strong>Desired date:</strong>
+            ${escapeKitchenHTML(order.Date_Souhaitee || "—")}
+          </p>
+
+          <p>
+            <strong>Total:</strong>
+            ${escapeKitchenHTML(order.Montant_Total || 0)}
+            ${escapeKitchenHTML(order.Devise || "")}
+          </p>
+
+          <p>
+            <strong>Payment:</strong>
+            ${escapeKitchenHTML(order.Statut_Paiement || "—")}
+          </p>
+
+        </div>
+
+        <div class="om-order-articles">
+          <strong>Articles:</strong>
+
+          <ul>
+            ${(order.articles || []).map(article => `
+              <li>
+                ${escapeKitchenHTML(article.Nom_Produit || "Product")}
+                × ${escapeKitchenHTML(article.Quantite || 0)}
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+
+        <div class="om-order-actions">
+          <div class="om-status-readonly">
+            <small>
+              Status changes are only available in Kitchen Display.
+            </small>
+          </div>
+        </div>
+
+      </div>
+    `;
+  });
+
+  // CUSTOM REQUESTS
+
+  if (
+    currentOrderManagementFilter === "all" ||
+    currentOrderManagementFilter === "custom"
+  ) {
+
+    orderManagementRequests.forEach(request => {
+
+      const alreadyConverted = orderManagementOrders.some(order =>
+        String(order.ID_Demande_Personnalisee || "").trim() ===
+        String(request.requestId || "").trim()
+      );
+
+      if (alreadyConverted) return;
+
+      const searchText = [
+        request.requestId,
+        request.clientName,
+        request.productName
+      ].join(" ").toLowerCase();
+
+      if (
+        search &&
+        !searchText.includes(search)
+      ) {
+        return;
+      }
+
+      html += `
+        <div class="om-order-card">
+
+          <div class="om-order-header">
+            <strong>
+              ${escapeKitchenHTML(request.requestId || "Custom Request")}
+            </strong>
+
+            <span>
+              ${escapeKitchenHTML(request.quoteStatus || "Pending")}
+            </span>
+          </div>
+
+          <div class="om-order-info">
+
+            <p>
+              <strong>Customer:</strong>
+              ${escapeKitchenHTML(request.clientName || "—")}
+            </p>
+
+            <p>
+              <strong>Product:</strong>
+              ${escapeKitchenHTML(request.productName || "—")}
+            </p>
+
+            <p>
+              <strong>Desired date:</strong>
+              ${escapeKitchenHTML(request.desiredDate || "—")}
+            </p>
+
+            <p>
+              <strong>Estimated price:</strong>
+              ${escapeKitchenHTML(request.estimatedPrice || 0)}
+              ${escapeKitchenHTML(request.currency || "")}
+            </p>
+
+          </div>
+
+          <div class="om-order-actions">
+
+            ${
+              ["En_attente", "Devis_envoye"].includes(
+                String(request.quoteStatus || "")
+              )
+              ? `
+                <button
+                  type="button"
+                  onclick="openCustomQuoteForm('${escapeKitchenHTML(request.requestId)}')">
+                  Send / Update Quote
+                </button>
+              `
+              : ""
+            }
+
+            ${
+              String(request.quoteStatus || "") === "Accepte" &&
+              String(request.clientResponse || "") === "Accepte"
+              ? `
+                <button
+                  type="button"
+                  onclick="convertCustomRequestToOrder('${escapeKitchenHTML(request.requestId)}')">
+                  Convert to Order
+                </button>
+              `
+              : ""
+            }
+
+          </div>
+
+        </div>
+      `;
+    });
+  }
+
+  if (!html.trim()) {
+    html = `
+      <div class="om-loading">
+        No orders or custom requests match your search or filter.
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
 }
   /* =====================================================
    FILTRAGE DES COMMANDES
