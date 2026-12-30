@@ -4056,6 +4056,7 @@ currency,
    CHANGE ORDER STATUS
 ===================================================== */
 
+
 async function changeOrderStatus(orderId, newStatus) {
 
   if (!orderId || !newStatus) return;
@@ -4069,20 +4070,19 @@ async function changeOrderStatus(orderId, newStatus) {
   try {
 
     const result = await listingApi({
-
       action: "updateOrderStatus",
-
       providerId: currentProviderId,
-
       orderId: orderId,
-
       status: newStatus
-
     });
 
     alert(result.message || "Order status updated successfully.");
 
-    await loadOrderManagement();
+    // Refresh the Kitchen Display only
+    if (document.querySelector(".kitchen-display")) {
+      await loadKitchenOrders();
+      renderKitchenOrders();
+    }
 
   } catch (error) {
 
@@ -4091,8 +4091,8 @@ async function changeOrderStatus(orderId, newStatus) {
     alert(error.message || "Unable to update order status.");
 
   }
+}
 
-} 
   function openCustomQuoteForm(requestId) {
 
   const request = orderManagementRequests.find(item =>
