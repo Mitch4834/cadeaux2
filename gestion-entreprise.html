@@ -2117,7 +2117,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbxUzpCz1xhLGKAWJPsQJJ0v_CQa4GAYPtKuo48WriEZ7BRHA2dRQAFMZ6JMGE-vcUO3/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbzA-K99nyvKIA5XUwJG8XKrwHRfCWnarM1oQ9Bzr9vRoJ9qH_1EZMtl-GKwTgtDklD_/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -3041,6 +3041,16 @@ availableProducts.forEach(product => {
   required
   oninput="updateManagerOrderFinancialSummary()"
 >
+<label>Discount</label>
+
+<select
+  id="omDiscountPercent"
+  onchange="updateManagerOrderFinancialSummary()"
+>
+  <option value="0">No discount (0%)</option>
+  <option value="2">Discount 2%</option>
+  <option value="3">Discount 3%</option>
+</select>
             <label>Amount Already Received</label>
 <input
   type="number"
@@ -3088,6 +3098,15 @@ availableProducts.forEach(product => {
 
   <label>Agreed Price *</label>
   <input type="number" id="omCustomPrice" min="0.01" step="0.01">
+  <label>Discount</label>
+<select
+  id="omCustomDiscountPercent"
+  onchange="updateManagerOrderFinancialSummary()"
+>
+  <option value="0">No discount (0%)</option>
+  <option value="2">Discount 2%</option>
+  <option value="3">Discount 3%</option>
+</select>
 
   <label>Currency *</label>
   <input type="text" id="omCustomCurrency" placeholder="HTG, USD...">
@@ -3264,48 +3283,67 @@ function closeCreateOrderForm(event) {
   }
 
 }
-  function updateManagerOrderFinancialSummary() {
-
+  
+function updateManagerOrderFinancialSummary() {
   const orderType = document.getElementById("omOrderType")?.value;
   const isCustom = orderType === "custom";
 
-  const productId = document.getElementById("omOrderProduct")?.value;
-
-  const product = productManagementProducts.find(item =>
-    String(item.ID_Produit) === String(productId)
-  );
-
-  const basePrice = Number(product?.Prix || 0);
-
-  let total = 0;
+  let subtotal = 0;
   let paid = 0;
-  let currency = product?.Devise || "";
+  let discountPercent = 0;
+  let discountAmount = 0;
+  let serviceFeeAmount = 0;
+  let total = 0;
+  let currency = "";
 
   if (isCustom) {
+    subtotal = Number(
+      document.getElementById("omCustomPrice")?.value || 0
+    );
 
-    const customPriceInput = document.getElementById("omCustomPrice");
+    paid = Number(
+      document.getElementById("omCustomPaid")?.value || 0
+    );
 
-    if (customPriceInput && !customPriceInput.dataset.baseInitialized) {
-      customPriceInput.value = basePrice || "";
-      customPriceInput.dataset.baseInitialized = "true";
-    }
+    currency = document.getElementById("omCustomCurrency")?.value || "";
 
-    total = Number(customPriceInput?.value || 0);
-    paid = Number(document.getElementById("omCustomPaid")?.value || 0);
-
-    const customCurrency = document.getElementById("omCustomCurrency");
-
-    if (customCurrency && !customCurrency.value) {
-      customCurrency.value = currency;
-    }
+    discountPercent = Number(
+      document.getElementById("omCustomDiscountPercent")?.value || 0
+    );
 
   } else {
+    if (Array.isArray(managerOrderCart)) {
+      managerOrderCart.forEach(item => {
+        subtotal += Number(item.Prix || 0) * Number(item.Quantite || 0);
+        if (!currency) currency = item.Devise || "";
+      });
+    }
 
-    const quantity = Number(document.getElementById("omOrderQuantity")?.value || 0);
+    paid = Number(
+      document.getElementById("omCataloguePaid")?.value || 0
+    );
 
-    total = basePrice * quantity;
-    paid = Number(document.getElementById("omCataloguePaid")?.value || 0);
+    discountPercent = Number(
+      document.getElementById("omDiscountPercent")?.value || 0
+    );
   }
+
+  subtotal = Math.round((subtotal + Number.EPSILON) * 100) / 100;
+
+  // Remise calculée sur le sous-total initial
+  discountAmount = Math.round(
+    (subtotal * discountPercent / 100 + Number.EPSILON) * 100
+  ) / 100;
+
+  // Frais Party & Gift calculés avant remise
+  serviceFeeAmount = Math.round(
+    (subtotal * 0.05 + Number.EPSILON) * 100
+  ) / 100;
+
+  // Total payé par le client
+  total = Math.round(
+    (subtotal - discountAmount + serviceFeeAmount + Number.EPSILON) * 100
+  ) / 100;
 
   const balance = Math.max(0, total - paid);
 
@@ -3325,9 +3363,11 @@ function closeCreateOrderForm(event) {
     balanceElement.textContent = `${balance.toFixed(2)} ${currency}`;
   }
 }
+
 /* =====================================================
    SUBMIT MANAGER ORDER
 ===================================================== */
+
 
 
 async function submitManagerOrder() {
@@ -3344,14 +3384,15 @@ async function submitManagerOrder() {
   const clientPhone = document.getElementById("omClientPhone").value.trim();
   const clientEmail = document.getElementById("omClientEmail").value.trim();
 
+  const serviceType = document.getElementById("omServiceType").value;
   const desiredDate = document.getElementById("omDesiredDate").value;
   const desiredTime = document.getElementById("omDesiredTime").value;
 
   const deliveryAddress = document.getElementById("omDeliveryAddress").value.trim();
   const notes = document.getElementById("omOrderNotes").value.trim();
 
-  if (!clientName || !clientPhone) {
-    alert("Please enter the customer's name and phone number.");
+  if (!clientName || !clientPhone || !serviceType) {
+    alert("Please complete the customer information and service type.");
     return;
   }
 
@@ -3370,6 +3411,14 @@ async function submitManagerOrder() {
     const textColor = document.getElementById("omCustomTextColor").value.trim();
     const inscription = document.getElementById("omCustomInscription").value.trim();
     const agreedPrice = Number(document.getElementById("omCustomPrice").value);
+    const discountPercent = Number(
+  document.getElementById("omCustomDiscountPercent")?.value || 0
+);
+
+if (![0, 2, 3].includes(discountPercent)) {
+  alert("Invalid discount percentage.");
+  return;
+}
     const currency = document.getElementById("omCustomCurrency").value.trim();
     const depositRequested = Number(document.getElementById("omCustomDeposit").value || 0);
     const amountPaid = Number(document.getElementById("omCustomPaid").value || 0);
@@ -3381,17 +3430,34 @@ async function submitManagerOrder() {
       return;
     }
 
-    if (
-      !Number.isFinite(depositRequested) ||
-      depositRequested < 0 ||
-      depositRequested > agreedPrice ||
-      !Number.isFinite(amountPaid) ||
-      amountPaid < 0 ||
-      amountPaid > agreedPrice
-    ) {
-      alert("Please check the deposit and amount paid.");
-      return;
-    }
+   const customDiscountAmount = Math.round(
+  (agreedPrice * discountPercent / 100 + Number.EPSILON) * 100
+) / 100;
+
+const customServiceFee = Math.round(
+  (agreedPrice * 0.05 + Number.EPSILON) * 100
+) / 100;
+
+const customProviderTotal = Math.round(
+  (agreedPrice - customDiscountAmount + Number.EPSILON) * 100
+) / 100;
+
+const customClientTotal = Math.round(
+  (customProviderTotal + customServiceFee + Number.EPSILON) * 100
+) / 100;
+
+if (
+  !Number.isFinite(depositRequested) ||
+  depositRequested < 0 ||
+  depositRequested > agreedPrice ||
+  !Number.isFinite(amountPaid) ||
+  amountPaid < 0 ||
+  amountPaid > customClientTotal
+) {
+  alert("Please check the deposit and amount paid.");
+  return;
+}
+    
 
     if (
       !Number.isInteger(tiers) || tiers < 1 ||
@@ -3407,6 +3473,7 @@ async function submitManagerOrder() {
       clientName,
       clientPhone,
       clientEmail,
+      serviceType,
       description,
       size,
       shape,
@@ -3418,7 +3485,8 @@ async function submitManagerOrder() {
       textColor,
       inscription,
       agreedPrice,
-      currency,
+discountPercent,
+currency,
       depositRequested,
       amountPaid,
       bakerNotes,
@@ -3430,22 +3498,32 @@ async function submitManagerOrder() {
 
   } else {
 
-    const productId = document.getElementById("omOrderProduct").value;
-    const quantity = Number(document.getElementById("omOrderQuantity").value);
-
-    if (!productId || !Number.isInteger(quantity) || quantity <= 0) {
-      alert("Please select a valid product and quantity.");
+    if (!Array.isArray(managerOrderCart) || managerOrderCart.length === 0) {
+      alert("Please add at least one product to the order.");
       return;
     }
 
-    const selectedProduct = productManagementProducts.find(product =>
-      String(product.ID_Produit) === productId &&
-      String(product.Statut || "").toLowerCase() === "actif" &&
-      String(product.Disponibilite || "").toLowerCase() === "disponible"
+    const items = managerOrderCart.map(item => ({
+      productId: String(item.ID_Produit),
+      quantity: Number(item.Quantite),
+      notes: ""
+    }));
+
+    const discountPercent = Number(
+      document.getElementById("omDiscountPercent")?.value || 0
     );
 
-    if (!selectedProduct) {
-      alert("This product is no longer available.");
+    if (![0, 2, 3].includes(discountPercent)) {
+      alert("Invalid discount percentage.");
+      return;
+    }
+
+    const amountPaid = Number(
+      document.getElementById("omCataloguePaid")?.value || 0
+    );
+
+    if (!Number.isFinite(amountPaid) || amountPaid < 0) {
+      alert("Please enter a valid amount received.");
       return;
     }
 
@@ -3455,11 +3533,10 @@ async function submitManagerOrder() {
       clientName,
       clientPhone,
       clientEmail,
-      items: [{
-        productId,
-        quantity,
-        notes: ""
-      }],
+      serviceType,
+      items,
+      discountPercent,
+      amountPaid,
       desiredDate,
       desiredTime,
       deliveryAddress,
@@ -3477,6 +3554,8 @@ async function submitManagerOrder() {
     const result = await listingApi(payload);
 
     alert(result.message || "Order created successfully.");
+
+    managerOrderCart = [];
 
     closeCreateOrderForm();
 
@@ -3497,6 +3576,7 @@ async function submitManagerOrder() {
 
   }
 }
+
 
 /* =====================================================
    CHANGE ORDER STATUS
