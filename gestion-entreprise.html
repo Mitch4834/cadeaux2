@@ -2865,9 +2865,6 @@ function toggleMenuGroup(groupId) {
   group.classList.toggle("expanded", isOpen);
 }
 
-/* =====================================================
-   PAGE NAVIGATION
-===================================================== */
 
 
 /* =====================================================
@@ -2882,6 +2879,15 @@ function showPage(pageId, pageTitle) {
   if (!mainContent) {
     console.error("Main content container not found.");
     return;
+  }
+
+  // Stop automatic order refresh when leaving Order Management
+  if (
+    pageId !== "orders" &&
+    orderManagementRefreshInterval
+  ) {
+    clearInterval(orderManagementRefreshInterval);
+    orderManagementRefreshInterval = null;
   }
 
   if (topbarTitle) {
@@ -2906,6 +2912,7 @@ function showPage(pageId, pageTitle) {
 
   if (pageId === "orders") {
     loadOrderManagement();
+    startOrderManagementAutoRefresh();
   }
 
   if (
@@ -2919,9 +2926,6 @@ function showPage(pageId, pageTitle) {
     closeSidebar();
   }
 }
-
-
-
 /* =====================================================
    DASHBOARD
 ===================================================== */
