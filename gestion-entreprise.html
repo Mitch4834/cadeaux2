@@ -1924,7 +1924,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbx5XZvX6Pnhsrl0FEJMqNxCtmnXRdcQWYyEGNtSbgwhCQgJjmO5ZTMYppNYzN_Glk0/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbzFKJIWm5DI4Pe8O1vFjqrPstMyE9vxGKmiPDG9MuTvVoGksnBf-ylY9HdU-wTOKi1j/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -2359,6 +2359,11 @@ function toggleMenuGroup(groupId) {
    PAGE NAVIGATION
 ===================================================== */
 
+
+/* =====================================================
+   PAGE NAVIGATION
+===================================================== */
+
 function showPage(pageId, pageTitle) {
 
   const mainContent = document.getElementById("mainContent");
@@ -2388,14 +2393,23 @@ function showPage(pageId, pageTitle) {
   } else {
     mainContent.innerHTML = renderModule(pageId, pageTitle);
   }
-    if (pageId === "orders") {
+
+  if (pageId === "orders") {
     loadOrderManagement();
+  }
+
+  if (
+    pageId === "kitchen-display" &&
+    typeof loadKitchenDisplay === "function"
+  ) {
+    loadKitchenDisplay();
   }
 
   if (typeof closeSidebar === "function") {
     closeSidebar();
   }
 }
+
 
 
 /* =====================================================
@@ -4426,12 +4440,12 @@ function renderKitchenDisplay() {
 
         </div>
 
-        <select id="kitchenStationFilter">
-          <option value="all">All Stations</option>
-          <option value="cuisine">Main Kitchen</option>
-          <option value="boissons">Drinks</option>
-          <option value="patisserie">Pastry</option>
-        </select>
+       <select id="kitchenStationFilter"
+  onchange="changeKitchenStation(this.value)">
+
+  <option value="">Loading stations...</option>
+
+</select>
 
       </section>
 
@@ -4471,18 +4485,92 @@ function renderKitchenDisplay() {
   `;
 }
 
-function updateKitchenClock() {
-  const clock = document.getElementById("kitchenClock");
 
-  if (clock) {
-    clock.textContent = new Date().toLocaleTimeString("fr-FR");
+
+/* =====================================================
+   LOAD KITCHEN DISPLAY
+===================================================== */
+
+let kitchenStations = [];
+let currentKitchenStationId = "";
+
+async function loadKitchenDisplay() {
+
+  const stationSelect = document.getElementById("kitchenStationFilter");
+
+  if (!stationSelect) return;
+
+  stationSelect.innerHTML =
+    '<option value="">Loading stations...</option>';
+
+  try {
+
+    const result = await listingApi({
+      action: "getMyKitchenStations",
+      providerId: currentProviderId
+    });
+
+    kitchenStations = Array.isArray(result.stations)
+      ? result.stations
+      : [];
+
+    if (kitchenStations.length === 0) {
+      stationSelect.innerHTML =
+        '<option value="">No active station</option>';
+      return;
+    }
+
+    const defaultStation = kitchenStations.find(
+      station => station.Nom_Station === "Main Kitchen"
+    );
+
+    currentKitchenStationId = (
+      defaultStation || kitchenStations[0]
+    ).ID_Station;
+
+    stationSelect.innerHTML = kitchenStations.map(station => `
+      <option value="${escapeHTML(station.ID_Station)}">
+        ${escapeHTML(station.Nom_Station)}
+      </option>
+    `).join("");
+
+    stationSelect.value = currentKitchenStationId;
+await loadKitchenOrders();
+renderKitchenOrders();
+    startKitchenAutoRefresh();
+    console.log("Kitchen stations loaded:", kitchenStations);
+
+  } catch (error) {
+
+    console.error("Kitchen Display loading error:", error);
+
+    stationSelect.innerHTML =
+      '<option value="">Unable to load stations</option>';
+
+    alert(error.message);
+
   }
+}
 
-  if (window.kitchenClockInterval) {
-    clearTimeout(window.kitchenClockInterval);
+
+
+/* =====================================================
+   CHANGE KITCHEN STATION
+===================================================== */
+
+async function changeKitchenStation(stationId) {
+
+  if (!stationId) return;
+
+  currentKitchenStationId = stationId;
+
+  try {
+    await loadKitchenOrders();
+    renderKitchenOrders();
+
+  } catch (error) {
+    console.error("Station change error:", error);
   }
-
-  window.kitchenClockInterval = setTimeout(updateKitchenClock, 1000);
 }
 
 function toggleKitchenFullscreen() {
@@ -4499,36 +4587,200 @@ function toggleKitchenFullscreen() {
   }
 }
 
-function renderKitchenOrderCard(order) {
-  const items = Array.isArray(order.items) ? order.items : [];
+/* =====================================================
+   LOAD ORDERS FOR SELECTED KITCHEN STATION
+===================================================== */
+
+let kitchenOrders = [];
+
+async function loadKitchenOrders() {
+
+  if (!currentKitchenStationId) return;
+
+  try {
+
+    const result = await listingApi({
+      action: "getKitchenOrders",
+      providerId: currentProviderId,
+      stationId: currentKitchenStationId
+    });
+
+    kitchenOrders = Array.isArray(result.orders)
+      ? result.orders
+      : [];
+
+    console.log("Kitchen orders loaded:", kitchenOrders);
+
+  } catch (error) {
+
+    console.error("Kitchen orders loading error:", error);
+
+    alert(error.message);
+
+  }
+}
+
+
+/* =====================================================
+   RENDER KITCHEN ORDERS
+===================================================== */
+
+function renderKitchenOrders() {
+
+  const pendingOrders = kitchenOrders.filter(order =>
+    ["En_attente", "Confirmee"].includes(order.Statut)
+  );
+
+  const preparingOrders = kitchenOrders.filter(order =>
+    order.Statut === "En_preparation"
+  );
+
+  const readyOrders = kitchenOrders.filter(order =>
+    order.Statut === "Prete"
+  );
+
+  const pendingContainer =
+    document.getElementById("kitchenPendingOrders");
+
+  const preparingContainer =
+    document.getElementById("kitchenPreparingOrders");
+
+  const readyContainer =
+    document.getElementById("kitchenReadyOrders");
+
+  if (!pendingContainer || !preparingContainer || !readyContainer) {
+    return;
+  }
+
+  pendingContainer.innerHTML = pendingOrders
+    .map(renderKitchenOrderCard).join("");
+
+  preparingContainer.innerHTML = preparingOrders
+    .map(renderKitchenOrderCard).join("");
+
+  readyContainer.innerHTML = readyOrders
+    .map(renderKitchenOrderCard).join("");
+
+  // Update statistics
+  document.getElementById("kitchenPending").textContent =
+    pendingOrders.length;
+
+  document.getElementById("kitchenPreparing").textContent =
+    preparingOrders.length;
+
+  document.getElementById("kitchenReady").textContent =
+    readyOrders.length;
+
+  document.getElementById("kitchenTotal").textContent =
+    kitchenOrders.length;
+
+  document.getElementById("kitchenPendingBadge").textContent =
+    pendingOrders.length;
+
+  document.getElementById("kitchenPreparingBadge").textContent =
+    preparingOrders.length;
+
+  document.getElementById("kitchenReadyBadge").textContent =
+    readyOrders.length;
+}
+  
+/* =====================================================
+   AUTO REFRESH KITCHEN DISPLAY
+===================================================== */
+
+let kitchenRefreshInterval = null;
+
+function startKitchenAutoRefresh() {
+
+  stopKitchenAutoRefresh();
+
+  kitchenRefreshInterval = setInterval(async () => {
+
+    const kitchenPage = document.querySelector(".kitchen-display");
+
+    if (!kitchenPage) {
+      stopKitchenAutoRefresh();
+      return;
+    }
+
+    try {
+      await loadKitchenOrders();
+      renderKitchenOrders();
+
+    } catch (error) {
+      console.error("Kitchen auto-refresh error:", error);
+    }
+
+  }, 15000);
+}
+
+function stopKitchenAutoRefresh() {
+
+  if (kitchenRefreshInterval) {
+    clearInterval(kitchenRefreshInterval);
+    kitchenRefreshInterval = null;
+  }
+}
+
+  function renderKitchenOrderCard(order) {
+
+  const items = Array.isArray(order.Articles)
+    ? order.Articles
+    : (Array.isArray(order.items) ? order.items : []);
+
+  const orderNumber = order.ID_Commande
+    ? String(order.ID_Commande).substring(0, 8).toUpperCase()
+    : "ORDER";
+
+  const orderTime = order.Date_Commande
+    ? new Date(order.Date_Commande).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    : (order.time || "");
 
   return `
     <article class="kitchen-order-card">
 
       <div class="kitchen-order-header">
-        <strong>${escapeKitchenHTML(order.orderNumber || "Commande")}</strong>
-        <span>${escapeKitchenHTML(order.time || "")}</span>
-      </div>
-
-      <div class="kitchen-order-customer">
-        ${escapeKitchenHTML(order.customerName || "Client")}
+        <strong>ORDER #${escapeKitchenHTML(orderNumber)}</strong>
+        <span>${escapeKitchenHTML(orderTime)}</span>
       </div>
 
       <div class="kitchen-order-items">
+
         ${items.map(item => `
           <div class="kitchen-order-item">
-            <span>${escapeKitchenHTML(item.name || "Article")}</span>
-            <strong>× ${Number(item.quantity) || 1}</strong>
+
+            <span>
+              ${escapeKitchenHTML(
+                item.Nom_Produit || item.name || "Item"
+              )}
+            </span>
+
+            <strong>
+              × ${Number(item.Quantite || item.quantity) || 1}
+            </strong>
+
           </div>
+
+          ${item.Notes ? `
+            <div class="kitchen-order-notes">
+              ${escapeKitchenHTML(item.Notes)}
+            </div>
+          ` : ""}
+
         `).join("")}
+
       </div>
 
-      ${order.notes ? `
-        <div class="kitchen-order-notes">
-          <strong>Note :</strong>
-          ${escapeKitchenHTML(order.notes)}
-        </div>
-      ` : ""}
+    
+
+      <div class="kitchen-order-station">
+        ${escapeKitchenHTML(
+          items[0]?.Nom_Station || "Main Kitchen"
+        )}
+      </div>
 
     </article>
   `;
