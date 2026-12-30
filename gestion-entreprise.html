@@ -5607,14 +5607,17 @@ function stopKitchenAutoRefresh() {
 }
 
 
+
 function renderKitchenOrderCard(order) {
 
   const items = Array.isArray(order.Articles)
     ? order.Articles
     : (Array.isArray(order.items) ? order.items : []);
 
-  const orderNumber = order.ID_Commande
-    ? String(order.ID_Commande).substring(0, 8).toUpperCase()
+  const orderId = String(order.ID_Commande || "");
+
+  const orderNumber = orderId
+    ? orderId.substring(0, 8).toUpperCase()
     : "ORDER";
 
   const formatTime = value => {
@@ -5635,52 +5638,89 @@ function renderKitchenOrderCard(order) {
   const orderTime = formatTime(order.Date_Commande);
 
   const desiredTime = (() => {
-  const value = order.Heure_Souhaitee;
+    const value = order.Heure_Souhaitee;
 
-  if (!value) return "--:--";
+    if (!value) return "--:--";
 
-  // Google Sheets peut retourner une date technique de 1899
-  if (value instanceof Date || (
-    typeof value === "string" &&
-    value.includes("1899-12-31")
-  )) {
-    const date = new Date(value);
+    if (value instanceof Date || (
+      typeof value === "string" &&
+      value.includes("1899-12-31")
+    )) {
+      const date = new Date(value);
 
-    if (!isNaN(date.getTime())) {
-      return date.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "UTC"
-      });
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "UTC"
+        });
+      }
     }
-  }
 
-  // Format HH:mm ou HH:mm:ss
-  const match = String(value).match(/^(\d{1,2}):(\d{2})/);
+    const match = String(value).match(/^(\d{1,2}):(\d{2})/);
 
-  if (match) {
-    const hours = Number(match[1]);
-    const minutes = Number(match[2]);
+    if (match) {
+      return `${match[1].padStart(2, "0")}:${match[2]}`;
+    }
 
-    const date = new Date();
-    date.setHours(hours, minutes, 0, 0);
-
-    return date.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  }
-
-  return String(value);
-})();
+    return String(value);
+  })();
 
   const station = items[0]?.Nom_Station || "Main Kitchen";
+
+  let actionButtons = "";
+
+  if (order.Statut === "En_attente") {
+
+    actionButtons = `
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'Confirmee')">
+        Confirm Order
+      </button>
+
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'Annulee')">
+        Cancel Order
+      </button>
+    `;
+
+  } else if (order.Statut === "Confirmee") {
+
+    actionButtons = `
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'En_preparation')">
+        Start Preparing
+      </button>
+
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'Annulee')">
+        Cancel Order
+      </button>
+    `;
+
+  } else if (order.Statut === "En_preparation") {
+
+    actionButtons = `
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'Prete')">
+        Mark as Ready
+      </button>
+    `;
+
+  } else if (order.Statut === "Prete") {
+
+    actionButtons = `
+      <button type="button"
+        onclick="changeOrderStatus('${escapeKitchenHTML(orderId)}', 'Livree')">
+        Mark as Delivered
+      </button>
+    `;
+  }
 
   return `
     <article class="kitchen-order-card">
 
       <div class="kitchen-order-header">
-
         <div>
           <span class="kitchen-order-label">ORDER</span>
           <strong>#${escapeKitchenHTML(orderNumber)}</strong>
@@ -5689,11 +5729,9 @@ function renderKitchenOrderCard(order) {
         <span class="kitchen-order-time">
           ${escapeKitchenHTML(orderTime)}
         </span>
-
       </div>
 
       <div class="kitchen-order-schedule">
-
         <div>
           <span>RECEIVED</span>
           <strong>${escapeKitchenHTML(orderTime)}</strong>
@@ -5703,16 +5741,12 @@ function renderKitchenOrderCard(order) {
           <span>WANTED TIME</span>
           <strong>${escapeKitchenHTML(desiredTime)}</strong>
         </div>
-
       </div>
 
       <div class="kitchen-order-items">
-
         ${items.map(item => `
           <div class="kitchen-order-item">
-
             <div class="kitchen-item-main">
-
               <strong class="kitchen-item-quantity">
                 ${Number(item.Quantite || item.quantity) || 1}×
               </strong>
@@ -5722,7 +5756,6 @@ function renderKitchenOrderCard(order) {
                   item.Nom_Produit || item.name || "Item"
                 )}
               </span>
-
             </div>
 
             ${item.Notes ? `
@@ -5731,10 +5764,8 @@ function renderKitchenOrderCard(order) {
                 <p>${escapeKitchenHTML(item.Notes)}</p>
               </div>
             ` : ""}
-
           </div>
         `).join("")}
-
       </div>
 
       <div class="kitchen-order-station">
@@ -5742,11 +5773,13 @@ function renderKitchenOrderCard(order) {
         <strong>${escapeKitchenHTML(station)}</strong>
       </div>
 
+      <div class="kitchen-order-actions">
+        ${actionButtons}
+      </div>
+
     </article>
   `;
 }
-
-
 
 /* =====================================================
    ESCAPE KITCHEN HTML
