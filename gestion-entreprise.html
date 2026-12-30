@@ -3902,17 +3902,19 @@ async function submitManagerOrder() {
   const clientPhone = document.getElementById("omClientPhone").value.trim();
   const clientEmail = document.getElementById("omClientEmail").value.trim();
 
-  const serviceType = document.getElementById("omServiceType").value;
+  
   const desiredDate = document.getElementById("omDesiredDate").value;
   const desiredTime = document.getElementById("omDesiredTime").value;
 
   const deliveryAddress = document.getElementById("omDeliveryAddress").value.trim();
   const notes = document.getElementById("omOrderNotes").value.trim();
 
-  if (!clientName || !clientPhone || !serviceType) {
-    alert("Please complete the customer information and service type.");
-    return;
-  }
+  if (!clientName || !clientPhone) {
+  alert("Please complete the customer information.");
+  return;
+}
+
+const serviceType = "";
 
   let payload = {};
 
