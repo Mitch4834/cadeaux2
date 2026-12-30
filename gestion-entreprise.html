@@ -4598,6 +4598,11 @@ let orderManagementOrders = [];
 let orderManagementRequests = [];
 
 async function loadOrderManagement() {
+
+  if (orderManagementIsLoading) return;
+
+  orderManagementIsLoading = true;
+
   const container = document.getElementById("omOrdersContainer");
 
   if (container) {
@@ -4648,7 +4653,7 @@ async function loadOrderManagement() {
 
     renderOrderManagementList();
 
-  } catch (error) {
+    } catch (error) {
     console.error("Erreur de chargement des commandes :", error);
 
     if (container) {
@@ -4657,6 +4662,9 @@ async function loadOrderManagement() {
         escapeKitchenHTML(error.message) +
         '</div>';
     }
+
+  } finally {
+    orderManagementIsLoading = false;
   }
 }
   let orderManagementSearch = "";
@@ -4665,6 +4673,22 @@ async function loadOrderManagement() {
 let productManagementSearch = "";
   let orderManagementRefreshInterval = null;
 let orderManagementIsLoading = false;
+  function startOrderManagementAutoRefresh() {
+
+  if (orderManagementRefreshInterval) {
+    clearInterval(orderManagementRefreshInterval);
+  }
+
+  orderManagementRefreshInterval = setInterval(() => {
+
+    const container = document.getElementById("omOrdersContainer");
+
+    if (!container) return;
+
+    loadOrderManagement();
+
+  }, 15000);
+}
   /* =====================================================
    CHARGER LES PRODUITS DU PRESTATAIRE
 ===================================================== */
