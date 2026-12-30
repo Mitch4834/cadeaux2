@@ -4969,9 +4969,45 @@ function renderKitchenOrderCard(order) {
 
   const orderTime = formatTime(order.Date_Commande);
 
-  const desiredTime = order.Heure_Souhaitee
-    ? String(order.Heure_Souhaitee)
-    : "--:--";
+  const desiredTime = (() => {
+  const value = order.Heure_Souhaitee;
+
+  if (!value) return "--:--";
+
+  // Google Sheets peut retourner une date technique de 1899
+  if (value instanceof Date || (
+    typeof value === "string" &&
+    value.includes("1899-12-31")
+  )) {
+    const date = new Date(value);
+
+    if (!isNaN(date.getTime())) {
+      return date.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC"
+      });
+    }
+  }
+
+  // Format HH:mm ou HH:mm:ss
+  const match = String(value).match(/^(\d{1,2}):(\d{2})/);
+
+  if (match) {
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  return String(value);
+})();
 
   const station = items[0]?.Nom_Station || "Main Kitchen";
 
