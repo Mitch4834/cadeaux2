@@ -1164,6 +1164,7 @@ body {
   gap: 12px;
 }
 
+
 #omCreateOrderForm h3 {
   color: #712A90;
   font-size: 16px;
@@ -2158,7 +2159,184 @@ body {
 .om-product-gallery::-webkit-scrollbar-track {
   background: #F1E8F6;
   border-radius: 10px;
-}</style>
+}
+.om-product-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.om-product-quantity button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: #712A90;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.om-product-quantity input {
+  width: 48px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid #D6B77A;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+  color: #35213D;
+  background: #fff;
+}
+
+.om-product-quantity button:hover {
+  background: #55206D;
+}
+  /* =========================================
+   MANAGER ORDER PRODUCT GALLERY
+========================================= */
+
+.om-product-selector {
+  width: 100%;
+  margin: 18px 0;
+}
+
+.om-product-selector label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+#omProductCategory {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #E5DCEB;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.om-selected-products-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #712A90;
+  margin-bottom: 12px;
+}
+
+.om-product-gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px 3px 16px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.om-product-choice {
+  position: relative;
+  flex: 0 0 190px;
+  min-width: 190px;
+  background: #FFFFFF;
+  border: 2px solid #E5DCEB;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  scroll-snap-align: start;
+}
+
+.om-product-choice:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 16px rgba(53, 33, 61, 0.12);
+}
+
+.om-product-choice.selected {
+  border-color: #712A90;
+  background: #F8F1FB;
+  box-shadow: 0 0 0 2px rgba(113, 42, 144, 0.12);
+}
+
+.om-product-choice-image {
+  position: relative;
+  width: 100%;
+  height: 135px;
+  background: #F1E8F6;
+  overflow: hidden;
+}
+
+.om-product-choice-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.om-product-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 42px;
+}
+
+.om-product-choice-info {
+  padding: 12px;
+}
+
+.om-product-choice-info h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  color: #35213D;
+}
+
+.om-product-choice-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: #712A90;
+  margin: 0 0 10px;
+}
+
+.om-product-choice-info span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #712A90;
+}
+
+.om-product-selected-check {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #712A90;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  border: 2px solid white;
+}
+
+.om-product-gallery::-webkit-scrollbar {
+  height: 7px;
+}
+
+.om-product-gallery::-webkit-scrollbar-thumb {
+  background: #D6B77A;
+  border-radius: 10px;
+}
+
+.om-product-gallery::-webkit-scrollbar-track {
+  background: #F1E8F6;
+  border-radius: 10px;
+}
+</style>
 </head>
 
 <body>
@@ -3194,21 +3372,9 @@ availableProducts.forEach(product => {
                 : ``
             }
 
-            <label>Quantity *</label>
-    <input
-  type="number"
-  id="omOrderQuantity"
-  min="1"
-  step="1"
-  value="1"
-  required
-  oninput="
-    if (Array.isArray(managerOrderCart) && managerOrderCart.length > 0) {
-      managerOrderCart[0].Quantite = Math.max(1, Number(this.value || 1));
-    }
-    updateManagerOrderFinancialSummary();
-  "
->
+           <div class="om-order-quantity-note">
+  <small>Set the quantity directly on each selected product card.</small>
+</div>
 <label>Discount</label>
 
 <select
@@ -3489,6 +3655,28 @@ function selectManagerOrderProduct(productId) {
   toggleManagerOrderType();
   updateManagerOrderFinancialSummary();
 }
+function updateManagerOrderProductQuantity(productId, quantity) {
+
+  if (!Array.isArray(managerOrderCart)) return;
+
+  const item = managerOrderCart.find(product =>
+    String(product.ID_Produit) === String(productId)
+  );
+
+  if (!item) return;
+
+  const newQuantity = Number(quantity);
+
+  if (!Number.isInteger(newQuantity) || newQuantity < 1) {
+    return;
+  }
+
+  item.Quantite = newQuantity;
+
+  updateManagerOrderFinancialSummary();
+  renderManagerOrderProductGallery();
+}
+  
   function toggleManagerOrderType() {
 
   const orderType = document.getElementById("omOrderType")?.value;
@@ -4630,92 +4818,78 @@ function renderProductManagementList() {
 
   container.innerHTML = html;
 }
-  function renderManagerOrderProductGallery() {
+ function renderManagerOrderProductGallery() {
 
   const gallery = document.getElementById("omOrderProductGallery");
   const categorySelect = document.getElementById("omProductCategory");
+  const selectedCount = document.getElementById("omSelectedProductsCount");
 
   if (!gallery || !categorySelect) return;
 
-  // Produits actifs et disponibles uniquement
+  if (!Array.isArray(managerOrderCart)) {
+    managerOrderCart = [];
+  }
+
   const availableProducts = productManagementProducts.filter(product =>
     String(product.Statut || "").toLowerCase() === "actif" &&
-    String(product.Disponibilite || "").toLowerCase() === "disponible"
+    String(product.Disponibilite || "").toLowerCase() !== "indisponible"
   );
 
-  // Construire la liste des catégories
-  const categories = [
-    ...new Set(
-      availableProducts
-        .map(product => String(product.Categorie || "").trim())
-        .filter(Boolean)
-    )
-  ].sort((a, b) => a.localeCompare(b));
+  const categories = [...new Set(
+    availableProducts
+      .map(product => String(product.Categorie || "").trim())
+      .filter(Boolean)
+  )];
 
   const currentCategory = categorySelect.value;
 
-  categorySelect.innerHTML = `
-    <option value="">All Categories</option>
-    ${categories.map(category => `
-      <option value="${escapeKitchenHTML(category)}">
+  categorySelect.innerHTML =
+    '<option value="">All Categories</option>' +
+    categories.map(category =>
+      `<option value="${escapeKitchenHTML(category)}">
         ${escapeKitchenHTML(category)}
-      </option>
-    `).join("")}
-  `;
+      </option>`
+    ).join("");
 
-  // Conserver la catégorie sélectionnée
   if (categories.includes(currentCategory)) {
     categorySelect.value = currentCategory;
   }
 
   const selectedCategory = categorySelect.value;
 
-  const filteredProducts = availableProducts.filter(product =>
+  const visibleProducts = availableProducts.filter(product =>
     !selectedCategory ||
     String(product.Categorie || "").trim() === selectedCategory
   );
 
-  // Afficher les produits
-  if (filteredProducts.length === 0) {
-    gallery.innerHTML = `
-      <div class="pm-loading">No products in this category.</div>
-    `;
-    return;
-  }
+  gallery.innerHTML = visibleProducts.map(product => {
 
-  gallery.innerHTML = filteredProducts.map(product => {
+    const productId = String(product.ID_Produit);
 
-    const productId = String(product.ID_Produit || "");
-    const isSelected = Array.isArray(managerOrderCart) &&
-      managerOrderCart.some(item =>
-        String(item.ID_Produit) === productId
-      );
+    const selectedItem = managerOrderCart.find(item =>
+      String(item.ID_Produit) === productId
+    );
+
+    const isSelected = Boolean(selectedItem);
+
+    const quantity = isSelected
+      ? Number(selectedItem.Quantite || 1)
+      : 1;
+
+    const image = product.Photo_1
+      ? `<img src="${escapeKitchenHTML(product.Photo_1)}" alt="${escapeKitchenHTML(product.Nom_Produit)}">`
+      : `<div class="om-product-no-image">📦</div>`;
 
     return `
-      <div
-        class="om-product-choice ${isSelected ? "selected" : ""}"
-        data-product-id="${escapeKitchenHTML(productId)}"
-        onclick="selectManagerOrderProduct('${escapeKitchenHTML(productId)}')"
-      >
+      <div class="om-product-choice ${isSelected ? "selected" : ""}"
+           onclick="selectManagerOrderProduct('${escapeKitchenHTML(productId)}')">
 
         <div class="om-product-choice-image">
-          ${
-            product.Photo_1
-              ? `<img
-                  src="${escapeKitchenHTML(product.Photo_1)}"
-                  alt="${escapeKitchenHTML(product.Nom_Produit || "Product")}"
-                  loading="lazy"
-                >`
-              : `<div class="om-product-no-image">📦</div>`
-          }
-
-          ${isSelected ? `
-            <span class="om-product-selected-check">✓</span>
-          ` : ""}
+          ${image}
+          ${isSelected ? '<div class="om-product-selected-check">✓</div>' : ""}
         </div>
 
         <div class="om-product-choice-info">
-
           <h3>${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}</h3>
 
           <p class="om-product-choice-price">
@@ -4723,29 +4897,45 @@ function renderProductManagementList() {
             ${escapeKitchenHTML(product.Devise || "")}
           </p>
 
-          <span>
-            ${isSelected ? "Selected" : "Select product"}
-          </span>
+          ${isSelected ? `
+            <div class="om-product-quantity"
+                 onclick="event.stopPropagation()">
 
+              <button type="button"
+                onclick="event.stopPropagation(); updateManagerOrderProductQuantity('${escapeKitchenHTML(productId)}', ${Math.max(1, quantity - 1)})">
+                −
+              </button>
+
+              <input type="number"
+                min="1"
+                step="1"
+                value="${quantity}"
+                onclick="event.stopPropagation()"
+                onchange="event.stopPropagation(); updateManagerOrderProductQuantity('${escapeKitchenHTML(productId)}', this.value)">
+
+              <button type="button"
+                onclick="event.stopPropagation(); updateManagerOrderProductQuantity('${escapeKitchenHTML(productId)}', ${quantity + 1})">
+                +
+              </button>
+
+            </div>
+          ` : `
+            <span>Select Product</span>
+          `}
         </div>
-
       </div>
     `;
 
   }).join("");
 
-  // Actualiser le compteur
-  const countElement = document.getElementById("omSelectedProductsCount");
-
-  if (countElement) {
-    const count = Array.isArray(managerOrderCart)
-      ? managerOrderCart.length
-      : 0;
-
-    countElement.textContent =
-      `${count} ${count === 1 ? "product" : "products"} selected`;
+  if (visibleProducts.length === 0) {
+    gallery.innerHTML = "<p>No products available in this category.</p>";
   }
 
+  if (selectedCount) {
+    selectedCount.textContent =
+      `${managerOrderCart.length} product(s) selected`;
+  }
 }
  /* =====================================================
    AFFICHAGE DES COMMANDES
