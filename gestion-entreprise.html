@@ -3032,14 +3032,19 @@ availableProducts.forEach(product => {
             }
 
             <label>Quantity *</label>
-           <input
+    <input
   type="number"
   id="omOrderQuantity"
   min="1"
   step="1"
   value="1"
   required
-  oninput="updateManagerOrderFinancialSummary()"
+  oninput="
+    if (Array.isArray(managerOrderCart) && managerOrderCart.length > 0) {
+      managerOrderCart[0].Quantite = Math.max(1, Number(this.value || 1));
+    }
+    updateManagerOrderFinancialSummary();
+  "
 >
 <label>Discount</label>
 
@@ -3097,7 +3102,13 @@ availableProducts.forEach(product => {
   <input type="text" id="omCustomInscription">
 
   <label>Agreed Price *</label>
-  <input type="number" id="omCustomPrice" min="0.01" step="0.01">
+  <input
+  type="number"
+  id="omCustomPrice"
+  min="0.01"
+  step="0.01"
+  oninput="updateManagerOrderFinancialSummary()"
+>
   <label>Discount</label>
 <select
   id="omCustomDiscountPercent"
@@ -3109,13 +3120,25 @@ availableProducts.forEach(product => {
 </select>
 
   <label>Currency *</label>
-  <input type="text" id="omCustomCurrency" placeholder="HTG, USD...">
+  <input
+  type="text"
+  id="omCustomCurrency"
+  placeholder="HTG, USD..."
+  oninput="updateManagerOrderFinancialSummary()"
+>
 
   <label>Deposit Requested</label>
   <input type="number" id="omCustomDeposit" min="0" step="0.01" value="0">
 
   <label>Amount Already Paid</label>
-  <input type="number" id="omCustomPaid" min="0" step="0.01" value="0">
+  <input
+  type="number"
+  id="omCustomPaid"
+  min="0"
+  step="0.01"
+  value="0"
+  oninput="updateManagerOrderFinancialSummary()"
+>
 
   <label>Baker Notes</label>
   <textarea id="omCustomBakerNotes" rows="3"></textarea>
@@ -3126,7 +3149,22 @@ availableProducts.forEach(product => {
   <h3>Payment Summary</h3>
 
   <p>
-    Total:
+    Subtotal:
+    <strong id="omCalculatedSubtotal">0.00</strong>
+  </p>
+
+  <p>
+    Discount:
+    <strong id="omCalculatedDiscount">0.00</strong>
+  </p>
+
+  <p>
+    Party & Gift Service Fee (5%):
+    <strong id="omCalculatedServiceFee">0.00</strong>
+  </p>
+
+  <p>
+    Customer Total:
     <strong id="omCalculatedTotal">0.00</strong>
   </p>
 
@@ -3187,7 +3225,7 @@ availableProducts.forEach(product => {
  toggleManagerOrderType();
   updateManagerOrderFinancialSummary();
 }
- function selectManagerOrderProduct(productId) {
+function selectManagerOrderProduct(productId) {
 
   const product = productManagementProducts.find(item =>
     String(item.ID_Produit) === String(productId)
@@ -3200,10 +3238,25 @@ availableProducts.forEach(product => {
 
   const productInput = document.getElementById("omOrderProduct");
   const selectedInfo = document.getElementById("omSelectedProductInfo");
+  const quantityInput = document.getElementById("omOrderQuantity");
 
   if (productInput) {
     productInput.value = productId;
   }
+
+  const quantity = Math.max(
+    1,
+    Number(quantityInput?.value || 1)
+  );
+
+  // Synchroniser le produit sélectionné avec le panier
+  managerOrderCart = [{
+    ID_Produit: String(product.ID_Produit),
+    Nom_Produit: product.Nom_Produit || "Unnamed product",
+    Prix: Number(product.Prix || 0),
+    Devise: product.Devise || "",
+    Quantite: quantity
+  }];
 
   if (selectedInfo) {
     selectedInfo.innerHTML = `
@@ -3224,7 +3277,7 @@ availableProducts.forEach(product => {
   });
 
   toggleManagerOrderType();
-updateManagerOrderFinancialSummary();
+  updateManagerOrderFinancialSummary();
 }
   function toggleManagerOrderType() {
 
@@ -3285,18 +3338,17 @@ function closeCreateOrderForm(event) {
 }
   
 function updateManagerOrderFinancialSummary() {
+
   const orderType = document.getElementById("omOrderType")?.value;
   const isCustom = orderType === "custom";
 
   let subtotal = 0;
   let paid = 0;
   let discountPercent = 0;
-  let discountAmount = 0;
-  let serviceFeeAmount = 0;
-  let total = 0;
   let currency = "";
 
   if (isCustom) {
+
     subtotal = Number(
       document.getElementById("omCustomPrice")?.value || 0
     );
@@ -3312,11 +3364,19 @@ function updateManagerOrderFinancialSummary() {
     );
 
   } else {
+
     if (Array.isArray(managerOrderCart)) {
+
       managerOrderCart.forEach(item => {
+
         subtotal += Number(item.Prix || 0) * Number(item.Quantite || 0);
-        if (!currency) currency = item.Devise || "";
+
+        if (!currency) {
+          currency = item.Devise || "";
+        }
+
       });
+
     }
 
     paid = Number(
@@ -3326,42 +3386,53 @@ function updateManagerOrderFinancialSummary() {
     discountPercent = Number(
       document.getElementById("omDiscountPercent")?.value || 0
     );
+
   }
 
   subtotal = Math.round((subtotal + Number.EPSILON) * 100) / 100;
 
-  // Remise calculée sur le sous-total initial
-  discountAmount = Math.round(
+  // Remise sur le sous-total initial
+  const discountAmount = Math.round(
     (subtotal * discountPercent / 100 + Number.EPSILON) * 100
   ) / 100;
 
-  // Frais Party & Gift calculés avant remise
-  serviceFeeAmount = Math.round(
+  // Frais Party & Gift : 5 % avant remise
+  const serviceFeeAmount = Math.round(
     (subtotal * 0.05 + Number.EPSILON) * 100
   ) / 100;
 
+  // Revenu du prestataire après remise
+  const providerTotal = Math.round(
+    (subtotal - discountAmount + Number.EPSILON) * 100
+  ) / 100;
+
   // Total payé par le client
-  total = Math.round(
-    (subtotal - discountAmount + serviceFeeAmount + Number.EPSILON) * 100
+  const total = Math.round(
+    (providerTotal + serviceFeeAmount + Number.EPSILON) * 100
   ) / 100;
 
   const balance = Math.max(0, total - paid);
 
-  const totalElement = document.getElementById("omCalculatedTotal");
-  const paidElement = document.getElementById("omCalculatedPaid");
-  const balanceElement = document.getElementById("omCalculatedBalance");
+  // Affichage du résumé
+  const fields = {
+    omCalculatedSubtotal: subtotal,
+    omCalculatedDiscount: discountAmount,
+    omCalculatedServiceFee: serviceFeeAmount,
+    omCalculatedTotal: total,
+    omCalculatedPaid: paid,
+    omCalculatedBalance: balance
+  };
 
-  if (totalElement) {
-    totalElement.textContent = `${total.toFixed(2)} ${currency}`;
-  }
+  Object.entries(fields).forEach(([id, value]) => {
 
-  if (paidElement) {
-    paidElement.textContent = `${paid.toFixed(2)} ${currency}`;
-  }
+    const element = document.getElementById(id);
 
-  if (balanceElement) {
-    balanceElement.textContent = `${balance.toFixed(2)} ${currency}`;
-  }
+    if (element) {
+      element.textContent = `${value.toFixed(2)} ${currency}`;
+    }
+
+  });
+
 }
 
 /* =====================================================
@@ -3449,7 +3520,7 @@ const customClientTotal = Math.round(
 if (
   !Number.isFinite(depositRequested) ||
   depositRequested < 0 ||
-  depositRequested > agreedPrice ||
+  depositRequested > customProviderTotal ||
   !Number.isFinite(amountPaid) ||
   amountPaid < 0 ||
   amountPaid > customClientTotal
