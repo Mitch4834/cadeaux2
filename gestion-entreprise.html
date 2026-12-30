@@ -2018,8 +2018,147 @@ body {
     font-size: 14px;
   }
 }
+/* =========================================
+   MANAGER ORDER PRODUCT GALLERY
+========================================= */
 
-</style>
+.om-product-selector {
+  width: 100%;
+  margin: 18px 0;
+}
+
+.om-product-selector label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+#omProductCategory {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #E5DCEB;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.om-selected-products-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #712A90;
+  margin-bottom: 12px;
+}
+
+.om-product-gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px 3px 16px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.om-product-choice {
+  position: relative;
+  flex: 0 0 190px;
+  min-width: 190px;
+  background: #FFFFFF;
+  border: 2px solid #E5DCEB;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  scroll-snap-align: start;
+}
+
+.om-product-choice:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 16px rgba(53, 33, 61, 0.12);
+}
+
+.om-product-choice.selected {
+  border-color: #712A90;
+  background: #F8F1FB;
+  box-shadow: 0 0 0 2px rgba(113, 42, 144, 0.12);
+}
+
+.om-product-choice-image {
+  position: relative;
+  width: 100%;
+  height: 135px;
+  background: #F1E8F6;
+  overflow: hidden;
+}
+
+.om-product-choice-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.om-product-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 42px;
+}
+
+.om-product-choice-info {
+  padding: 12px;
+}
+
+.om-product-choice-info h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  color: #35213D;
+}
+
+.om-product-choice-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: #712A90;
+  margin: 0 0 10px;
+}
+
+.om-product-choice-info span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #712A90;
+}
+
+.om-product-selected-check {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #712A90;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  border: 2px solid white;
+}
+
+.om-product-gallery::-webkit-scrollbar {
+  height: 7px;
+}
+
+.om-product-gallery::-webkit-scrollbar-thumb {
+  background: #D6B77A;
+  border-radius: 10px;
+}
+
+.om-product-gallery::-webkit-scrollbar-track {
+  background: #F1E8F6;
+  border-radius: 10px;
+}</style>
 </head>
 
 <body>
@@ -3011,8 +3150,32 @@ availableProducts.forEach(product => {
 <div id="omCatalogueFields">
            <label>Select a Base Product *</label>
 
-<div id="omOrderProductGallery" class="om-product-gallery">
-  ${productCards}
+<div class="om-product-selector">
+
+  <label for="omProductCategory">
+    Select Product Category
+  </label>
+
+  <select
+    id="omProductCategory"
+    onchange="renderManagerOrderProductGallery()"
+  >
+    <option value="">All Categories</option>
+  </select>
+
+  <div
+    id="omSelectedProductsCount"
+    class="om-selected-products-count"
+  >
+    0 products selected
+  </div>
+
+  <div
+    id="omOrderProductGallery"
+    class="om-product-gallery"
+  >
+  </div>
+
 </div>
 
 <input
@@ -3230,8 +3393,9 @@ availableProducts.forEach(product => {
 
     </div>
   `;
- toggleManagerOrderType();
-  updateManagerOrderFinancialSummary();
+renderManagerOrderProductGallery();
+toggleManagerOrderType();
+updateManagerOrderFinancialSummary();
 }
 function selectManagerOrderProduct(productId) {
 
@@ -3243,65 +3407,85 @@ function selectManagerOrderProduct(productId) {
     alert("Product not found.");
     return;
   }
-// Utiliser le produit du catalogue comme base de personnalisation
-const customPriceInput = document.getElementById("omCustomPrice");
-const customCurrencyInput = document.getElementById("omCustomCurrency");
 
-if (customPriceInput) {
-  customPriceInput.value = Number(product.Prix || 0);
-}
-
-if (customCurrencyInput) {
-  customCurrencyInput.value = product.Devise || "";
-}
-  const productInput = document.getElementById("omOrderProduct");
-  const selectedInfo = document.getElementById("omSelectedProductInfo");
-  const quantityInput = document.getElementById("omOrderQuantity");
-
-  if (productInput) {
-    productInput.value = productId;
+  if (!Array.isArray(managerOrderCart)) {
+    managerOrderCart = [];
   }
 
-  const quantity = Math.max(
-    1,
-    Number(quantityInput?.value || 1)
+  const existingIndex = managerOrderCart.findIndex(item =>
+    String(item.ID_Produit) === String(productId)
   );
 
-  // Synchroniser le produit sélectionné avec le panier
-  managerOrderCart = [{
-    ID_Produit: String(product.ID_Produit),
-    Nom_Produit: product.Nom_Produit || "Unnamed product",
-    Prix: Number(product.Prix || 0),
-    Devise: product.Devise || "",
-    Quantite: quantity
-  }];
+  if (existingIndex >= 0) {
 
- const productDisplay = `
-  <strong>Selected Product:</strong>
-  ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
-  <br>
-  <strong>Base Price:</strong>
-  ${escapeKitchenHTML(product.Prix || 0)}
-  ${escapeKitchenHTML(product.Devise || "")}
-`;
+    // Retirer le produit s'il est déjà sélectionné
+    managerOrderCart.splice(existingIndex, 1);
 
-if (selectedInfo) {
-  selectedInfo.innerHTML = productDisplay;
-}
+  } else {
 
-const customBaseProduct = document.getElementById("omCustomBaseProduct");
+    // Ajouter le produit sans supprimer les autres
+    managerOrderCart.push({
+      ID_Produit: String(product.ID_Produit),
+      Nom_Produit: product.Nom_Produit || "Unnamed product",
+      Prix: Number(product.Prix || 0),
+      Devise: product.Devise || "",
+      Quantite: 1
+    });
 
-if (customBaseProduct) {
-  customBaseProduct.innerHTML = productDisplay;
-}
+  }
 
-  document.querySelectorAll(".om-product-choice").forEach(card => {
-    card.classList.toggle(
-      "selected",
-      card.dataset.productId === String(productId)
-    );
-  });
+  // Garder un produit de référence pour la personnalisation
+  const baseProduct = existingIndex >= 0
+    ? managerOrderCart[managerOrderCart.length - 1]
+    : managerOrderCart.find(item =>
+        String(item.ID_Produit) === String(productId)
+      );
 
+  const productInput = document.getElementById("omOrderProduct");
+  const customPriceInput = document.getElementById("omCustomPrice");
+  const customCurrencyInput = document.getElementById("omCustomCurrency");
+
+  const selectedInfo = document.getElementById("omSelectedProductInfo");
+  const customBaseProduct = document.getElementById("omCustomBaseProduct");
+
+  if (baseProduct) {
+
+    if (productInput) {
+      productInput.value = baseProduct.ID_Produit;
+    }
+
+    if (customPriceInput) {
+      customPriceInput.value = baseProduct.Prix;
+    }
+
+    if (customCurrencyInput) {
+      customCurrencyInput.value = baseProduct.Devise;
+    }
+
+    const display = `
+      <strong>Selected Product:</strong>
+      ${escapeKitchenHTML(baseProduct.Nom_Produit)}
+      <br>
+      <strong>Base Price:</strong>
+      ${escapeKitchenHTML(baseProduct.Prix)}
+      ${escapeKitchenHTML(baseProduct.Devise)}
+    `;
+
+    if (selectedInfo) selectedInfo.innerHTML = display;
+    if (customBaseProduct) customBaseProduct.innerHTML = display;
+
+  } else {
+
+    if (productInput) productInput.value = "";
+    if (customPriceInput) customPriceInput.value = "";
+    if (customCurrencyInput) customCurrencyInput.value = "";
+
+    if (selectedInfo) selectedInfo.textContent = "No product selected.";
+    if (customBaseProduct) customBaseProduct.textContent = "No base product selected.";
+
+  }
+
+  renderManagerOrderProductGallery();
   toggleManagerOrderType();
   updateManagerOrderFinancialSummary();
 }
@@ -4445,6 +4629,123 @@ function renderProductManagementList() {
   });
 
   container.innerHTML = html;
+}
+  function renderManagerOrderProductGallery() {
+
+  const gallery = document.getElementById("omOrderProductGallery");
+  const categorySelect = document.getElementById("omProductCategory");
+
+  if (!gallery || !categorySelect) return;
+
+  // Produits actifs et disponibles uniquement
+  const availableProducts = productManagementProducts.filter(product =>
+    String(product.Statut || "").toLowerCase() === "actif" &&
+    String(product.Disponibilite || "").toLowerCase() === "disponible"
+  );
+
+  // Construire la liste des catégories
+  const categories = [
+    ...new Set(
+      availableProducts
+        .map(product => String(product.Categorie || "").trim())
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b));
+
+  const currentCategory = categorySelect.value;
+
+  categorySelect.innerHTML = `
+    <option value="">All Categories</option>
+    ${categories.map(category => `
+      <option value="${escapeKitchenHTML(category)}">
+        ${escapeKitchenHTML(category)}
+      </option>
+    `).join("")}
+  `;
+
+  // Conserver la catégorie sélectionnée
+  if (categories.includes(currentCategory)) {
+    categorySelect.value = currentCategory;
+  }
+
+  const selectedCategory = categorySelect.value;
+
+  const filteredProducts = availableProducts.filter(product =>
+    !selectedCategory ||
+    String(product.Categorie || "").trim() === selectedCategory
+  );
+
+  // Afficher les produits
+  if (filteredProducts.length === 0) {
+    gallery.innerHTML = `
+      <div class="pm-loading">No products in this category.</div>
+    `;
+    return;
+  }
+
+  gallery.innerHTML = filteredProducts.map(product => {
+
+    const productId = String(product.ID_Produit || "");
+    const isSelected = Array.isArray(managerOrderCart) &&
+      managerOrderCart.some(item =>
+        String(item.ID_Produit) === productId
+      );
+
+    return `
+      <div
+        class="om-product-choice ${isSelected ? "selected" : ""}"
+        data-product-id="${escapeKitchenHTML(productId)}"
+        onclick="selectManagerOrderProduct('${escapeKitchenHTML(productId)}')"
+      >
+
+        <div class="om-product-choice-image">
+          ${
+            product.Photo_1
+              ? `<img
+                  src="${escapeKitchenHTML(product.Photo_1)}"
+                  alt="${escapeKitchenHTML(product.Nom_Produit || "Product")}"
+                  loading="lazy"
+                >`
+              : `<div class="om-product-no-image">📦</div>`
+          }
+
+          ${isSelected ? `
+            <span class="om-product-selected-check">✓</span>
+          ` : ""}
+        </div>
+
+        <div class="om-product-choice-info">
+
+          <h3>${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}</h3>
+
+          <p class="om-product-choice-price">
+            ${escapeKitchenHTML(product.Prix || 0)}
+            ${escapeKitchenHTML(product.Devise || "")}
+          </p>
+
+          <span>
+            ${isSelected ? "Selected" : "Select product"}
+          </span>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+  // Actualiser le compteur
+  const countElement = document.getElementById("omSelectedProductsCount");
+
+  if (countElement) {
+    const count = Array.isArray(managerOrderCart)
+      ? managerOrderCart.length
+      : 0;
+
+    countElement.textContent =
+      `${count} ${count === 1 ? "product" : "products"} selected`;
+  }
+
 }
  /* =====================================================
    AFFICHAGE DES COMMANDES
