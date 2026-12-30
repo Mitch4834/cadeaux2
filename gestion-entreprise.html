@@ -2117,7 +2117,7 @@ const auth = firebase.auth();
    LISTING API
 ===================================================== */
 
-const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbzA-K99nyvKIA5XUwJG8XKrwHRfCWnarM1oQ9Bzr9vRoJ9qH_1EZMtl-GKwTgtDklD_/exec";
+const LISTING_API_URL = "https://script.google.com/macros/s/AKfycbwbxGJptPPoy1tyOgocoztuAks0RQMNtKHleZ9eG_HM_WQzn_rdljS5vI2jeaC8-vF6/exec";
   /* =====================================================
    LISTING API REQUEST
 ===================================================== */
@@ -3070,6 +3070,10 @@ availableProducts.forEach(product => {
 
   <h3>Custom Product Details</h3>
 
+  <div class="om-selected-product-info" id="omCustomBaseProduct">
+    No base product selected.
+  </div>
+
   <label>Product Description *</label>
   <input type="text" id="omCustomDescription"
     placeholder="Example: Custom birthday cake">
@@ -3177,6 +3181,10 @@ availableProducts.forEach(product => {
     Remaining Balance:
     <strong id="omCalculatedBalance">0.00</strong>
   </p>
+  <p>
+  Amount to Refund:
+  <strong id="omCalculatedRefund">0.00</strong>
+</p>
 
 </div>
             <label>Desired Date</label>
@@ -3235,7 +3243,17 @@ function selectManagerOrderProduct(productId) {
     alert("Product not found.");
     return;
   }
+// Utiliser le produit du catalogue comme base de personnalisation
+const customPriceInput = document.getElementById("omCustomPrice");
+const customCurrencyInput = document.getElementById("omCustomCurrency");
 
+if (customPriceInput) {
+  customPriceInput.value = Number(product.Prix || 0);
+}
+
+if (customCurrencyInput) {
+  customCurrencyInput.value = product.Devise || "";
+}
   const productInput = document.getElementById("omOrderProduct");
   const selectedInfo = document.getElementById("omSelectedProductInfo");
   const quantityInput = document.getElementById("omOrderQuantity");
@@ -3258,16 +3276,24 @@ function selectManagerOrderProduct(productId) {
     Quantite: quantity
   }];
 
-  if (selectedInfo) {
-    selectedInfo.innerHTML = `
-      <strong>Selected Product:</strong>
-      ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
-      <br>
-      <strong>Base Price:</strong>
-      ${escapeKitchenHTML(product.Prix || 0)}
-      ${escapeKitchenHTML(product.Devise || "")}
-    `;
-  }
+ const productDisplay = `
+  <strong>Selected Product:</strong>
+  ${escapeKitchenHTML(product.Nom_Produit || "Unnamed product")}
+  <br>
+  <strong>Base Price:</strong>
+  ${escapeKitchenHTML(product.Prix || 0)}
+  ${escapeKitchenHTML(product.Devise || "")}
+`;
+
+if (selectedInfo) {
+  selectedInfo.innerHTML = productDisplay;
+}
+
+const customBaseProduct = document.getElementById("omCustomBaseProduct");
+
+if (customBaseProduct) {
+  customBaseProduct.innerHTML = productDisplay;
+}
 
   document.querySelectorAll(".om-product-choice").forEach(card => {
     card.classList.toggle(
@@ -3412,16 +3438,17 @@ function updateManagerOrderFinancialSummary() {
   ) / 100;
 
   const balance = Math.max(0, total - paid);
-
+const refundAmount = Math.max(0, paid - total);
   // Affichage du résumé
-  const fields = {
-    omCalculatedSubtotal: subtotal,
-    omCalculatedDiscount: discountAmount,
-    omCalculatedServiceFee: serviceFeeAmount,
-    omCalculatedTotal: total,
-    omCalculatedPaid: paid,
-    omCalculatedBalance: balance
-  };
+ const fields = {
+  omCalculatedSubtotal: subtotal,
+  omCalculatedDiscount: discountAmount,
+  omCalculatedServiceFee: serviceFeeAmount,
+  omCalculatedTotal: total,
+  omCalculatedPaid: paid,
+  omCalculatedBalance: balance,
+  omCalculatedRefund: refundAmount
+};
 
   Object.entries(fields).forEach(([id, value]) => {
 
