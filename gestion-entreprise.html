@@ -4748,7 +4748,8 @@ function stopKitchenAutoRefresh() {
   }
 }
 
-  function renderKitchenOrderCard(order) {
+
+function renderKitchenOrderCard(order) {
 
   const items = Array.isArray(order.Articles)
     ? order.Articles
@@ -4758,19 +4759,57 @@ function stopKitchenAutoRefresh() {
     ? String(order.ID_Commande).substring(0, 8).toUpperCase()
     : "ORDER";
 
-  const orderTime = order.Date_Commande
-    ? new Date(order.Date_Commande).toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit"
-      })
-    : (order.time || "");
+  const formatTime = value => {
+    if (!value) return "--:--";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return String(value);
+    }
+
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  };
+
+  const orderTime = formatTime(order.Date_Commande);
+
+  const desiredTime = order.Heure_Souhaitee
+    ? String(order.Heure_Souhaitee)
+    : "--:--";
+
+  const station = items[0]?.Nom_Station || "Main Kitchen";
 
   return `
     <article class="kitchen-order-card">
 
       <div class="kitchen-order-header">
-        <strong>ORDER #${escapeKitchenHTML(orderNumber)}</strong>
-        <span>${escapeKitchenHTML(orderTime)}</span>
+
+        <div>
+          <span class="kitchen-order-label">ORDER</span>
+          <strong>#${escapeKitchenHTML(orderNumber)}</strong>
+        </div>
+
+        <span class="kitchen-order-time">
+          ${escapeKitchenHTML(orderTime)}
+        </span>
+
+      </div>
+
+      <div class="kitchen-order-schedule">
+
+        <div>
+          <span>RECEIVED</span>
+          <strong>${escapeKitchenHTML(orderTime)}</strong>
+        </div>
+
+        <div>
+          <span>WANTED TIME</span>
+          <strong>${escapeKitchenHTML(desiredTime)}</strong>
+        </div>
+
       </div>
 
       <div class="kitchen-order-items">
@@ -4778,49 +4817,41 @@ function stopKitchenAutoRefresh() {
         ${items.map(item => `
           <div class="kitchen-order-item">
 
-            <span>
-              ${escapeKitchenHTML(
-                item.Nom_Produit || item.name || "Item"
-              )}
-            </span>
+            <div class="kitchen-item-main">
 
-            <strong>
-              × ${Number(item.Quantite || item.quantity) || 1}
-            </strong>
+              <strong class="kitchen-item-quantity">
+                ${Number(item.Quantite || item.quantity) || 1}×
+              </strong>
+
+              <span class="kitchen-item-name">
+                ${escapeKitchenHTML(
+                  item.Nom_Produit || item.name || "Item"
+                )}
+              </span>
+
+            </div>
+
+            ${item.Notes ? `
+              <div class="kitchen-order-notes">
+                <span>PREPARATION NOTE</span>
+                <p>${escapeKitchenHTML(item.Notes)}</p>
+              </div>
+            ` : ""}
 
           </div>
-
-          ${item.Notes ? `
-            <div class="kitchen-order-notes">
-              ${escapeKitchenHTML(item.Notes)}
-            </div>
-          ` : ""}
-
         `).join("")}
 
       </div>
 
-    
-
       <div class="kitchen-order-station">
-        ${escapeKitchenHTML(
-          items[0]?.Nom_Station || "Main Kitchen"
-        )}
+        <span>STATION</span>
+        <strong>${escapeKitchenHTML(station)}</strong>
       </div>
 
     </article>
   `;
 }
 
-function escapeKitchenHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
 
 
 
