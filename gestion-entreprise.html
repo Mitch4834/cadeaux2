@@ -5164,9 +5164,14 @@ function renderOrderManagementList() {
             ${escapeKitchenHTML(order.Nom_Client || "—")}
           </p>
 
-         <p>
+    <p>
   <strong>Desired date:</strong>
-  ${escapeKitchenHTML(order.Date_Souhaitee || "—")}
+  ${escapeKitchenHTML(formatDesiredDate(order.Date_Souhaitee))}
+</p>
+
+<p>
+  <strong>Desired time:</strong>
+  ${escapeKitchenHTML(formatDesiredTime(order.Heure_Souhaitee))}
 </p>
 
           <p>
