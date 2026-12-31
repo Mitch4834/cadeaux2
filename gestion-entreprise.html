@@ -5014,6 +5014,71 @@ function renderProductManagementList() {
       `${managerOrderCart.length} product(s) selected`;
   }
 }
+/* =====================================================
+   FORMAT DESIRED DATE AND TIME
+===================================================== */
+
+function formatDesiredDate(value) {
+
+  if (!value) return "Not specified";
+
+  const text = String(value).trim();
+
+  // Preserve date-only values without timezone conversion
+  const dateOnly = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+  if (dateOnly) {
+    return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`;
+  }
+
+  const date = new Date(value);
+
+  if (isNaN(date.getTime())) {
+    return text;
+  }
+
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    timeZone: "UTC"
+  });
+}
+
+
+function formatDesiredTime(value) {
+
+  if (!value) return "Not specified";
+
+  const text = String(value).trim();
+
+  // Standard HTML time value: HH:mm
+  const timeMatch = text.match(/^(\d{1,2}):(\d{2})/);
+
+  if (timeMatch) {
+    return `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}`;
+  }
+
+  // Google Sheets time values sometimes arrive as dates
+  const date = new Date(value);
+
+  if (
+    !isNaN(date.getTime()) &&
+    (
+      date.getUTCFullYear() === 1899 ||
+      date.getUTCFullYear() === 1900
+    )
+  ) {
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "UTC"
+    });
+  }
+
+  return text;
+}
  /* =====================================================
    AFFICHAGE DES COMMANDES
 ===================================================== */
@@ -5099,10 +5164,10 @@ function renderOrderManagementList() {
             ${escapeKitchenHTML(order.Nom_Client || "—")}
           </p>
 
-          <p>
-            <strong>Desired date:</strong>
-            ${escapeKitchenHTML(order.Date_Souhaitee || "—")}
-          </p>
+         <p>
+  <strong>Desired date:</strong>
+  ${escapeKitchenHTML(order.Date_Souhaitee || "—")}
+</p>
 
           <p>
             <strong>Total:</strong>
@@ -5684,7 +5749,32 @@ function renderKitchenOrderCard(order) {
   const orderTime = formatTime(order.Date_Commande);
 
   const desiredTime = (() => {
-    const value = order.Heure_Souhaitee;
+
+  const value = order.Heure_Souhaitee;
+
+  if (!value) return "--:--";
+
+  const text = String(value).trim();
+
+  // Handle Google Sheets date-time format
+  const isoMatch = text.match(
+    /^1899-12-(?:30|31)T(\d{2}):(\d{2})/
+  );
+
+  if (isoMatch) {
+    return `${isoMatch[1]}:${isoMatch[2]}`;
+  }
+
+  // Handle standard HH:mm format
+  const timeMatch = text.match(/^(\d{1,2}):(\d{2})/);
+
+  if (timeMatch) {
+    return `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}`;
+  }
+
+  return text;
+
+})();
 
     if (!value) return "--:--";
 
