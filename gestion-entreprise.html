@@ -5262,10 +5262,15 @@ function renderOrderManagementList() {
             </p>
 
             <p>
-              <strong>Desired date:</strong>
-              ${escapeKitchenHTML(request.desiredDate || "—")}
-            </p>
+              <p>
+  <strong>Desired date:</strong>
+  ${escapeKitchenHTML(formatDesiredDate(order.Date_Souhaitee))}
+</p>
 
+<p>
+  <strong>Desired time:</strong>
+  ${escapeKitchenHTML(formatDesiredTime(order.Heure_Souhaitee))}
+</p>
             <p>
               <strong>Estimated price:</strong>
               ${escapeKitchenHTML(request.estimatedPrice || 0)}
