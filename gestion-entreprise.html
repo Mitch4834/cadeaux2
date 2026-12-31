@@ -5776,32 +5776,6 @@ function renderKitchenOrderCard(order) {
 
 })();
 
-    if (!value) return "--:--";
-
-    if (value instanceof Date || (
-      typeof value === "string" &&
-      value.includes("1899-12-31")
-    )) {
-      const date = new Date(value);
-
-      if (!isNaN(date.getTime())) {
-        return date.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "UTC"
-        });
-      }
-    }
-
-    const match = String(value).match(/^(\d{1,2}):(\d{2})/);
-
-    if (match) {
-      return `${match[1].padStart(2, "0")}:${match[2]}`;
-    }
-
-    return String(value);
-  })();
-
   const station = items[0]?.Nom_Station || "Main Kitchen";
 
   let actionButtons = "";
