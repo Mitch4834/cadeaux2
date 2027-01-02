@@ -3839,10 +3839,12 @@ function updateManagerOrderFinancialSummary() {
     (subtotal * discountPercent / 100 + Number.EPSILON) * 100
   ) / 100;
 
-  // Frais Party & Gift : 5 % avant remise
-  const serviceFeeAmount = Math.round(
-    (subtotal * 0.05 + Number.EPSILON) * 100
-  ) / 100;
+ // Frais Party & Gift désactivés temporairement côté frontend
+// const serviceFeeAmount = Math.round(
+//   (subtotal * 0.05 + Number.EPSILON) * 100
+// ) / 100;
+
+const serviceFeeAmount = 0;
 
   // Revenu du prestataire après remise
   const providerTotal = Math.round(
